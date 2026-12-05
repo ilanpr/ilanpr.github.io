@@ -51,41 +51,41 @@ export function createArrowTexture({ bg, fg, label, sublabel, align = 'left' }) 
 }
 
 export function createStreetSignTexture() {
-  return makeCanvas(1536, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#f5f7fb';
+  return makeCanvas(2048, 682, (ctx, w, h) => {
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, w, h);
 
     // Crisp outer border
-    ctx.strokeStyle = '#1d2536';
-    ctx.lineWidth = 18;
-    roundRect(ctx, 26, 26, w - 52, h - 52, 34);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 26;
+    roundRect(ctx, 32, 32, w - 64, h - 64, 42);
     ctx.stroke();
 
     // Top rule bar
-    ctx.fillStyle = '#1d2536';
-    ctx.fillRect(72, 102, w - 144, 8);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(92, 144, w - 184, 12);
 
     // Corner location tags
-    ctx.font = '700 34px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#334155';
-    ctx.textAlign = 'left';
-    ctx.fillText('SURABAYA · ITS', 74, 80);
-    ctx.textAlign = 'right';
-    ctx.fillText('MALANG, ID', w - 74, 80);
-
-    // Main Name
+    ctx.font = '800 48px "JetBrains Mono", monospace';
     ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    ctx.fillText('SURABAYA · ITS', 96, 106);
+    ctx.textAlign = 'right';
+    ctx.fillText('MALANG, ID', w - 96, 106);
+
+    // Main Name — high contrast & bold
+    ctx.fillStyle = '#090d16';
     ctx.textAlign = 'center';
-    ctx.font = '800 84px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('ILAN HAWWARI', w / 2, 240);
-    ctx.font = '800 72px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+    ctx.font = '800 124px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('ILAN HAWWARI', w / 2, 316);
+    ctx.font = '800 112px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = '#1d4ed8';
-    ctx.fillText('PRASOJO', w / 2, 336);
+    ctx.fillText('PRASOJO', w / 2, 444);
 
     // Bottom credential bar
-    ctx.fillStyle = '#334155';
-    ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('COMPUTER ENGINEERING · VISUAL & MOTION', w / 2, 424);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 46px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('COMPUTER ENGINEERING · VISUAL & MOTION', w / 2, 566);
   });
 }
 

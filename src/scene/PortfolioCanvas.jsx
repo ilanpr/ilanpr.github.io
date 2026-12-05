@@ -64,8 +64,7 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
 
     if (dofRef.current && dofRef.current.target) {
       dofRef.current.target.copy(focusVec.current);
-      // Keep the pole tack-sharp at Stop 0 hero, subtle optical blur behind active signs
-      const targetFocal = state.activeIndex === 0 ? 0.0025 : 0.009;
+      const targetFocal = state.activeIndex === 0 ? 0.0015 : 0.004;
       dofRef.current.circleOfConfusionMaterial.uniforms.focalLength.value = THREE.MathUtils.lerp(
         dofRef.current.circleOfConfusionMaterial.uniforms.focalLength.value,
         targetFocal,
@@ -79,9 +78,9 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       <DepthOfField
         ref={dofRef}
         target={SIGN_STOPS[0].signFocus}
-        focalLength={0.0025}
-        bokehScale={3.4}
-        height={480}
+        focalLength={0.0015}
+        bokehScale={2.0}
+        height={1080}
       />
       <Bloom
         intensity={0.36}

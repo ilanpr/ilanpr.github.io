@@ -64,20 +64,19 @@ function createNotchedPlaqueShape(w, h, notch) {
   return shape;
 }
 
-function createTicketShieldShape(w, h) {
+function createOctagonBadgeShape(w, h, cut) {
   const hw = w / 2;
   const hh = h / 2;
-  const r = 0.16;
   const shape = new THREE.Shape();
-  shape.moveTo(-hw + r, -hh);
-  shape.lineTo(hw - r, -hh);
-  shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
-  shape.lineTo(hw, hh - 0.24);
-  shape.lineTo(hw - 0.24, hh);
-  shape.lineTo(-hw + r, hh);
-  shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
-  shape.lineTo(-hw, -hh + r);
-  shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  shape.moveTo(-hw + cut, -hh);
+  shape.lineTo(hw - cut, -hh);
+  shape.lineTo(hw, -hh + cut);
+  shape.lineTo(hw, hh - cut);
+  shape.lineTo(hw - cut, hh);
+  shape.lineTo(-hw + cut, hh);
+  shape.lineTo(-hw, hh - cut);
+  shape.lineTo(-hw, -hh + cut);
+  shape.closePath();
   return shape;
 }
 
@@ -115,7 +114,7 @@ function createSignalLensIconTexture(colorHex, glowHex, symbol) {
   return tex;
 }
 
-function IronConnectionBar({ y, side = 1, reach = 0.72, zOffset = 0.08, brace = true }) {
+function IronConnectionBar({ y, reach = 0.72, zOffset = 0, brace = true }) {
   return (
     <group position={[0, y, 0]}>
       {/* Twin cast-iron pole clamp rings */}
@@ -137,24 +136,16 @@ function IronConnectionBar({ y, side = 1, reach = 0.72, zOffset = 0.08, brace = 
         <meshStandardMaterial color="#cbd5e1" metalness={0.92} roughness={0.2} />
       </mesh>
 
-      {/* Main horizontal iron bar connecting pole to sign */}
-      <mesh
-        position={[side * (reach / 2), 0.04, zOffset * 0.5]}
-        rotation={[0, -side * 0.08, Math.PI / 2]}
-        castShadow
-      >
+      {/* Main radial horizontal iron bar connecting pole to sign */}
+      <mesh position={[0, 0.04, reach / 2 + zOffset]} rotation={[Math.PI / 2, 0, 0]} castShadow>
         <cylinderGeometry args={[0.042, 0.042, reach, 16]} />
         <meshStandardMaterial color="#475569" metalness={0.88} roughness={0.32} />
       </mesh>
 
       {/* Diagonal lower iron brace strut */}
       {brace && (
-        <mesh
-          position={[side * (reach * 0.42), -0.14, zOffset * 0.45]}
-          rotation={[0, 0, side * 0.95]}
-          castShadow
-        >
-          <cylinderGeometry args={[0.028, 0.028, reach * 0.85, 12]} />
+        <mesh position={[0, -0.15, reach * 0.44 + zOffset]} rotation={[Math.PI / 2 + 0.55, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.028, 0.028, reach * 0.9, 12]} />
           <meshStandardMaterial color="#334155" metalness={0.86} roughness={0.35} />
         </mesh>
       )}
@@ -218,7 +209,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       bevelSegments: 3,
     });
 
-    const shieldShape = createTicketShieldShape(1.82, 1.12);
+    const shieldShape = createOctagonBadgeShape(1.82, 1.12, 0.32);
     const shield = new THREE.ExtrudeGeometry(shieldShape, {
       depth: 0.11,
       bevelEnabled: true,
@@ -253,8 +244,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
   return (
     <group ref={groupRef} name="signpost-rig" position={[0, 0, 0]}>
       {/* Main brushed aluminum pole with realistic bump/roughness shading */}
-      <mesh position={[0, 4.0, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.14, 0.195, 11.4, 40]} />
+      <mesh position={[0, 3.2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.14, 0.195, 9.6, 40]} />
         <meshStandardMaterial
           color="#d8e0ec"
           metalness={0.86}
@@ -265,11 +256,11 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </mesh>
 
       {/* Stepped architectural pole collars & cast-iron base */}
-      <mesh position={[0, -1.1, 0]}>
+      <mesh position={[0, -1.2, 0]}>
         <cylinderGeometry args={[0.26, 0.34, 0.9, 32]} />
         <meshStandardMaterial color="#475569" metalness={0.82} roughness={0.35} />
       </mesh>
-      {[9.2, 7.25, 5.9, 3.55].map((y, idx) => (
+      {[7.6, 5.85, 4.2, 2.55].map((y, idx) => (
         <mesh key={idx} position={[0, y, 0]}>
           <torusGeometry args={[0.165, 0.024, 12, 28]} />
           <meshStandardMaterial color="#64748b" metalness={0.9} roughness={0.22} />
@@ -277,11 +268,11 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       ))}
 
       {/* Pole top cap & sculpted starburst finial */}
-      <mesh position={[0, 9.72, 0]}>
+      <mesh position={[0, 8.02, 0]}>
         <cylinderGeometry args={[0.19, 0.15, 0.14, 28]} />
         <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.2} />
       </mesh>
-      <mesh position={[0, 10.08, 0]} rotation={[0, 0.4, 0]}>
+      <mesh position={[0, 8.38, 0]} rotation={[0, 0.4, 0]}>
         <octahedronGeometry args={[0.27, 0]} />
         <meshStandardMaterial
           color="#ffe07d"
@@ -293,172 +284,186 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </mesh>
 
       {/* Wrapped urban decals on the pole */}
-      <mesh position={[0, 7.02, 0]}>
-        <cylinderGeometry args={[0.152, 0.152, 0.2, 28]} />
+      <mesh position={[0, 5.72, 0]}>
+        <cylinderGeometry args={[0.152, 0.152, 0.18, 28]} />
         <meshStandardMaterial color="#38bdf8" roughness={0.26} />
       </mesh>
-      <mesh position={[0, 5.75, 0]}>
-        <cylinderGeometry args={[0.162, 0.162, 0.18, 28]} />
+      <mesh position={[0, 4.95, 0]}>
+        <cylinderGeometry args={[0.162, 0.162, 0.16, 28]} />
         <meshStandardMaterial color="#f472b6" roughness={0.28} />
       </mesh>
-      <mesh position={[0, 3.4, 0]}>
-        <cylinderGeometry args={[0.174, 0.174, 0.22, 28]} />
+      <mesh position={[0, 3.35, 0]}>
+        <cylinderGeometry args={[0.172, 0.172, 0.18, 28]} />
         <meshStandardMaterial color="#fde047" roughness={0.3} />
       </mesh>
 
-      {/* Visible heavy-duty iron connection bars between pole and every sign */}
-      <IronConnectionBar y={8.45} side={-1} reach={0.36} brace={false} />
-      <IronConnectionBar y={8.05} side={1} reach={0.36} brace={false} />
-      <IronConnectionBar y={7.55} side={1} reach={0.36} brace={false} />
-      <IronConnectionBar y={6.45} side={-1} reach={1.15} zOffset={0.18} />
-      <IronConnectionBar y={5.25} side={1} reach={1.22} zOffset={0.18} />
-      <IronConnectionBar y={4.15} side={-1} reach={1.18} zOffset={0.2} />
-      <IronConnectionBar y={2.95} side={1} reach={1.08} zOffset={0.18} />
-      <IronConnectionBar y={1.6} side={1} reach={1.02} zOffset={0.26} />
+      {/* Wrapped signs distributed 360 degrees around the pole with tighter vertical spacing */}
 
       {/* TOP DIRECTIONAL ARROWS */}
-      <group position={[-0.14, 8.45, 0.04]} rotation={[0, Math.PI + 0.14, 0.05]} onClick={handleClick(1)}>
-        <mesh geometry={geometries.arrow} castShadow>
-          <meshStandardMaterial color="#dfaef0" roughness={0.28} metalness={0.16} />
-        </mesh>
-        <mesh position={[0.96, 0, -0.028]} rotation={[0, Math.PI, 0]}>
-          <planeGeometry args={[1.76, 0.42]} />
-          <meshBasicMaterial map={textures.arrowTop} />
-        </mesh>
+      <group position={[0, 6.95, 0]} rotation={[0, -0.55, 0.04]} onClick={handleClick(1)}>
+        <IronConnectionBar y={0} reach={0.34} brace={false} />
+        <group position={[0.14, 0, 0.24]} rotation={[0, Math.PI, 0]}>
+          <mesh geometry={geometries.arrow} castShadow>
+            <meshStandardMaterial color="#dfaef0" roughness={0.28} metalness={0.16} />
+          </mesh>
+          <mesh position={[0.96, 0, -0.028]} rotation={[0, Math.PI, 0]}>
+            <planeGeometry args={[1.76, 0.42]} />
+            <meshBasicMaterial map={textures.arrowTop} />
+          </mesh>
+        </group>
       </group>
 
-      <group position={[0.14, 8.05, 0.05]} rotation={[0, -0.14, 0.04]} onClick={handleClick(2)}>
-        <mesh geometry={geometries.arrow} castShadow>
-          <meshStandardMaterial color="#2b86ff" roughness={0.28} metalness={0.16} />
-        </mesh>
-        <mesh position={[0.96, 0, 0.108]}>
-          <planeGeometry args={[1.76, 0.42]} />
-          <meshBasicMaterial map={textures.arrowMid} />
-        </mesh>
+      <group position={[0, 6.55, 0]} rotation={[0, 0.48, 0.03]} onClick={handleClick(2)}>
+        <IronConnectionBar y={0} reach={0.34} brace={false} />
+        <group position={[0.14, 0, 0.24]}>
+          <mesh geometry={geometries.arrow} castShadow>
+            <meshStandardMaterial color="#2b86ff" roughness={0.28} metalness={0.16} />
+          </mesh>
+          <mesh position={[0.96, 0, 0.108]}>
+            <planeGeometry args={[1.76, 0.42]} />
+            <meshBasicMaterial map={textures.arrowMid} />
+          </mesh>
+        </group>
       </group>
 
-      <group position={[0.14, 7.55, 0.05]} rotation={[0, -0.22, -0.04]} onClick={handleClick(3)}>
-        <mesh geometry={geometries.arrow} castShadow>
-          <meshStandardMaterial color="#f8fbff" roughness={0.24} metalness={0.1} />
-        </mesh>
-        <mesh position={[0.96, 0, 0.108]}>
-          <planeGeometry args={[1.76, 0.42]} />
-          <meshBasicMaterial map={textures.arrowLow} />
-        </mesh>
+      <group position={[0, 6.15, 0]} rotation={[0, 1.35, -0.04]} onClick={handleClick(3)}>
+        <IronConnectionBar y={0} reach={0.34} brace={false} />
+        <group position={[0.14, 0, 0.24]}>
+          <mesh geometry={geometries.arrow} castShadow>
+            <meshStandardMaterial color="#f8fbff" roughness={0.24} metalness={0.1} />
+          </mesh>
+          <mesh position={[0.96, 0, 0.108]}>
+            <planeGeometry args={[1.76, 0.42]} />
+            <meshBasicMaterial map={textures.arrowLow} />
+          </mesh>
+        </group>
       </group>
 
-      {/* STOP 1: NOTCHED CHAMFERED STREET PLAQUE (About & Identity) */}
-      <group position={[-1.18, 6.45, 0.22]} rotation={[0, 0.22, 0.04]} onClick={handleClick(1)}>
-        <mesh geometry={geometries.plaque} position={[0, 0, -0.05]} castShadow receiveShadow>
-          <meshPhysicalMaterial color="#1e293b" roughness={0.26} metalness={0.55} clearcoat={0.7} />
-        </mesh>
-        <mesh position={[0, 0, 0.078]}>
-          <planeGeometry args={[2.24, 0.72]} />
-          <meshStandardMaterial map={textures.street} roughness={0.28} />
-        </mesh>
+      {/* STOP 1: NOTCHED STREET PLAQUE + SUNBURST CREST wrapped at -32 deg */}
+      <group position={[0, 5.45, 0]} rotation={[0, -0.56, 0]} onClick={handleClick(1)}>
+        <IronConnectionBar y={0} reach={0.88} />
+        <group position={[0, 0, 0.92]} rotation={[0, 0, 0.04]}>
+          <mesh geometry={geometries.plaque} position={[0, 0, -0.05]} castShadow receiveShadow>
+            <meshPhysicalMaterial color="#1e293b" roughness={0.26} metalness={0.55} clearcoat={0.7} />
+          </mesh>
+          {/* Decorative sunburst half-crown peeking behind top edge */}
+          <mesh position={[0, 0.44, -0.04]} rotation={[0, 0, 0]}>
+            <cylinderGeometry args={[0.38, 0.38, 0.06, 12, 1, false, -Math.PI / 2, Math.PI]} />
+            <meshStandardMaterial color="#fde047" roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0, 0.088]}>
+            <planeGeometry args={[2.24, 0.72]} />
+            <meshBasicMaterial map={textures.street} toneMapped={false} />
+          </mesh>
+        </group>
       </group>
 
-      {/* STOP 2: YELLOW ROUTE-MAP BOARD WITH CORNER BADGE (Engineering & AIoT) */}
-      <group position={[1.25, 5.25, 0.2]} rotation={[0, -0.24, -0.03]} onClick={handleClick(2)}>
-        <RoundedBox args={[2.18, 1.2, 0.12]} radius={0.11} smoothness={4} castShadow receiveShadow>
-          <meshPhysicalMaterial color="#f5e68e" roughness={0.26} metalness={0.16} clearcoat={0.65} />
-        </RoundedBox>
-        <mesh position={[0, 0, 0.064]}>
-          <planeGeometry args={[2.04, 1.08]} />
-          <meshStandardMaterial map={textures.route} roughness={0.32} />
-        </mesh>
-        {/* Raised 3D corner pin */}
-        <mesh position={[0.92, 0.46, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.1, 0.1, 0.04, 24]} />
-          <meshStandardMaterial color="#1e293b" metalness={0.6} roughness={0.3} />
-        </mesh>
+      {/* STOP 2: YELLOW ROUTE-MAP BOARD wrapped at +46 deg */}
+      <group position={[0, 4.6, 0]} rotation={[0, 0.8, 0]} onClick={handleClick(2)}>
+        <IronConnectionBar y={0} reach={0.92} />
+        <group position={[0, 0, 0.96]} rotation={[0, 0, -0.03]}>
+          <RoundedBox args={[2.18, 1.2, 0.12]} radius={0.11} smoothness={4} castShadow receiveShadow>
+            <meshPhysicalMaterial color="#f5e68e" roughness={0.26} metalness={0.16} clearcoat={0.65} />
+          </RoundedBox>
+          <mesh position={[0, 0, 0.064]}>
+            <planeGeometry args={[2.04, 1.08]} />
+            <meshStandardMaterial map={textures.route} roughness={0.32} />
+          </mesh>
+          <mesh position={[0.92, 0.46, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.04, 24]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.6} roughness={0.3} />
+          </mesh>
+        </group>
       </group>
 
-      {/* STOP 3: BEVELED INDIGO OVAL CREST WITH CHROME RIM (Design & Motion) */}
-      <group position={[-1.22, 4.15, 0.24]} rotation={[0, 0.28, 0.05]} onClick={handleClick(3)}>
-        <mesh scale={[1.38, 0.85, 1]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <cylinderGeometry args={[0.76, 0.76, 0.12, 48]} />
-          <meshPhysicalMaterial color="#18213a" roughness={0.22} metalness={0.3} clearcoat={0.8} />
-        </mesh>
-        <mesh scale={[1.38, 0.85, 1]} position={[0, 0, 0.045]}>
-          <torusGeometry args={[0.76, 0.035, 16, 56]} />
-          <meshStandardMaterial color="#e2e8f0" metalness={0.88} roughness={0.18} />
-        </mesh>
-        <mesh position={[0, 0, 0.064]} scale={[1.34, 0.81, 1]}>
-          <circleGeometry args={[0.73, 48]} />
-          <meshStandardMaterial map={textures.crest} roughness={0.28} />
-        </mesh>
+      {/* STOP 3: BEVELED INDIGO OVAL CREST wrapped at -105 deg */}
+      <group position={[0, 3.8, 0]} rotation={[0, -1.83, 0]} onClick={handleClick(3)}>
+        <IronConnectionBar y={0} reach={0.86} />
+        <group position={[0, 0, 0.9]} rotation={[0, 0, 0.04]}>
+          <mesh scale={[1.38, 0.85, 1]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.76, 0.76, 0.12, 48]} />
+            <meshPhysicalMaterial color="#18213a" roughness={0.22} metalness={0.3} clearcoat={0.8} />
+          </mesh>
+          <mesh scale={[1.38, 0.85, 1]} position={[0, 0, 0.045]}>
+            <torusGeometry args={[0.76, 0.035, 16, 56]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.88} roughness={0.18} />
+          </mesh>
+          <mesh position={[0, 0, 0.064]} scale={[1.34, 0.81, 1]}>
+            <circleGeometry args={[0.73, 48]} />
+            <meshStandardMaterial map={textures.crest} roughness={0.28} />
+          </mesh>
+        </group>
       </group>
 
-      {/* STOP 4: SCULPTED TICKET-SHIELD CV BADGE (Experience & CV) */}
-      <group position={[1.12, 2.95, 0.22]} rotation={[0, -0.2, -0.03]} onClick={handleClick(4)}>
-        <mesh geometry={geometries.shield} position={[0, 0, -0.055]} castShadow receiveShadow>
-          <meshPhysicalMaterial
-            color="#c7bdf8"
-            roughness={0.18}
-            metalness={0.14}
-            clearcoat={0.92}
-            clearcoatRoughness={0.08}
-          />
-        </mesh>
-        <mesh position={[0, 0, 0.088]}>
-          <planeGeometry args={[1.6, 0.94]} />
-          <meshStandardMaterial map={textures.cv} roughness={0.28} />
-        </mesh>
+      {/* STOP 4: SCULPTED OCTAGONAL CV BADGE wrapped at +125 deg */}
+      <group position={[0, 3.0, 0]} rotation={[0, 2.18, 0]} onClick={handleClick(4)}>
+        <IronConnectionBar y={0} reach={0.84} />
+        <group position={[0, 0, 0.88]} rotation={[0, 0, -0.03]}>
+          <mesh geometry={geometries.shield} position={[0, 0, -0.055]} castShadow receiveShadow>
+            <meshPhysicalMaterial
+              color="#c7bdf8"
+              roughness={0.18}
+              metalness={0.14}
+              clearcoat={0.92}
+              clearcoatRoughness={0.08}
+            />
+          </mesh>
+          <mesh position={[0, 0, 0.088]}>
+            <planeGeometry args={[1.56, 0.92]} />
+            <meshStandardMaterial map={textures.cv} roughness={0.28} />
+          </mesh>
+        </group>
       </group>
 
-      {/* STOP 5: REALISTIC 3-LIGHT TRAFFIC SIGNAL (RED / YELLOW / GREEN TIMED) */}
-      <group position={[1.05, 1.55, 0.32]} rotation={[0, -0.24, 0.02]} onClick={handleClick(5)}>
-        {/* Sculpted dark-graphite vertical signal housing */}
-        <RoundedBox args={[0.88, 2.02, 0.52]} radius={0.16} smoothness={4} castShadow receiveShadow>
-          <meshStandardMaterial color="#1e222b" roughness={0.44} metalness={0.55} />
-        </RoundedBox>
-        {/* Metallic outer bezel trim */}
-        <RoundedBox args={[0.92, 2.06, 0.12]} radius={0.16} smoothness={4} position={[0, 0, 0.21]}>
-          <meshStandardMaterial color="#334155" roughness={0.35} metalness={0.72} />
-        </RoundedBox>
+      {/* STOP 5: HORIZONTAL SIDE-BY-SIDE 3-LIGHT TRAFFIC SIGNAL wrapped at +20 deg */}
+      <group position={[0, 2.05, 0]} rotation={[0, 0.34, 0]} onClick={handleClick(5)}>
+        <IronConnectionBar y={0} reach={0.86} />
+        <group position={[0.45, 0, 0.94]} rotation={[0, 0, -0.05]}>
+          <RoundedBox args={[2.22, 0.86, 0.5]} radius={0.16} smoothness={4} castShadow receiveShadow>
+            <meshStandardMaterial color="#1e222b" roughness={0.44} metalness={0.55} />
+          </RoundedBox>
+          <RoundedBox args={[2.26, 0.9, 0.12]} radius={0.16} smoothness={4} position={[0, 0, 0.2]}>
+            <meshStandardMaterial color="#334155" roughness={0.35} metalness={0.72} />
+          </RoundedBox>
 
-        {[
-          { key: 'red', y: 0.62, tex: textures.redLens, hex: '#ef4444' },
-          { key: 'yellow', y: 0.0, tex: textures.yellowLens, hex: '#facc15' },
-          { key: 'green', y: -0.62, tex: textures.greenLens, hex: '#22c55e' },
-        ].map((lamp) => {
-          const isOn = activeLight === lamp.key;
-          return (
-            <group key={lamp.key} position={[0, lamp.y, 0.27]}>
-              {/* Top curved sun visor hood */}
-              <mesh position={[0, 0.02, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry
-                  args={[0.26, 0.28, 0.22, 28, 1, true, -Math.PI * 0.45, Math.PI * 0.9]}
-                />
-                <meshStandardMaterial color="#0f172a" roughness={0.5} side={THREE.DoubleSide} />
-              </mesh>
-              {/* Glowing lens face */}
-              <mesh position={[0, 0, 0.01]}>
-                <circleGeometry args={[0.24, 32]} />
-                <meshStandardMaterial
-                  map={lamp.tex}
-                  emissive={lamp.hex}
-                  emissiveIntensity={isOn ? 2.1 : 0.08}
-                  roughness={0.16}
-                />
-              </mesh>
-              {/* Domed glass cover */}
-              <mesh position={[0, 0, 0.02]} scale={[1, 1, 0.3]}>
-                <sphereGeometry args={[0.24, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-                <meshPhysicalMaterial
-                  color="#ffffff"
-                  transparent
-                  opacity={0.32}
-                  roughness={0.04}
-                  clearcoat={1}
-                />
-              </mesh>
-              {/* Active real pointLight spill */}
-              {isOn && <pointLight position={[0, 0, 0.38]} color={lamp.hex} intensity={1.8} distance={3.2} />}
-            </group>
-          );
-        })}
+          {[
+            { key: 'red', x: -0.68, tex: textures.redLens, hex: '#ef4444' },
+            { key: 'yellow', x: 0.0, tex: textures.yellowLens, hex: '#facc15' },
+            { key: 'green', x: 0.68, tex: textures.greenLens, hex: '#22c55e' },
+          ].map((lamp) => {
+            const isOn = activeLight === lamp.key;
+            return (
+              <group key={lamp.key} position={[lamp.x, 0, 0.26]}>
+                <mesh position={[0, 0.02, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
+                  <cylinderGeometry
+                    args={[0.25, 0.27, 0.22, 28, 1, true, -Math.PI * 0.45, Math.PI * 0.9]}
+                  />
+                  <meshStandardMaterial color="#0f172a" roughness={0.5} side={THREE.DoubleSide} />
+                </mesh>
+                <mesh position={[0, 0, 0.01]}>
+                  <circleGeometry args={[0.23, 32]} />
+                  <meshStandardMaterial
+                    map={lamp.tex}
+                    emissive={lamp.hex}
+                    emissiveIntensity={isOn ? 2.1 : 0.08}
+                    roughness={0.16}
+                  />
+                </mesh>
+                <mesh position={[0, 0, 0.02]} scale={[1, 1, 0.3]}>
+                  <sphereGeometry args={[0.23, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+                  <meshPhysicalMaterial
+                    color="#ffffff"
+                    transparent
+                    opacity={0.32}
+                    roughness={0.04}
+                    clearcoat={1}
+                  />
+                </mesh>
+                {isOn && <pointLight position={[0, 0, 0.38]} color={lamp.hex} intensity={1.8} distance={3.2} />}
+              </group>
+            );
+          })}
+        </group>
       </group>
     </group>
   );
