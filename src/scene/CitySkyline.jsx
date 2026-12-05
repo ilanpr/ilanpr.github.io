@@ -3,30 +3,31 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const TOWER_SPECS = [
-  // Vibrant sunlit amber, coral, violet, and cyan skyscrapers
-  { pos: [14.5, -2.5, -34], size: [5.2, 24, 5.2], rotY: -0.18, color: '#fbbf24', accent: '#f97316', fins: true, billboard: '#38bdf8', spire: true },
-  { pos: [21.5, -3.5, -42], size: [6.0, 29, 6.0], rotY: 0.14, color: '#38bdf8', accent: '#818cf8', fins: true, billboard: '#fde047' },
-  { pos: [9.8, -6.5, -44], size: [4.6, 17, 4.6], rotY: 0.28, color: '#fb7185', accent: '#fcd34d', fins: false },
-  { pos: [27.5, -4.5, -48], size: [5.8, 21, 5.8], rotY: -0.12, color: '#a78bfa', accent: '#38bdf8', fins: true },
-  { pos: [17.8, -7.2, -29], size: [4.2, 13, 4.2], rotY: -0.25, color: '#f59e0b', accent: '#4ade80', fins: false, billboard: '#f472b6' },
+  // Raised, deep immersive skyline rising behind the pole from street level
+  { pos: [17.5, 4.5, -52], size: [6.4, 34, 6.4], rotY: -0.18, color: '#fbbf24', accent: '#f97316', fins: true, billboard: '#38bdf8', spire: true },
+  { pos: [26.5, 5.5, -62], size: [7.4, 40, 7.4], rotY: 0.14, color: '#38bdf8', accent: '#818cf8', fins: true, billboard: '#fde047' },
+  { pos: [11.0, 1.5, -60], size: [5.4, 26, 5.4], rotY: 0.28, color: '#fb7185', accent: '#fcd34d', fins: false },
+  { pos: [33.5, 3.5, -68], size: [6.8, 32, 6.8], rotY: -0.12, color: '#a78bfa', accent: '#38bdf8', fins: true },
+  { pos: [21.0, -1.0, -44], size: [5.0, 22, 5.0], rotY: -0.25, color: '#f59e0b', accent: '#4ade80', fins: false, billboard: '#f472b6' },
 
-  { pos: [-14.2, -3.5, -35], size: [5.4, 25, 5.4], rotY: 0.2, color: '#f59e0b', accent: '#a78bfa', fins: true, billboard: '#67e8f9', spire: true },
-  { pos: [-21.0, -4.5, -43], size: [5.8, 22, 5.8], rotY: -0.16, color: '#fb7185', accent: '#fbbf24', fins: true },
-  { pos: [-9.8, -7.0, -45], size: [4.4, 16, 4.4], rotY: 0.12, color: '#06b6d4', accent: '#e0f2fe', fins: false },
-  { pos: [-27.2, -5.2, -50], size: [6.2, 24, 6.2], rotY: 0.24, color: '#818cf8', accent: '#fda4af', fins: true },
-  { pos: [-17.5, -7.8, -30], size: [4.5, 12, 4.5], rotY: 0.28, color: '#34d399', accent: '#fde047', fins: false, billboard: '#fb923c' },
+  { pos: [-17.2, 4.0, -54], size: [6.4, 35, 6.4], rotY: 0.2, color: '#f59e0b', accent: '#a78bfa', fins: true, billboard: '#67e8f9', spire: true },
+  { pos: [-25.5, 3.0, -64], size: [7.0, 34, 7.0], rotY: -0.16, color: '#fb7185', accent: '#fbbf24', fins: true },
+  { pos: [-10.8, 1.0, -62], size: [5.2, 25, 5.2], rotY: 0.12, color: '#06b6d4', accent: '#e0f2fe', fins: false },
+  { pos: [-32.5, 4.0, -70], size: [7.2, 36, 7.2], rotY: 0.24, color: '#818cf8', accent: '#fda4af', fins: true },
+  { pos: [-20.5, -1.5, -46], size: [5.2, 21, 5.2], rotY: 0.28, color: '#34d399', accent: '#fde047', fins: false, billboard: '#fb923c' },
 ];
 
 // Distant flat-shaded city skyline silhouettes receding into horizon haze
 const HORIZON_SILHOUETTES = [
-  [-36, -6, -64, 5.5, 18],
-  [-28, -7, -66, 4.8, 21],
-  [-19, -7, -65, 5.2, 16],
-  [-11, -8, -68, 4.6, 15],
-  [11, -8, -68, 4.8, 16],
-  [19, -7, -65, 5.4, 19],
-  [28, -7, -66, 5.0, 22],
-  [36, -6, -64, 5.8, 17],
+  [-44, 3, -84, 7.5, 32],
+  [-34, 2, -86, 6.8, 36],
+  [-23, 2, -85, 7.2, 30],
+  [-12, 1, -88, 6.6, 28],
+  [0, 0, -90, 8.0, 24],
+  [12, 1, -88, 6.8, 29],
+  [23, 2, -85, 7.4, 33],
+  [34, 2, -86, 7.0, 36],
+  [44, 3, -84, 7.8, 31],
 ];
 
 const BOKEH_ORBS = [
@@ -52,17 +53,55 @@ const CLOUD_PUFFS = [
   { pos: [14, -4.5, -26], scale: [18.0, 6.5, 1], opacity: 0.78 },
 ];
 
-const SCULPTED_POLE_CLOUDS = [
-  // Puffy cloud clusters gently hugging the lower pole & foreground
-  { pos: [-1.4, 0.35, 0.85], spheres: [[0, 0, 0, 0.72], [0.65, 0.15, -0.1, 0.58], [-0.62, -0.1, 0.1, 0.54]] },
-  { pos: [1.55, 0.15, 0.95], spheres: [[0, 0, 0, 0.76], [-0.68, 0.12, -0.1, 0.56], [0.64, -0.12, 0.12, 0.52]] },
-  { pos: [0.15, -0.35, 1.35], spheres: [[0, 0, 0, 0.68], [-0.72, 0.08, -0.15, 0.55], [0.74, 0.1, -0.1, 0.55]] },
-  // Visible mid-sky cloud puffs flanking the pole
-  { pos: [-6.8, 6.2, -10.0], spheres: [[0, 0, 0, 1.45], [1.2, 0.2, 0.2, 1.15], [-1.15, -0.15, 0.1, 1.05]] },
-  { pos: [7.2, 5.4, -11.0], spheres: [[0, 0, 0, 1.5], [-1.25, 0.25, 0.2, 1.18], [1.2, -0.1, 0.15, 1.05]] },
-  { pos: [-8.5, 2.8, -12.0], spheres: [[0, 0, 0, 1.6], [1.35, 0.15, 0.1, 1.2], [-1.2, -0.2, 0, 1.1]] },
-  { pos: [8.6, 2.2, -12.5], spheres: [[0, 0, 0, 1.55], [-1.3, 0.2, 0.1, 1.15], [1.25, -0.15, 0, 1.1]] },
+const VECTOR_CLOUDS = [
+  // Artistic 2D vector clouds hugging the lower frame & flanking the pole
+  { pos: [-5.6, 0.2, 0.6], scale: [6.8, 3.2, 1], flip: false, opacity: 0.92 },
+  { pos: [5.8, -0.1, 0.8], scale: [7.2, 3.4, 1], flip: true, opacity: 0.92 },
+  { pos: [0.2, -1.35, 1.4], scale: [9.2, 3.6, 1], flip: false, opacity: 0.88 },
+  { pos: [-9.2, 4.6, -12.0], scale: [11.5, 5.2, 1], flip: false, opacity: 0.86 },
+  { pos: [9.8, 5.2, -13.0], scale: [12.0, 5.4, 1], flip: true, opacity: 0.86 },
 ];
+
+function createVectorCloudTexture(flip = false) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (flip) {
+    ctx.translate(512, 0);
+    ctx.scale(-1, 1);
+  }
+
+  // Soft pastel-lavender shadow base
+  ctx.fillStyle = '#dbeafe';
+  ctx.beginPath();
+  ctx.moveTo(46, 210);
+  ctx.quadraticCurveTo(28, 165, 76, 146);
+  ctx.bezierCurveTo(84, 92, 168, 72, 212, 114);
+  ctx.bezierCurveTo(246, 54, 344, 58, 376, 118);
+  ctx.bezierCurveTo(426, 108, 476, 146, 464, 196);
+  ctx.quadraticCurveTo(460, 214, 424, 214);
+  ctx.lineTo(68, 214);
+  ctx.closePath();
+  ctx.fill();
+
+  // Crisp pure-white sunlit vector cloud body
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(54, 198);
+  ctx.quadraticCurveTo(40, 158, 84, 142);
+  ctx.bezierCurveTo(94, 92, 170, 74, 214, 112);
+  ctx.bezierCurveTo(248, 56, 342, 62, 372, 116);
+  ctx.bezierCurveTo(420, 108, 462, 144, 452, 188);
+  ctx.quadraticCurveTo(448, 202, 418, 202);
+  ctx.lineTo(74, 202);
+  ctx.closePath();
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
 function createSoftRadialTexture(innerColor) {
   const canvas = document.createElement('canvas');
@@ -128,6 +167,8 @@ export function CitySkyline({ motionEnabled = true }) {
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
   const windowTexture = useMemo(() => createFacadeWindowTexture(), []);
   const gradientVeilTexture = useMemo(() => createGradientVeilTexture(), []);
+  const vectorCloudTex = useMemo(() => createVectorCloudTexture(false), []);
+  const vectorCloudFlipTex = useMemo(() => createVectorCloudTexture(true), []);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -149,11 +190,10 @@ export function CitySkyline({ motionEnabled = true }) {
       });
     }
     if (sculptedCloudsRef.current) {
-      sculptedCloudsRef.current.children.forEach((cluster, idx) => {
-        const spec = SCULPTED_POLE_CLOUDS[idx];
+      sculptedCloudsRef.current.children.forEach((cloud, idx) => {
+        const spec = VECTOR_CLOUDS[idx];
         if (spec) {
-          cluster.position.x = spec.pos[0] + Math.sin(t * 0.25 + idx * 1.1) * 0.22;
-          cluster.position.y = spec.pos[1] + Math.cos(t * 0.3 + idx * 0.8) * 0.12;
+          cloud.position.x = spec.pos[0] + Math.sin(t * 0.2 + idx * 1.1) * 0.25;
         }
       });
     }
@@ -273,24 +313,18 @@ export function CitySkyline({ motionEnabled = true }) {
         ))}
       </group>
 
-      {/* Sculpted puffy cloud clusters hugging the pole & mid-sky */}
+      {/* Artistic 2D vector clouds hugging the lower frame & flanking the pole */}
       <group ref={sculptedCloudsRef}>
-        {SCULPTED_POLE_CLOUDS.map((cluster, idx) => (
-          <group key={idx} position={cluster.pos}>
-            {cluster.spheres.map(([sx, sy, sz, sr], sIdx) => (
-              <mesh key={sIdx} position={[sx, sy, sz]} scale={[1.25, 0.78, 0.9]}>
-                <sphereGeometry args={[sr, 20, 16]} />
-                <meshStandardMaterial
-                  color="#fff7ed"
-                  emissive="#c4b5fd"
-                  emissiveIntensity={0.28}
-                  roughness={0.88}
-                  transparent
-                  opacity={idx < 3 ? 0.76 : 0.88}
-                />
-              </mesh>
-            ))}
-          </group>
+        {VECTOR_CLOUDS.map((cloud, idx) => (
+          <mesh key={idx} position={cloud.pos} scale={cloud.scale} renderOrder={2}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial
+              map={cloud.flip ? vectorCloudFlipTex : vectorCloudTex}
+              transparent
+              opacity={cloud.opacity}
+              depthWrite={false}
+            />
+          </mesh>
         ))}
       </group>
     </group>
