@@ -3,31 +3,31 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const TOWER_SPECS = [
-  // Raised, deep immersive skyline rising behind the pole from street level
-  { pos: [17.5, 4.5, -52], size: [6.4, 34, 6.4], rotY: -0.18, color: '#fbbf24', accent: '#f97316', fins: true, billboard: '#38bdf8', spire: true },
-  { pos: [26.5, 5.5, -62], size: [7.4, 40, 7.4], rotY: 0.14, color: '#38bdf8', accent: '#818cf8', fins: true, billboard: '#fde047' },
-  { pos: [11.0, 1.5, -60], size: [5.4, 26, 5.4], rotY: 0.28, color: '#fb7185', accent: '#fcd34d', fins: false },
-  { pos: [33.5, 3.5, -68], size: [6.8, 32, 6.8], rotY: -0.12, color: '#a78bfa', accent: '#38bdf8', fins: true },
-  { pos: [21.0, -1.0, -44], size: [5.0, 22, 5.0], rotY: -0.25, color: '#f59e0b', accent: '#4ade80', fins: false, billboard: '#f472b6' },
+  // Raised skyline towers rising prominently behind the signpost
+  { pos: [17.5, 11.5, -52], size: [6.4, 38, 6.4], rotY: -0.18, color: '#fbbf24', accent: '#f97316', fins: true, billboard: '#38bdf8', spire: true },
+  { pos: [26.5, 13.0, -62], size: [7.4, 44, 7.4], rotY: 0.14, color: '#38bdf8', accent: '#818cf8', fins: true, billboard: '#fde047' },
+  { pos: [11.0, 8.0, -60], size: [5.4, 30, 5.4], rotY: 0.28, color: '#fb7185', accent: '#fcd34d', fins: false },
+  { pos: [33.5, 10.5, -68], size: [6.8, 36, 6.8], rotY: -0.12, color: '#a78bfa', accent: '#38bdf8', fins: true },
+  { pos: [21.0, 5.5, -44], size: [5.0, 26, 5.0], rotY: -0.25, color: '#f59e0b', accent: '#4ade80', fins: false, billboard: '#f472b6' },
 
-  { pos: [-17.2, 4.0, -54], size: [6.4, 35, 6.4], rotY: 0.2, color: '#f59e0b', accent: '#a78bfa', fins: true, billboard: '#67e8f9', spire: true },
-  { pos: [-25.5, 3.0, -64], size: [7.0, 34, 7.0], rotY: -0.16, color: '#fb7185', accent: '#fbbf24', fins: true },
-  { pos: [-10.8, 1.0, -62], size: [5.2, 25, 5.2], rotY: 0.12, color: '#06b6d4', accent: '#e0f2fe', fins: false },
-  { pos: [-32.5, 4.0, -70], size: [7.2, 36, 7.2], rotY: 0.24, color: '#818cf8', accent: '#fda4af', fins: true },
-  { pos: [-20.5, -1.5, -46], size: [5.2, 21, 5.2], rotY: 0.28, color: '#34d399', accent: '#fde047', fins: false, billboard: '#fb923c' },
+  { pos: [-17.2, 11.0, -54], size: [6.4, 39, 6.4], rotY: 0.2, color: '#f59e0b', accent: '#a78bfa', fins: true, billboard: '#67e8f9', spire: true },
+  { pos: [-25.5, 10.0, -64], size: [7.0, 38, 7.0], rotY: -0.16, color: '#fb7185', accent: '#fbbf24', fins: true },
+  { pos: [-10.8, 7.5, -62], size: [5.2, 29, 5.2], rotY: 0.12, color: '#06b6d4', accent: '#e0f2fe', fins: false },
+  { pos: [-32.5, 11.0, -70], size: [7.2, 40, 7.2], rotY: 0.24, color: '#818cf8', accent: '#fda4af', fins: true },
+  { pos: [-20.5, 5.0, -46], size: [5.2, 25, 5.2], rotY: 0.28, color: '#34d399', accent: '#fde047', fins: false, billboard: '#fb923c' },
 ];
 
 // Distant flat-shaded city skyline silhouettes receding into horizon haze
 const HORIZON_SILHOUETTES = [
-  [-44, 3, -84, 7.5, 32],
-  [-34, 2, -86, 6.8, 36],
-  [-23, 2, -85, 7.2, 30],
-  [-12, 1, -88, 6.6, 28],
-  [0, 0, -90, 8.0, 24],
-  [12, 1, -88, 6.8, 29],
-  [23, 2, -85, 7.4, 33],
-  [34, 2, -86, 7.0, 36],
-  [44, 3, -84, 7.8, 31],
+  [-44, 10, -84, 7.5, 36],
+  [-34, 9, -86, 6.8, 40],
+  [-23, 9, -85, 7.2, 34],
+  [-12, 8, -88, 6.6, 32],
+  [0, 7, -90, 8.0, 28],
+  [12, 8, -88, 6.8, 33],
+  [23, 9, -85, 7.4, 37],
+  [34, 9, -86, 7.0, 40],
+  [44, 10, -84, 7.8, 35],
 ];
 
 const BOKEH_ORBS = [
