@@ -54,50 +54,82 @@ const CLOUD_PUFFS = [
 ];
 
 const VECTOR_CLOUDS = [
-  // Artistic 2D vector clouds hugging the lower frame & flanking the pole
-  { pos: [-5.6, 0.2, 0.6], scale: [6.8, 3.2, 1], flip: false, opacity: 0.92 },
-  { pos: [5.8, -0.1, 0.8], scale: [7.2, 3.4, 1], flip: true, opacity: 0.92 },
-  { pos: [0.2, -1.35, 1.4], scale: [9.2, 3.6, 1], flip: false, opacity: 0.88 },
-  { pos: [-9.2, 4.6, -12.0], scale: [11.5, 5.2, 1], flip: false, opacity: 0.86 },
-  { pos: [9.8, 5.2, -13.0], scale: [12.0, 5.4, 1], flip: true, opacity: 0.86 },
+  // Painterly cumulus cloud banks flanking the lower frame & skyline
+  { pos: [-6.4, 0.3, 0.5], scale: [8.6, 4.4, 1], flip: false, opacity: 0.9 },
+  { pos: [6.6, 0.0, 0.7], scale: [9.0, 4.6, 1], flip: true, opacity: 0.9 },
+  { pos: [0.2, -1.35, 1.3], scale: [11.0, 4.4, 1], flip: false, opacity: 0.85 },
+  { pos: [-11.0, 6.2, -16.0], scale: [15.5, 7.6, 1], flip: false, opacity: 0.88 },
+  { pos: [11.5, 6.8, -17.0], scale: [16.0, 7.8, 1], flip: true, opacity: 0.88 },
 ];
 
-function createVectorCloudTexture(flip = false) {
+function createPainterlyCloudTexture(flip = false) {
+  const w = 512;
+  const h = 256;
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 256;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
-  if (flip) {
-    ctx.translate(512, 0);
-    ctx.scale(-1, 1);
+  const img = ctx.createImageData(w, h);
+  const data = img.data;
+
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y) => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy);
+    const b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1);
+    const d = hash(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const fbm = (x, y) => {
+    let v = 0;
+    let amp = 0.5;
+    for (let i = 0; i < 5; i++) {
+      v += amp * noise(x, y);
+      x *= 2.04;
+      y *= 2.04;
+      amp *= 0.5;
+    }
+    return v;
+  };
+
+  for (let py = 0; py < h; py++) {
+    for (let px = 0; px < w; px++) {
+      const u = (flip ? w - 1 - px : px) / w;
+      const v = py / h;
+
+      // Sweeping organic cumulus silhouette mask
+      const dx = (u - 0.5) * 2.1;
+      const dy = (v - 0.56) * 2.25;
+      const baseDist = Math.sqrt(dx * dx * 0.85 + dy * dy * 1.35);
+      const n = fbm(u * 4.8 + 1.7, v * 3.8 + 2.3);
+      const detail = fbm(u * 10.5 + 5.1, v * 8.5 + 3.7);
+      const density = (1.0 - baseDist) * 0.82 + n * 0.48 + detail * 0.16;
+      const alpha = Math.max(0, Math.min(1, (density - 0.42) * 2.7));
+
+      // Painterly shading: warm sunlit cream-white top, cool sky-periwinkle shadow underside
+      const shade = Math.max(0, Math.min(1, 1.15 - v * 1.1 + (n - 0.45) * 0.55));
+      const r = Math.round(205 + shade * 50);
+      const g = Math.round(224 + shade * 31);
+      const b = Math.round(248 + shade * 7);
+
+      const idx = (py * w + px) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = Math.round(alpha * 255);
+    }
   }
 
-  // Soft pastel-lavender shadow base
-  ctx.fillStyle = '#dbeafe';
-  ctx.beginPath();
-  ctx.moveTo(46, 210);
-  ctx.quadraticCurveTo(28, 165, 76, 146);
-  ctx.bezierCurveTo(84, 92, 168, 72, 212, 114);
-  ctx.bezierCurveTo(246, 54, 344, 58, 376, 118);
-  ctx.bezierCurveTo(426, 108, 476, 146, 464, 196);
-  ctx.quadraticCurveTo(460, 214, 424, 214);
-  ctx.lineTo(68, 214);
-  ctx.closePath();
-  ctx.fill();
-
-  // Crisp pure-white sunlit vector cloud body
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(54, 198);
-  ctx.quadraticCurveTo(40, 158, 84, 142);
-  ctx.bezierCurveTo(94, 92, 170, 74, 214, 112);
-  ctx.bezierCurveTo(248, 56, 342, 62, 372, 116);
-  ctx.bezierCurveTo(420, 108, 462, 144, 452, 188);
-  ctx.quadraticCurveTo(448, 202, 418, 202);
-  ctx.lineTo(74, 202);
-  ctx.closePath();
-  ctx.fill();
-
+  ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -167,8 +199,8 @@ export function CitySkyline({ motionEnabled = true }) {
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
   const windowTexture = useMemo(() => createFacadeWindowTexture(), []);
   const gradientVeilTexture = useMemo(() => createGradientVeilTexture(), []);
-  const vectorCloudTex = useMemo(() => createVectorCloudTexture(false), []);
-  const vectorCloudFlipTex = useMemo(() => createVectorCloudTexture(true), []);
+  const vectorCloudTex = useMemo(() => createPainterlyCloudTexture(false), []);
+  const vectorCloudFlipTex = useMemo(() => createPainterlyCloudTexture(true), []);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
