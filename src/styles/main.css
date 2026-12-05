@@ -36,8 +36,22 @@ body {
   overflow-x: clip;
   font-family: var(--font-body);
   color: var(--ink);
-  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-horizon) 100%);
+  background: linear-gradient(135deg, var(--sky-top) 0%, var(--sky-mid) 45%, #7dd3fc 72%, var(--sky-horizon) 100%);
+  background-size: 220% 220%;
+  animation: sky-gradient-drift 16s ease-in-out infinite;
   -webkit-font-smoothing: antialiased;
+}
+
+@keyframes sky-gradient-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 45%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 button,
