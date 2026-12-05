@@ -70,16 +70,16 @@ const fragmentShader = /* glsl */ `
     sky += vec3(1.0, 0.98, 0.92) * pow(sunAmt, 14.0) * 0.38;
     sky += vec3(0.88, 0.96, 1.0) * pow(sunAmt, 4.0) * 0.16;
 
-    // Volumetric-style soft clouds
-    if (dir.y > -0.15) {
-      vec2 cloudUv = dir.xz / (max(dir.y, 0.08) + 0.28);
-      cloudUv = cloudUv * 0.72 + vec2(uTime * 0.022, -uTime * 0.012);
+    // Volumetric-style soft clouds (denser, brighter sunlit billows)
+    if (dir.y > -0.18) {
+      vec2 cloudUv = dir.xz / (max(dir.y, 0.06) + 0.25);
+      cloudUv = cloudUv * 0.65 + vec2(uTime * 0.025, -uTime * 0.014);
       float n1 = fbm(cloudUv);
-      float n2 = fbm(cloudUv * 2.1 - vec2(uTime * 0.014, 0.0));
-      float cloud = smoothstep(0.47, 0.78, n1 * 0.72 + n2 * 0.28);
-      float horizonFade = smoothstep(-0.1, 0.35, dir.y);
-      vec3 cloudColor = mix(vec3(0.92, 0.97, 1.0), vec3(1.0), pow(sunAmt, 2.0) * 0.5 + 0.5);
-      sky = mix(sky, cloudColor, cloud * horizonFade * 0.82);
+      float n2 = fbm(cloudUv * 2.2 - vec2(uTime * 0.016, 0.0));
+      float cloud = smoothstep(0.38, 0.72, n1 * 0.68 + n2 * 0.32);
+      float horizonFade = smoothstep(-0.14, 0.32, dir.y);
+      vec3 cloudColor = mix(vec3(0.94, 0.98, 1.0), vec3(1.0), pow(sunAmt, 2.0) * 0.5 + 0.5);
+      sky = mix(sky, cloudColor, cloud * horizonFade * 0.90);
     }
 
     gl_FragColor = vec4(sky, 1.0);

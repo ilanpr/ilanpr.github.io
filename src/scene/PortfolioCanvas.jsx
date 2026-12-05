@@ -32,14 +32,16 @@ class CanvasErrorBoundary extends Component {
 function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
   const { camera, pointer } = useThree();
   const targetVec = useRef(new THREE.Vector3(...SIGN_STOPS[0].camera.desktop.target));
+  const focusVec = useRef(new THREE.Vector3(...SIGN_STOPS[0].signFocus));
   const desiredPos = useRef(new THREE.Vector3());
   const desiredTarget = useRef(new THREE.Vector3());
+  const desiredFocus = useRef(new THREE.Vector3());
   const dofRef = useRef(null);
 
   useFrame((_, delta) => {
     const state = computeCameraState(SIGN_STOPS, scrollProgressRef.current, isMobile);
-    const parallaxX = motionEnabled ? pointer.x * 0.18 : 0;
-    const parallaxY = motionEnabled ? pointer.y * 0.12 : 0;
+    const parallaxX = motionEnabled ? pointer.x * 0.16 : 0;
+    const parallaxY = motionEnabled ? pointer.y * 0.1 : 0;
 
     desiredPos.current.set(
       state.position[0] + parallaxX,
@@ -47,10 +49,12 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       state.position[2]
     );
     desiredTarget.current.set(...state.target);
+    desiredFocus.current.set(...state.signFocus);
 
     const damp = motionEnabled ? 1 - Math.exp(-4.2 * delta) : 1;
     camera.position.lerp(desiredPos.current, damp);
     targetVec.current.lerp(desiredTarget.current, damp);
+    focusVec.current.lerp(desiredFocus.current, damp);
     camera.lookAt(targetVec.current);
 
     if (Math.abs(camera.fov - state.fov) > 0.02) {
@@ -59,7 +63,14 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
     }
 
     if (dofRef.current && dofRef.current.target) {
-      dofRef.current.target.copy(targetVec.current);
+      dofRef.current.target.copy(focusVec.current);
+      // Keep the pole tack-sharp at Stop 0 hero, subtle optical blur behind active signs
+      const targetFocal = state.activeIndex === 0 ? 0.0025 : 0.009;
+      dofRef.current.circleOfConfusionMaterial.uniforms.focalLength.value = THREE.MathUtils.lerp(
+        dofRef.current.circleOfConfusionMaterial.uniforms.focalLength.value,
+        targetFocal,
+        damp
+      );
     }
   });
 
@@ -67,15 +78,15 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
     <EffectComposer multisampling={4}>
       <DepthOfField
         ref={dofRef}
-        target={SIGN_STOPS[0].camera.desktop.target}
-        focalLength={0.015}
-        bokehScale={2.0}
+        target={SIGN_STOPS[0].signFocus}
+        focalLength={0.0025}
+        bokehScale={3.4}
         height={480}
       />
       <Bloom
-        intensity={0.28}
-        luminanceThreshold={0.88}
-        luminanceSmoothing={0.25}
+        intensity={0.36}
+        luminanceThreshold={0.85}
+        luminanceSmoothing={0.28}
         mipmapBlur
       />
     </EffectComposer>
@@ -110,6 +121,7 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
     >
       <div className="canvas-shell" aria-hidden="true">
         <Canvas
+          shadows
           style={{ width: '100%', height: '100%', display: 'block' }}
           dpr={[1, 2]}
           camera={{
@@ -126,10 +138,17 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
           }}
         >
           <Suspense fallback={null}>
-            <ambientLight intensity={0.75} color="#dbeafe" />
-            <hemisphereLight args={['#93c5fd', '#e0f2fe', 0.9]} />
-            <directionalLight position={[12, 18, 10]} intensity={2.1} color="#fffbeb" />
-            <directionalLight position={[-10, 6, -8]} intensity={0.85} color="#7dd3fc" />
+            <fogExp2 attach="fog" args={['#b8e1ff', 0.014]} />
+            <ambientLight intensity={0.78} color="#dbeafe" />
+            <hemisphereLight args={['#93c5fd', '#e0f2fe', 0.95]} />
+            <directionalLight
+              position={[12, 18, 10]}
+              intensity={2.2}
+              color="#fffbeb"
+              castShadow
+              shadow-mapSize={[1024, 1024]}
+            />
+            <directionalLight position={[-10, 6, -8]} intensity={0.9} color="#7dd3fc" />
 
             <Environment resolution={128}>
               <Lightformer
@@ -158,7 +177,7 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
             </Environment>
 
             <SkyDome motionEnabled={motionEnabled} />
-            <CitySkyline />
+            <CitySkyline motionEnabled={motionEnabled} />
             <SignpostRig motionEnabled={motionEnabled} onSelectStop={onSelectStop} />
             <CameraAndEffects
               scrollProgressRef={scrollProgressRef}

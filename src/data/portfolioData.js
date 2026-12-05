@@ -4,20 +4,22 @@ export const SIGN_STOPS = [
     label: 'Overview',
     signTitle: 'Portfolio & CV',
     camera: {
-      desktop: { position: [0.55, 0.55, 10.6], target: [0.0, 6.25, 0.0], fov: 44 },
-      mobile: { position: [0.45, 0.45, 12.2], target: [0.0, 6.1, 0.0], fov: 48 },
+      desktop: { position: [0.55, 0.35, 11.4], target: [0.0, 6.45, 0.0], fov: 44 },
+      mobile: { position: [0.45, 0.25, 13.0], target: [0.0, 6.25, 0.0], fov: 48 },
     },
-    focusDistance: 9.8,
+    signFocus: [0.0, 5.2, 0.15],
+    focusDistance: 10.6,
   },
   {
     id: 'about',
     label: 'About',
     signTitle: 'Ilan Hawwari Prasojo',
     camera: {
-      desktop: { position: [-1.45, 5.4, 4.9], target: [0.65, 5.55, 0.0], fov: 38 },
-      mobile: { position: [-0.45, 5.15, 6.2], target: [-0.25, 4.85, 0.0], fov: 44 },
+      desktop: { position: [-0.95, 6.35, 4.4], target: [-0.25, 6.42, 0.1], fov: 38 },
+      mobile: { position: [-1.15, 5.95, 5.6], target: [-1.1, 5.65, 0.15], fov: 44 },
     },
-    focusDistance: 5.0,
+    signFocus: [-1.18, 6.45, 0.22],
+    focusDistance: 4.3,
     eyebrow: 'Computer Engineering · ITS',
     heading: 'Where hardware meets software and visual craft.',
     summary:
@@ -33,10 +35,11 @@ export const SIGN_STOPS = [
     label: 'Engineering',
     signTitle: 'AEROSENSE & Systems',
     camera: {
-      desktop: { position: [2.1, 4.55, 4.6], target: [1.15, 4.65, 0.0], fov: 38 },
-      mobile: { position: [0.9, 4.35, 6.0], target: [0.35, 4.05, 0.0], fov: 44 },
+      desktop: { position: [1.05, 5.15, 4.35], target: [1.85, 5.22, 0.1], fov: 38 },
+      mobile: { position: [1.2, 4.85, 5.6], target: [1.2, 4.55, 0.15], fov: 44 },
     },
-    focusDistance: 4.8,
+    signFocus: [1.25, 5.25, 0.2],
+    focusDistance: 4.2,
     eyebrow: 'Software, Mobile & AIoT',
     heading: 'Systems built from sensors up to interfaces.',
     summary:
@@ -47,10 +50,11 @@ export const SIGN_STOPS = [
     label: 'Design & Motion',
     signTitle: 'Visual & Motion',
     camera: {
-      desktop: { position: [-2.25, 3.75, 4.5], target: [-0.2, 3.85, 0.0], fov: 38 },
-      mobile: { position: [-1.05, 3.6, 5.9], target: [-0.25, 3.25, 0.0], fov: 44 },
+      desktop: { position: [-1.05, 4.08, 4.25], target: [-0.35, 4.12, 0.15], fov: 38 },
+      mobile: { position: [-1.15, 3.8, 5.5], target: [-1.15, 3.5, 0.2], fov: 44 },
     },
-    focusDistance: 4.6,
+    signFocus: [-1.22, 4.15, 0.24],
+    focusDistance: 4.1,
     eyebrow: 'Campus Media & Motion',
     heading: 'Editorial graphics, recaps, and motion studies.',
     summary:
@@ -61,10 +65,11 @@ export const SIGN_STOPS = [
     label: 'Experience & CV',
     signTitle: 'Credentials & Roles',
     camera: {
-      desktop: { position: [1.95, 2.85, 4.4], target: [0.95, 2.95, 0.0], fov: 38 },
-      mobile: { position: [0.85, 2.75, 5.8], target: [0.25, 2.35, 0.0], fov: 44 },
+      desktop: { position: [0.95, 2.88, 4.15], target: [1.65, 2.92, 0.12], fov: 38 },
+      mobile: { position: [1.1, 2.65, 5.4], target: [1.1, 2.35, 0.18], fov: 44 },
     },
-    focusDistance: 4.5,
+    signFocus: [1.12, 2.95, 0.22],
+    focusDistance: 4.0,
     eyebrow: 'Curriculum Vitae',
     heading: 'Leadership across technical and media teams.',
     summary:
@@ -75,10 +80,11 @@ export const SIGN_STOPS = [
     label: 'Contact',
     signTitle: 'Open for Collaboration',
     camera: {
-      desktop: { position: [1.85, 1.75, 4.3], target: [0.9, 1.85, 0.0], fov: 38 },
-      mobile: { position: [0.75, 1.7, 5.7], target: [0.25, 1.35, 0.0], fov: 44 },
+      desktop: { position: [0.85, 1.55, 4.1], target: [1.55, 1.58, 0.18], fov: 38 },
+      mobile: { position: [1.0, 1.35, 5.3], target: [1.0, 1.1, 0.25], fov: 44 },
     },
-    focusDistance: 4.4,
+    signFocus: [1.05, 1.6, 0.3],
+    focusDistance: 3.9,
     eyebrow: 'Get in Touch',
     heading: 'Open to internships and creative collaborations.',
     summary:

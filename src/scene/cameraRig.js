@@ -32,9 +32,13 @@ export function computeCameraState(stops, progress, isMobile = false) {
   const fromCam = fromStop.camera[key];
   const toCam = toStop.camera[key];
 
+  const fromFocus = fromStop.signFocus || fromCam.target;
+  const toFocus = toStop.signFocus || toCam.target;
+
   return {
     position: lerpVec3(fromCam.position, toCam.position, localT),
     target: lerpVec3(fromCam.target, toCam.target, localT),
+    signFocus: lerpVec3(fromFocus, toFocus, localT),
     fov: lerp(fromCam.fov, toCam.fov, localT),
     focusDistance: lerp(fromStop.focusDistance, toStop.focusDistance, localT),
     activeIndex: Math.round(scaled),
