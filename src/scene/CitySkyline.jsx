@@ -76,13 +76,44 @@ function createFacadeWindowTexture() {
   return tex;
 }
 
+function createGradientVeilTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, 'rgba(99, 102, 241, 0.26)');
+  grad.addColorStop(0.45, 'rgba(56, 189, 248, 0.22)');
+  grad.addColorStop(0.78, 'rgba(244, 114, 182, 0.26)');
+  grad.addColorStop(1, 'rgba(251, 146, 60, 0.34)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const SCULPTED_POLE_CLOUDS = [
+  // Puffy cloud clusters gently hugging the lower pole & foreground
+  { pos: [-1.4, 0.35, 0.85], spheres: [[0, 0, 0, 0.72], [0.65, 0.15, -0.1, 0.58], [-0.62, -0.1, 0.1, 0.54]] },
+  { pos: [1.55, 0.15, 0.95], spheres: [[0, 0, 0, 0.76], [-0.68, 0.12, -0.1, 0.56], [0.64, -0.12, 0.12, 0.52]] },
+  { pos: [0.15, -0.35, 1.35], spheres: [[0, 0, 0, 0.68], [-0.72, 0.08, -0.15, 0.55], [0.74, 0.1, -0.1, 0.55]] },
+  // Visible mid-sky cloud puffs flanking the pole
+  { pos: [-6.8, 6.2, -10.0], spheres: [[0, 0, 0, 1.45], [1.2, 0.2, 0.2, 1.15], [-1.15, -0.15, 0.1, 1.05]] },
+  { pos: [7.2, 5.4, -11.0], spheres: [[0, 0, 0, 1.5], [-1.25, 0.25, 0.2, 1.18], [1.2, -0.1, 0.15, 1.05]] },
+  { pos: [-8.5, 2.8, -12.0], spheres: [[0, 0, 0, 1.6], [1.35, 0.15, 0.1, 1.2], [-1.2, -0.2, 0, 1.1]] },
+  { pos: [8.6, 2.2, -12.5], spheres: [[0, 0, 0, 1.55], [-1.3, 0.2, 0.1, 1.15], [1.25, -0.15, 0, 1.1]] },
+];
+
 export function CitySkyline({ motionEnabled = true }) {
   const cloudGroupRef = useRef(null);
   const bokehGroupRef = useRef(null);
+  const sculptedCloudsRef = useRef(null);
 
   const cloudTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.92)'), []);
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
   const windowTexture = useMemo(() => createFacadeWindowTexture(), []);
+  const gradientVeilTexture = useMemo(() => createGradientVeilTexture(), []);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -100,6 +131,15 @@ export function CitySkyline({ motionEnabled = true }) {
         const spec = BOKEH_ORBS[idx];
         if (spec) {
           child.position.y = spec.pos[1] + Math.cos(t * 0.35 + idx * 1.3) * 0.35;
+        }
+      });
+    }
+    if (sculptedCloudsRef.current) {
+      sculptedCloudsRef.current.children.forEach((cluster, idx) => {
+        const spec = SCULPTED_POLE_CLOUDS[idx];
+        if (spec) {
+          cluster.position.x = spec.pos[0] + Math.sin(t * 0.25 + idx * 1.1) * 0.22;
+          cluster.position.y = spec.pos[1] + Math.cos(t * 0.3 + idx * 0.8) * 0.12;
         }
       });
     }
@@ -169,6 +209,17 @@ export function CitySkyline({ motionEnabled = true }) {
         ))}
       </group>
 
+      {/* Custom-opacity Klook-style gradient veil layered in front of the city */}
+      <mesh position={[0, 4, -25]} renderOrder={1}>
+        <planeGeometry args={[120, 72]} />
+        <meshBasicMaterial
+          map={gradientVeilTexture}
+          transparent
+          opacity={0.55}
+          depthWrite={false}
+        />
+      </mesh>
+
       {/* Drifting 3D cloud puffs & horizon mist */}
       <group ref={cloudGroupRef}>
         {CLOUD_PUFFS.map((puff, idx) => (
@@ -181,6 +232,27 @@ export function CitySkyline({ motionEnabled = true }) {
               depthWrite={false}
             />
           </mesh>
+        ))}
+      </group>
+
+      {/* Sculpted puffy cloud clusters hugging the pole & mid-sky */}
+      <group ref={sculptedCloudsRef}>
+        {SCULPTED_POLE_CLOUDS.map((cluster, idx) => (
+          <group key={idx} position={cluster.pos}>
+            {cluster.spheres.map(([sx, sy, sz, sr], sIdx) => (
+              <mesh key={sIdx} position={[sx, sy, sz]} scale={[1.25, 0.78, 0.9]}>
+                <sphereGeometry args={[sr, 20, 16]} />
+                <meshStandardMaterial
+                  color="#fff7ed"
+                  emissive="#c4b5fd"
+                  emissiveIntensity={0.28}
+                  roughness={0.88}
+                  transparent
+                  opacity={idx < 3 ? 0.76 : 0.88}
+                />
+              </mesh>
+            ))}
+          </group>
         ))}
       </group>
     </group>
