@@ -3,18 +3,18 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 const TOWER_SPECS = [
-  // Stylized anime-modern cyan & white skyscrapers flanking left & right
-  { pos: [14.5, -2.5, -34], size: [5.2, 24, 5.2], rotY: -0.18, color: '#38bdf8', accent: '#e0f7ff', fins: true, billboard: '#86efac' },
-  { pos: [21.5, -3.5, -42], size: [6.0, 29, 6.0], rotY: 0.14, color: '#60a5fa', accent: '#ffffff', fins: true },
-  { pos: [9.8, -6.5, -44], size: [4.6, 17, 4.6], rotY: 0.28, color: '#0ea5e9', accent: '#bae6fd', fins: false },
-  { pos: [27.5, -4.5, -48], size: [5.8, 21, 5.8], rotY: -0.12, color: '#38bdf8', accent: '#fde047', fins: true },
-  { pos: [17.8, -7.2, -29], size: [4.2, 13, 4.2], rotY: -0.25, color: '#0284c7', accent: '#7dd3fc', fins: false, billboard: '#fbcfe8' },
+  // Vibrant sunlit amber, coral, violet, and cyan skyscrapers
+  { pos: [14.5, -2.5, -34], size: [5.2, 24, 5.2], rotY: -0.18, color: '#fbbf24', accent: '#f97316', fins: true, billboard: '#38bdf8', spire: true },
+  { pos: [21.5, -3.5, -42], size: [6.0, 29, 6.0], rotY: 0.14, color: '#38bdf8', accent: '#818cf8', fins: true, billboard: '#fde047' },
+  { pos: [9.8, -6.5, -44], size: [4.6, 17, 4.6], rotY: 0.28, color: '#fb7185', accent: '#fcd34d', fins: false },
+  { pos: [27.5, -4.5, -48], size: [5.8, 21, 5.8], rotY: -0.12, color: '#a78bfa', accent: '#38bdf8', fins: true },
+  { pos: [17.8, -7.2, -29], size: [4.2, 13, 4.2], rotY: -0.25, color: '#f59e0b', accent: '#4ade80', fins: false, billboard: '#f472b6' },
 
-  { pos: [-14.2, -3.5, -35], size: [5.4, 25, 5.4], rotY: 0.2, color: '#38bdf8', accent: '#ffffff', fins: true, billboard: '#fde68a' },
-  { pos: [-21.0, -4.5, -43], size: [5.8, 22, 5.8], rotY: -0.16, color: '#2563eb', accent: '#bae6fd', fins: true },
-  { pos: [-9.8, -7.0, -45], size: [4.4, 16, 4.4], rotY: 0.12, color: '#7dd3fc', accent: '#ffffff', fins: false },
-  { pos: [-27.2, -5.2, -50], size: [6.2, 24, 6.2], rotY: 0.24, color: '#60a5fa', accent: '#e0f2fe', fins: true },
-  { pos: [-17.5, -7.8, -30], size: [4.5, 12, 4.5], rotY: 0.28, color: '#0284c7', accent: '#67e8f9', fins: false, billboard: '#86efac' },
+  { pos: [-14.2, -3.5, -35], size: [5.4, 25, 5.4], rotY: 0.2, color: '#f59e0b', accent: '#a78bfa', fins: true, billboard: '#67e8f9', spire: true },
+  { pos: [-21.0, -4.5, -43], size: [5.8, 22, 5.8], rotY: -0.16, color: '#fb7185', accent: '#fbbf24', fins: true },
+  { pos: [-9.8, -7.0, -45], size: [4.4, 16, 4.4], rotY: 0.12, color: '#06b6d4', accent: '#e0f2fe', fins: false },
+  { pos: [-27.2, -5.2, -50], size: [6.2, 24, 6.2], rotY: 0.24, color: '#818cf8', accent: '#fda4af', fins: true },
+  { pos: [-17.5, -7.8, -30], size: [4.5, 12, 4.5], rotY: 0.28, color: '#34d399', accent: '#fde047', fins: false, billboard: '#fb923c' },
 ];
 
 // Distant flat-shaded city skyline silhouettes receding into horizon haze
@@ -85,13 +85,13 @@ function createFacadeWindowTexture() {
   canvas.width = 256;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0ea5e9';
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, 256, 512);
 
-  // Crisp anime-style glowing cyan-white window grid
+  // Neutral-bright window grid so each building's own vibrant color shines through
   for (let y = 14; y < 498; y += 26) {
     for (let x = 16; x < 240; x += 46) {
-      ctx.fillStyle = (x + y) % 3 === 0 ? '#ffffff' : '#bae6fd';
+      ctx.fillStyle = (x + y) % 3 === 0 ? 'rgba(255,255,255,0.95)' : 'rgba(15,23,42,0.22)';
       ctx.fillRect(x, y, 34, 15);
     }
   }
@@ -178,11 +178,11 @@ export function CitySkyline({ motionEnabled = true }) {
               <boxGeometry args={[w * 0.88, h, d * 0.88]} />
               <meshStandardMaterial
                 map={windowTexture}
-                color={tower.accent}
-                emissive="#7dd3fc"
-                emissiveIntensity={0.28}
-                roughness={0.2}
-                metalness={0.2}
+                color={tower.color}
+                emissive={tower.color}
+                emissiveIntensity={0.22}
+                roughness={0.22}
+                metalness={0.18}
               />
             </mesh>
 
@@ -190,11 +190,11 @@ export function CitySkyline({ motionEnabled = true }) {
               <>
                 <mesh position={[-w * 0.44, 0, d * 0.44]}>
                   <boxGeometry args={[w * 0.18, h * 1.04, d * 0.18]} />
-                  <meshStandardMaterial color={tower.color} roughness={0.25} metalness={0.18} />
+                  <meshStandardMaterial color={tower.accent} roughness={0.25} metalness={0.18} />
                 </mesh>
                 <mesh position={[w * 0.44, 0, d * 0.44]}>
                   <boxGeometry args={[w * 0.18, h * 1.04, d * 0.18]} />
-                  <meshStandardMaterial color={tower.color} roughness={0.25} metalness={0.18} />
+                  <meshStandardMaterial color={tower.accent} roughness={0.25} metalness={0.18} />
                 </mesh>
               </>
             )}
@@ -204,6 +204,12 @@ export function CitySkyline({ motionEnabled = true }) {
               <boxGeometry args={[w * 0.68, 2.2, d * 0.68]} />
               <meshStandardMaterial color={tower.accent} roughness={0.2} />
             </mesh>
+            {tower.spire && (
+              <mesh position={[0, h / 2 + 4.2, 0]}>
+                <cylinderGeometry args={[0.05, 0.14, 4.2, 12]} />
+                <meshStandardMaterial color="#fde047" emissive="#fef08a" emissiveIntensity={0.6} />
+              </mesh>
+            )}
             <mesh position={[0, h / 2 + 0.15, 0]}>
               <boxGeometry args={[w * 0.94, 0.28, d * 0.94]} />
               <meshStandardMaterial color="#e0f2fe" emissive="#67e8f9" emissiveIntensity={0.7} />
