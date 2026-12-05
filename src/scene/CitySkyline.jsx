@@ -190,10 +190,65 @@ function createGradientVeilTexture() {
   return tex;
 }
 
+const SHUTTLE_LANES = [
+  { x: -1.8, zStart: -68, zEnd: -10, speed: 7.5, offset: 0, color: '#38bdf8' },
+  { x: -1.8, zStart: -68, zEnd: -10, speed: 7.5, offset: 28, color: '#fbbf24' },
+  { x: -3.2, zStart: -68, zEnd: -10, speed: 9.2, offset: 14, color: '#ffffff' },
+  { x: 1.8, zStart: -10, zEnd: -68, speed: 8.0, offset: 8, color: '#fb7185' },
+  { x: 1.8, zStart: -10, zEnd: -68, speed: 8.0, offset: 36, color: '#34d399' },
+  { x: 3.2, zStart: -10, zEnd: -68, speed: 9.8, offset: 22, color: '#67e8f9' },
+];
+
+const SKY_BIRDS = [
+  { pos: [6.5, 9.2, -26], speed: 0.7, scale: 0.22 },
+  { pos: [7.6, 9.8, -28], speed: 0.65, scale: 0.18 },
+  { pos: [5.4, 8.7, -25], speed: 0.75, scale: 0.2 },
+  { pos: [-7.2, 10.4, -30], speed: 0.6, scale: 0.19 },
+  { pos: [-6.1, 10.9, -31], speed: 0.62, scale: 0.16 },
+];
+
+function createRoadTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  // Clean slate-blue asphalt
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Glowing cyan curb edges
+  ctx.fillStyle = '#67e8f9';
+  ctx.fillRect(0, 0, 10, 512);
+  ctx.fillRect(246, 0, 10, 512);
+
+  // Warm yellow double center line
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(122, 0, 4, 512);
+  ctx.fillRect(130, 0, 4, 512);
+
+  // Crisp white dashed lane markers
+  ctx.fillStyle = '#f8fafc';
+  for (let y = 16; y < 512; y += 64) {
+    ctx.fillRect(62, y, 5, 32);
+    ctx.fillRect(189, y, 5, 32);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 8);
+  return tex;
+}
+
 export function CitySkyline({ motionEnabled = true }) {
   const cloudGroupRef = useRef(null);
   const bokehGroupRef = useRef(null);
   const sculptedCloudsRef = useRef(null);
+  const shuttlesRef = useRef(null);
+  const ferrisRef = useRef(null);
+  const birdsRef = useRef(null);
 
   const cloudTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.92)'), []);
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
@@ -201,8 +256,9 @@ export function CitySkyline({ motionEnabled = true }) {
   const gradientVeilTexture = useMemo(() => createGradientVeilTexture(), []);
   const vectorCloudTex = useMemo(() => createPainterlyCloudTexture(false), []);
   const vectorCloudFlipTex = useMemo(() => createPainterlyCloudTexture(true), []);
+  const roadTexture = useMemo(() => createRoadTexture(), []);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     if (!motionEnabled) return;
     if (cloudGroupRef.current) {
@@ -227,6 +283,27 @@ export function CitySkyline({ motionEnabled = true }) {
         if (spec) {
           cloud.position.x = spec.pos[0] + Math.sin(t * 0.2 + idx * 1.1) * 0.25;
         }
+      });
+    }
+    if (shuttlesRef.current) {
+      shuttlesRef.current.children.forEach((shuttle, idx) => {
+        const lane = SHUTTLE_LANES[idx];
+        if (!lane) return;
+        const span = Math.abs(lane.zEnd - lane.zStart);
+        const dir = lane.zEnd > lane.zStart ? 1 : -1;
+        const dist = (t * lane.speed + lane.offset) % span;
+        shuttle.position.z = lane.zStart + dir * dist;
+      });
+    }
+    if (ferrisRef.current) {
+      ferrisRef.current.rotation.z += delta * 0.18;
+    }
+    if (birdsRef.current) {
+      birdsRef.current.children.forEach((bird, idx) => {
+        const spec = SKY_BIRDS[idx];
+        if (!spec) return;
+        bird.position.x = spec.pos[0] + Math.sin(t * spec.speed + idx) * 1.8;
+        bird.position.y = spec.pos[1] + Math.cos(t * 1.4 + idx * 0.9) * 0.22;
       });
     }
   });
@@ -301,6 +378,104 @@ export function CitySkyline({ motionEnabled = true }) {
           </group>
         );
       })}
+
+      {/* Elevated urban avenue road, roundabout plaza & moving shuttles */}
+      <group position={[0, -2.6, 0]}>
+        {/* Main sweeping avenue */}
+        <mesh position={[0, 0, -40]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[10.5, 68]} />
+          <meshStandardMaterial map={roadTexture} roughness={0.5} metalness={0.15} />
+        </mesh>
+        {/* Cross avenue */}
+        <mesh position={[0, -0.02, -36]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} receiveShadow>
+          <planeGeometry args={[8.5, 90]} />
+          <meshStandardMaterial map={roadTexture} roughness={0.5} metalness={0.15} />
+        </mesh>
+        {/* Circular plaza ring around signpost base */}
+        <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[1.4, 3.6, 48]} />
+          <meshStandardMaterial color="#475569" roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[3.5, 3.72, 48]} />
+          <meshStandardMaterial color="#67e8f9" emissive="#38bdf8" emissiveIntensity={0.65} />
+        </mesh>
+
+        {/* Moving traffic light-shuttles */}
+        <group ref={shuttlesRef}>
+          {SHUTTLE_LANES.map((lane, idx) => (
+            <group key={idx} position={[lane.x, 0.22, lane.zStart]}>
+              <mesh>
+                <boxGeometry args={[0.62, 0.34, 1.35]} />
+                <meshStandardMaterial
+                  color={lane.color}
+                  emissive={lane.color}
+                  emissiveIntensity={0.65}
+                  roughness={0.2}
+                />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      </group>
+
+      {/* Slowly rotating pastel Ferris wheel landmark on right skyline */}
+      <group position={[12.5, 5.5, -46]}>
+        <mesh position={[-1.8, -4.5, 0]} rotation={[0, 0, -0.22]}>
+          <cylinderGeometry args={[0.14, 0.22, 10, 12]} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.5} roughness={0.3} />
+        </mesh>
+        <mesh position={[1.8, -4.5, 0]} rotation={[0, 0, 0.22]}>
+          <cylinderGeometry args={[0.14, 0.22, 10, 12]} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.5} roughness={0.3} />
+        </mesh>
+        <group ref={ferrisRef}>
+          <mesh>
+            <torusGeometry args={[4.6, 0.14, 12, 40]} />
+            <meshStandardMaterial color="#ffffff" emissive="#7dd3fc" emissiveIntensity={0.45} />
+          </mesh>
+          <mesh>
+            <torusGeometry args={[2.6, 0.08, 10, 32]} />
+            <meshStandardMaterial color="#bae6fd" />
+          </mesh>
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+            const angle = (i / 8) * Math.PI * 2;
+            const colors = ['#fb7185', '#fbbf24', '#38bdf8', '#a78bfa'];
+            return (
+              <group key={i} rotation={[0, 0, angle]}>
+                <mesh>
+                  <cylinderGeometry args={[0.04, 0.04, 9.2, 8]} />
+                  <meshStandardMaterial color="#e0f2fe" />
+                </mesh>
+                <mesh position={[0, 4.6, 0]}>
+                  <boxGeometry args={[0.55, 0.55, 0.55]} />
+                  <meshStandardMaterial
+                    color={colors[i % colors.length]}
+                    emissive={colors[i % colors.length]}
+                    emissiveIntensity={0.35}
+                  />
+                </mesh>
+              </group>
+            );
+          })}
+        </group>
+      </group>
+
+      {/* Distant soaring white birds */}
+      <group ref={birdsRef}>
+        {SKY_BIRDS.map((bird, idx) => (
+          <group key={idx} position={bird.pos} scale={bird.scale}>
+            <mesh position={[-0.45, 0.1, 0]} rotation={[0, 0, 0.35]}>
+              <boxGeometry args={[1.0, 0.12, 0.25]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+            <mesh position={[0.45, 0.1, 0]} rotation={[0, 0, -0.35]}>
+              <boxGeometry args={[1.0, 0.12, 0.25]} />
+              <meshBasicMaterial color="#ffffff" />
+            </mesh>
+          </group>
+        ))}
+      </group>
 
       {/* Soft-focus bokeh orbs floating directly in front of the city */}
       <group ref={bokehGroupRef}>
