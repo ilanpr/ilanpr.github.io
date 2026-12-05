@@ -50,7 +50,7 @@ export const SIGN_STOPS = [
     label: 'Design & Motion',
     signTitle: 'Visual & Motion',
     camera: {
-      desktop: { position: [-5.65, 3.64, -2.7], target: [-1.55, 3.66, -1.65], fov: 38 },
+      desktop: { position: [-5.94, 3.62, -0.38], target: [-1.56, 3.68, 1.02], fov: 38 },
       mobile: { position: [-6.0, 3.35, -2.0], target: [-1.12, 3.3, -0.36], fov: 44 },
     },
     signFocus: [-1.12, 3.68, -0.36],
