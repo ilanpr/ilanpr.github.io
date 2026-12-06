@@ -316,28 +316,30 @@ export function App() {
             )}
           </AnimatePresence>
 
-          {/* Act I Stop 0: Centered Mixed-Media PORTFOLIO Wordmark scrubbed cleanly via GSAP ScrollTrigger */}
-          {act === 'signpost' && (motionEnabled || activeIndex === 0) && (
-            <section
-              ref={heroTopRef}
-              className="hero-top-stage"
-              aria-label="Portfolio Hero"
-              aria-hidden={activeIndex > 0}
-            >
-              <HeroPortfolioWordmark motionEnabled={motionEnabled} />
+          {/* Act I Stop 0: Kept mounted so GSAP ScrollTrigger remains bound across Signpost/3D Pages/Archive jumps */}
+          <section
+            ref={heroTopRef}
+            className="hero-top-stage"
+            aria-label="Portfolio Hero"
+            aria-hidden={act !== 'signpost' || activeIndex > 0}
+            style={{
+              visibility:
+                act === 'signpost' && (motionEnabled || activeIndex === 0) ? 'visible' : 'hidden',
+            }}
+          >
+            <HeroPortfolioWordmark motionEnabled={motionEnabled} />
 
-              <div ref={heroBottomRef} className="hero-bottom-bar">
-                <MagneticAction motionEnabled={motionEnabled}>
-                  <LiquidButton onClick={() => jumpToFlythrough(0.12)}>
-                    <span>Explore works</span>
-                    <span className="concentric-arrow-disc" aria-hidden="true">
-                      <ArrowRightIcon className="hi-xs" />
-                    </span>
-                  </LiquidButton>
-                </MagneticAction>
-              </div>
-            </section>
-          )}
+            <div ref={heroBottomRef} className="hero-bottom-bar">
+              <MagneticAction motionEnabled={motionEnabled}>
+                <LiquidButton onClick={() => jumpToFlythrough(0.12)}>
+                  <span>Explore works</span>
+                  <span className="concentric-arrow-disc" aria-hidden="true">
+                    <ArrowRightIcon className="hi-xs" />
+                  </span>
+                </LiquidButton>
+              </MagneticAction>
+            </div>
+          </section>
 
           {/* Act I Stops 1-5: Distinct Visual-First Panels (No repeated chrome or stacked bloat) */}
           <AnimatePresence mode="wait">

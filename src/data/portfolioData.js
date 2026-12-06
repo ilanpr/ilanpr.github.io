@@ -4,11 +4,11 @@ export const SIGN_STOPS = [
     label: 'Overview',
     signTitle: 'Portfolio & CV',
     camera: {
-      desktop: { position: [0.0, 0.34, 11.4], target: [0.0, 5.75, 0.0], fov: 44 },
-      mobile: { position: [0.0, 0.25, 12.6], target: [0.0, 5.65, 0.0], fov: 48 },
+      desktop: { position: [0.0, 0.36, 11.8], target: [0.0, 6.02, 0.0], fov: 44 },
+      mobile: { position: [0.0, 0.28, 13.0], target: [0.0, 5.9, 0.0], fov: 48 },
     },
     signFocus: [0.0, 4.4, 0.2],
-    focusDistance: 9.8,
+    focusDistance: 10.2,
   },
   {
     id: 'about',

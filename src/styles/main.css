@@ -522,12 +522,12 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 62px 24px 22px;
+  padding: 58px 24px 22px;
   perspective: 960px;
 }
 
 .hero-portfolio-art {
-  width: min(420px, 76vw);
+  width: min(510px, 86vw);
   margin: 0 auto;
   will-change: transform, opacity;
   filter: drop-shadow(0 8px 22px rgba(24, 24, 27, 0.14));
