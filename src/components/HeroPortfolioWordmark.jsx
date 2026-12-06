@@ -100,34 +100,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.24)" strokeWidth="0.9" />
           </pattern>
           <pattern id="halftoneDots" width="7" height="7" patternUnits="userSpaceOnUse">
-            <circle cx="3.5" cy="3.5" r="1.4" fill="rgba(255,255,255,0.38)" />
+            <circle cx="3.5" cy="3.5" r="1.35" fill="rgba(24,24,27,0.1)" />
           </pattern>
 
-          {/* 3D Shader Gradients reacting live to pointer highlight */}
-          <radialGradient id="resinBlue" cx="50%" cy="50%" r="72%" fx={specFx} fy={specFy}>
-            <stop offset="0%" stopColor="#93c5fd" />
-            <stop offset="32%" stopColor="#2563eb" />
-            <stop offset="100%" stopColor="#1e3a8a" />
-          </radialGradient>
-          <radialGradient id="resinCharcoal" cx="50%" cy="50%" r="75%" fx={specFx} fy={specFy}>
-            <stop offset="0%" stopColor="#64748b" />
-            <stop offset="35%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#090d16" />
-          </radialGradient>
-          <radialGradient id="resinMint" cx="50%" cy="50%" r="72%" fx={specFx} fy={specFy}>
-            <stop offset="0%" stopColor="#5eead4" />
-            <stop offset="38%" stopColor="#0f766e" />
-            <stop offset="100%" stopColor="#042f2e" />
-          </radialGradient>
-          <radialGradient id="resinCrimson" cx="50%" cy="50%" r="72%" fx={specFx} fy={specFy}>
-            <stop offset="0%" stopColor="#fda4af" />
-            <stop offset="34%" stopColor="#e11d48" />
-            <stop offset="100%" stopColor="#881337" />
-          </radialGradient>
-          <radialGradient id="resinIndigo" cx="50%" cy="50%" r="72%" fx={specFx} fy={specFy}>
-            <stop offset="0%" stopColor="#a5b4fc" />
-            <stop offset="35%" stopColor="#4338ca" />
-            <stop offset="100%" stopColor="#1e1b4b" />
+          {/* Single cohesive 3D glossy warm ivory enamel gradient reacting to pointer highlight */}
+          <radialGradient id="resinUnified" cx="50%" cy="50%" r="74%" fx={specFx} fy={specFy}>
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="48%" stopColor="#fefaf1" />
+            <stop offset="100%" stopColor="#e4dac8" />
           </radialGradient>
           <radialGradient id="resinOrange" cx="50%" cy="50%" r="72%" fx={specFx} fy={specFy}>
             <stop offset="0%" stopColor="#fed7aa" />
@@ -141,9 +121,9 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             <stop offset="100%" stopColor="#b45309" />
           </linearGradient>
           <linearGradient id="pixelBackingGrad" x1={foilX1} y1="0%" x2={foilX2} y2="100%">
-            <stop offset="0%" stopColor="#1e40af" />
-            <stop offset="52%" stopColor="#2563eb" />
-            <stop offset="100%" stopColor="#6d28d9" />
+            <stop offset="0%" stopColor="#0f172a" />
+            <stop offset="55%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#1e1b4b" />
           </linearGradient>
           <linearGradient
             id="vinylGlare"
@@ -191,11 +171,6 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               </text>
             ))}
           </mask>
-          <radialGradient id="vinylSheen" cx="50%" cy="50%" r="70%" fx={specFx} fy={specFy}>
-            <stop offset="0%" stopColor="#52525b" />
-            <stop offset="45%" stopColor="#18181b" />
-            <stop offset="100%" stopColor="#09090b" />
-          </radialGradient>
         </defs>
 
         <g filter="url(#stickerShadow)">
@@ -438,7 +413,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="url(#resinBlue)"
+                fill="url(#resinUnified)"
                 stroke="#18181b"
                 strokeWidth="6"
                 paintOrder="stroke fill"
@@ -462,19 +437,19 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             </g>
           </motion.g>
 
-          {/* O (1st) — 3D Glossy Amber Wheel */}
+          {/* O (1st) — Unified Enamel Wheel */}
           <motion.g {...springIn(3)}>
             <g transform={`translate(${178 + cursor.x * 2.5} ${88 + cursor.y * 1.8})`}>
               <circle cx="2" cy="4" r="28" fill="#0f172a" />
-              <circle r="28" fill="url(#resinOrange)" stroke="#18181b" strokeWidth="3" />
+              <circle r="28" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <circle r="27" fill="url(#halftoneDots)" />
-              <circle r="18" fill="none" stroke="#fff7ed" strokeWidth="2.5" strokeDasharray="5 4" />
-              <circle r="9" fill="#fffbf5" stroke="#18181b" strokeWidth="2.6" />
-              <ellipse cx="-10" cy="-16" rx="9" ry="4" transform="rotate(-24 -10 -16)" fill="rgba(255,255,255,0.45)" />
+              <circle r="18" fill="none" stroke="#94a3b8" strokeWidth="2.2" strokeDasharray="5 4" />
+              <circle r="9" fill="#0f172a" stroke="#18181b" strokeWidth="2.4" />
+              <ellipse cx="-10" cy="-16" rx="9" ry="4" transform="rotate(-24 -10 -16)" fill="rgba(255,255,255,0.65)" />
             </g>
           </motion.g>
 
-          {/* R — Extruded Slate Resin + Bounding Box */}
+          {/* R — Unified Enamel + Bounding Box */}
           <motion.g {...springIn(4)}>
             <g transform={`translate(${cursor.x * 2} ${cursor.y * 1.5}) rotate(-3 222 88)`}>
               <text
@@ -497,9 +472,9 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="url(#resinCharcoal)"
+                fill="url(#resinUnified)"
                 stroke="#18181b"
-                strokeWidth="5.5"
+                strokeWidth="6"
                 paintOrder="stroke fill"
                 strokeLinejoin="round"
               >
@@ -511,7 +486,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 width="50"
                 height="66"
                 fill="none"
-                stroke="#ffffff"
+                stroke="#fb923c"
                 strokeWidth="1.8"
                 strokeDasharray="4 3"
               />
@@ -533,7 +508,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             </g>
           </motion.g>
 
-          {/* T — Glossy Mint Block */}
+          {/* T — Unified Enamel Block */}
           <motion.g {...springIn(5)}>
             <g transform={`translate(${cursor.x * 1.5} ${cursor.y * 1.5}) rotate(4 264 87)`}>
               <text
@@ -544,7 +519,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="#042f2e"
+                fill="#090d16"
               >
                 T
               </text>
@@ -556,7 +531,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="url(#resinMint)"
+                fill="url(#resinUnified)"
                 stroke="#18181b"
                 strokeWidth="6"
                 paintOrder="stroke fill"
@@ -574,7 +549,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             />
           </motion.g>
 
-          {/* F — Glossy Crimson Resin */}
+          {/* F — Unified Enamel */}
           <motion.g {...springIn(6)}>
             <g transform={`translate(${cursor.x * 2} ${cursor.y * 1.5}) rotate(-4 306 89)`}>
               <text
@@ -585,7 +560,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="#4c0519"
+                fill="#090d16"
               >
                 F
               </text>
@@ -597,7 +572,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="url(#resinCrimson)"
+                fill="url(#resinUnified)"
                 stroke="#18181b"
                 strokeWidth="6"
                 paintOrder="stroke fill"
@@ -608,11 +583,11 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             </g>
           </motion.g>
 
-          {/* O (2nd) — Metallic Gold Foil Ring & Crown */}
+          {/* O (2nd) — Unified Enamel Ring & Crown */}
           <motion.g {...springIn(7)}>
             <g transform={`translate(${350 + cursor.x * 2.5} ${89 + cursor.y * 1.8})`}>
-              <circle cx="2" cy="4" r="27" fill="#451a03" />
-              <circle r="27" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="3" />
+              <circle cx="2" cy="4" r="27" fill="#090d16" />
+              <circle r="27" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <circle r="13.5" fill="#fffdf8" stroke="#18181b" strokeWidth="2.6" />
               <circle cx="-4" cy="-2" r="1.7" fill="#18181b" />
               <circle cx="4" cy="-2" r="1.7" fill="#18181b" />
@@ -628,7 +603,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             />
           </motion.g>
 
-          {/* L */}
+          {/* L — Unified Enamel */}
           <motion.g {...springIn(8)}>
             <g transform={`translate(${cursor.x * 2} ${cursor.y * 1.5}) rotate(-3 394 88)`}>
               <text
@@ -639,7 +614,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="#1e1b4b"
+                fill="#090d16"
               >
                 L
               </text>
@@ -651,7 +626,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="url(#resinIndigo)"
+                fill="url(#resinUnified)"
                 stroke="#18181b"
                 strokeWidth="6"
                 paintOrder="stroke fill"
@@ -681,7 +656,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                   rx="4.6"
                   ry="6.8"
                   transform={`rotate(${deg})`}
-                  fill="url(#resinCrimson)"
+                  fill="url(#resinOrange)"
                   stroke="#18181b"
                   strokeWidth="1.9"
                 />
@@ -690,14 +665,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             </g>
           </motion.g>
 
-          {/* i */}
+          {/* i — Unified Enamel Pill & Sparkle */}
           <motion.g {...springIn(9)}>
             <g transform={`translate(${426 + cursor.x * 2.2} ${90 + cursor.y * 1.6}) rotate(3)`}>
-              <rect x="-6.5" y="-9" width="17" height="40" rx="8.5" fill="#0f172a" />
-              <rect x="-8.5" y="-12" width="17" height="40" rx="8.5" fill="url(#resinBlue)" stroke="#18181b" strokeWidth="3" />
+              <rect x="-6.5" y="-9" width="17" height="40" rx="8.5" fill="#090d16" />
+              <rect x="-8.5" y="-12" width="17" height="40" rx="8.5" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <path
                 d="M0,-42 Q2,-28 15,-27 Q2,-26 0,-12 Q-2,-26 -15,-27 Q-2,-28 0,-42 Z"
-                fill="url(#resinIndigo)"
+                fill="url(#resinUnified)"
                 stroke="#18181b"
                 strokeWidth="2.6"
                 strokeLinejoin="round"
@@ -706,17 +681,17 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             </g>
           </motion.g>
 
-          {/* O (Final) — Dynamic Anisotropic Reflection Vinyl Record */}
+          {/* O (Final) — Unified Enamel Disc */}
           <motion.g {...springIn(10)}>
             <g transform={`translate(${468 + cursor.x * 2.8} ${86 + cursor.y * 1.8}) rotate(${-8 + vinylAngle})`}>
-              <circle cx="2" cy="4" r="30" fill="#09090b" />
-              <circle r="30" fill="url(#vinylSheen)" stroke="#18181b" strokeWidth="3" />
-              <circle r="23" fill="none" stroke="rgba(255,255,255,0.24)" strokeWidth="1" />
-              <circle r="17" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
-              <path d="M-24,-10 A26,26 0 0 1 12,-23 L6,-12 A13,13 0 0 0 -12,-5 Z" fill="rgba(255,255,255,0.18)" />
+              <circle cx="2" cy="4" r="30" fill="#090d16" />
+              <circle r="30" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
+              <circle r="23" fill="none" stroke="rgba(24,24,27,0.18)" strokeWidth="1.2" />
+              <circle r="17" fill="none" stroke="rgba(24,24,27,0.14)" strokeWidth="1.2" />
+              <path d="M-24,-10 A26,26 0 0 1 12,-23 L6,-12 A13,13 0 0 0 -12,-5 Z" fill="rgba(255,255,255,0.45)" />
               <circle r="11" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="2.4" />
               <circle r="3.4" fill="#18181b" />
-              <path d="M-8,-14 Q4,-23 17,-10" fill="none" stroke="#fef08a" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M-8,-14 Q4,-23 17,-10" fill="none" stroke="#ea580c" strokeWidth="2.4" strokeLinecap="round" />
             </g>
           </motion.g>
 
