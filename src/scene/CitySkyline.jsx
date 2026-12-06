@@ -109,8 +109,25 @@ function createTerrainGeometry() {
     if (urbanZone > 0.25 && relH < 32.0) {
       const paveTone = 0.36 + micro * 0.08;
       c.setRGB(paveTone, paveTone + 0.02, paveTone + 0.05);
-    } else if (relH < 16.0) {
-      c.setRGB(0.2 + micro * 0.1, 0.38 + micro * 0.12, 0.17 + micro * 0.05);
+    } else if (relH < 25.0) {
+      // Rich sunlit botanical hillside with winding limestone paths, deeper emerald groves, and warm wildflower patches
+      const pathCurve = Math.abs(wx - Math.sin(wz * 0.045) * 34.0);
+      const terracePath = Math.abs(wz + 148 + Math.cos(wx * 0.032) * 10.0);
+      const isWalkway = (pathCurve < 4.5 && wz < -95 && wz > -184) || (terracePath < 3.6 && Math.abs(wx) < 135);
+      const flowerPatch = fbm2(wx * 0.09 + 7.2, wz * 0.09 - 3.4, 3);
+      const shadeBand = fbm2(wx * 0.032 - 1.5, wz * 0.032 + 4.8, 3);
+      if (isWalkway) {
+        c.setRGB(0.76 + micro * 0.08, 0.74 + micro * 0.07, 0.67 + micro * 0.06);
+      } else if (flowerPatch > 0.67) {
+        // Warm marigold / coral / cream wildflower meadow clusters
+        c.setRGB(0.54 + micro * 0.14, 0.56 + micro * 0.1, 0.22 + micro * 0.06);
+      } else {
+        c.setRGB(
+          0.14 + shadeBand * 0.13 + micro * 0.06,
+          0.31 + shadeBand * 0.17 + micro * 0.08,
+          0.14 + shadeBand * 0.07 + micro * 0.04
+        );
+      }
     } else if (relH < 68.0) {
       const t = (relH - 16.0) / 52.0;
       c.setRGB(
@@ -264,8 +281,8 @@ function createSoftRadialTexture(innerColor) {
   return tex;
 }
 
-// 6 distinct realistic daytime architectural facade generators (no repetitive bright yellow+blue dots)
-function buildArchitectureTexture({ mode, wall, rib, darkGlass, midGlass, softGlow }) {
+// 6 distinct architectural facade generators with naturally unsymmetrical theme-colored window glow
+function buildArchitectureTexture({ mode, wall, rib, darkGlass, midGlass, glowPalette, seed = 1.0 }) {
   const albedo = document.createElement('canvas');
   albedo.width = 512;
   albedo.height = 512;
@@ -280,6 +297,23 @@ function buildArchitectureTexture({ mode, wall, rib, darkGlass, midGlass, softGl
   ctxE.fillStyle = '#000000';
   ctxE.fillRect(0, 0, 512, 512);
 
+  // Pick naturally unsymmetrical lit-suite occupancy using multi-scale FBM clusters + irregular floor bias
+  const pickWindowGlow = (x, y) => {
+    const cluster = fbm2(x * 0.0085 + seed * 3.7, y * 0.011 - seed * 2.3, 3);
+    const floorBand = noise2(seed * 5.1, y * 0.028 + seed * 1.4);
+    const suiteRun = noise2(x * 0.018 + y * 0.004 + seed, y * 0.045 - seed);
+    const spark = hash2(x * 0.31 + seed, y * 0.47 - seed);
+    const score = cluster * 0.46 + floorBand * 0.24 + suiteRun * 0.30;
+    const isLit = score > 0.62 || (cluster > 0.56 && spark > 0.84) || spark > 0.945;
+    if (!isLit) return null;
+    const colorPick = Math.floor(
+      (fbm2(x * 0.007 - seed, y * 0.009 + seed * 2.1, 2) * 1.35 + spark * 0.4) * glowPalette.length
+    );
+    const color = glowPalette[Math.abs(colorPick) % glowPalette.length];
+    const alpha = 0.58 + spark * 0.42;
+    return { color, alpha };
+  };
+
   if (mode === 'ribbon') {
     for (let y = 10; y < 504; y += 32) {
       const grad = ctxA.createLinearGradient(0, y, 0, y + 14);
@@ -288,6 +322,17 @@ function buildArchitectureTexture({ mode, wall, rib, darkGlass, midGlass, softGl
       grad.addColorStop(1, darkGlass);
       ctxA.fillStyle = grad;
       ctxA.fillRect(0, y, 512, 14);
+
+      for (let x = 4; x < 504; x += 32) {
+        const lit = pickWindowGlow(x, y);
+        if (lit) {
+          ctxE.save();
+          ctxE.globalAlpha = lit.alpha;
+          ctxE.fillStyle = lit.color;
+          ctxE.fillRect(x, y + 1, 26, 12);
+          ctxE.restore();
+        }
+      }
 
       ctxA.fillStyle = rib;
       ctxA.fillRect(0, y + 14, 512, 3);
@@ -299,12 +344,25 @@ function buildArchitectureTexture({ mode, wall, rib, darkGlass, midGlass, softGl
     ctxA.fillStyle = darkGlass;
     ctxA.fillRect(0, 0, 512, 512);
     for (let y = 0; y < 512; y += 32) {
-      const r = hash2(y, 3.7);
+      const r = hash2(y, 3.7 + seed);
       ctxA.fillStyle = r > 0.55 ? midGlass : darkGlass;
       ctxA.fillRect(0, y + 2, 512, 26);
+
+      for (let x = 6; x < 504; x += 36) {
+        const lit = pickWindowGlow(x, y);
+        if (lit) {
+          ctxE.save();
+          ctxE.globalAlpha = lit.alpha;
+          ctxE.fillStyle = lit.color;
+          ctxE.fillRect(x, y + 4, 28, 20);
+          ctxE.restore();
+        }
+      }
     }
     ctxA.strokeStyle = rib;
     ctxA.lineWidth = 6;
+    ctxE.strokeStyle = '#000000';
+    ctxE.lineWidth = 7;
     for (let offset = -512; offset <= 1024; offset += 128) {
       ctxA.beginPath();
       ctxA.moveTo(offset, 0);
@@ -314,6 +372,15 @@ function buildArchitectureTexture({ mode, wall, rib, darkGlass, midGlass, softGl
       ctxA.moveTo(offset, 512);
       ctxA.lineTo(offset + 512, 0);
       ctxA.stroke();
+
+      ctxE.beginPath();
+      ctxE.moveTo(offset, 0);
+      ctxE.lineTo(offset + 512, 512);
+      ctxE.stroke();
+      ctxE.beginPath();
+      ctxE.moveTo(offset, 512);
+      ctxE.lineTo(offset + 512, 0);
+      ctxE.stroke();
     }
   } else {
     const stepX = mode === 'stone' ? 32 : 24;
@@ -325,21 +392,26 @@ function buildArchitectureTexture({ mode, wall, rib, darkGlass, midGlass, softGl
       ctxA.fillStyle = rib;
       ctxA.fillRect(0, y - 3, 512, 3);
 
-      // Periodic double-height mechanical louver band every 8 floors
-      if (((y / stepY) | 0) % 8 === 0) {
+      // Irregular mechanical bands so floors never look mechanically symmetrical
+      const floorIdx = (y / stepY) | 0;
+      if (floorIdx % 9 === 3 || floorIdx % 13 === 0) {
         ctxA.fillStyle = rib;
         ctxA.fillRect(0, y, 512, winH);
         continue;
       }
 
       for (let x = 4; x < 504; x += stepX) {
-        const r = hash2(x * 0.17 + stepX, y * 0.23 + stepY);
+        const r = hash2(x * 0.17 + stepX + seed, y * 0.23 + stepY);
         ctxA.fillStyle = r > 0.62 ? midGlass : darkGlass;
         ctxA.fillRect(x, y, winW, winH);
 
-        if (r > 0.91) {
-          ctxE.fillStyle = softGlow;
+        const lit = pickWindowGlow(x, y);
+        if (lit) {
+          ctxE.save();
+          ctxE.globalAlpha = lit.alpha;
+          ctxE.fillStyle = lit.color;
           ctxE.fillRect(x, y, winW, winH);
+          ctxE.restore();
         }
       }
     }
@@ -364,49 +436,55 @@ function createFacadePalette() {
       mode: 'curtain',
       wall: '#94a3b8',
       rib: '#cbd5e1',
-      darkGlass: '#334155',
-      midGlass: '#64748b',
-      softGlow: '#e2e8f0',
+      darkGlass: '#293548',
+      midGlass: '#53627a',
+      glowPalette: ['#fb923c', '#f43f5e', '#c084fc', '#fbbf24'],
+      seed: 1.3,
     }),
     ribbonLimestone: buildArchitectureTexture({
       mode: 'ribbon',
       wall: '#dcd4c6',
       rib: '#b8ae9c',
-      darkGlass: '#2b3440',
-      midGlass: '#4b5563',
-      softGlow: '#f3efe6',
+      darkGlass: '#262e3a',
+      midGlass: '#475060',
+      glowPalette: ['#f97316', '#fb7185', '#a855f7', '#fde047'],
+      seed: 2.7,
     }),
     bronzeTower: buildArchitectureTexture({
       mode: 'curtain',
       wall: '#5c4d42',
       rib: '#8c7666',
-      darkGlass: '#29221d',
-      midGlass: '#4a3d33',
-      softGlow: '#e7d9c6',
+      darkGlass: '#261e1a',
+      midGlass: '#45382f',
+      glowPalette: ['#fb923c', '#ef4444', '#f59e0b', '#d946ef'],
+      seed: 4.1,
     }),
     diagridCharcoal: buildArchitectureTexture({
       mode: 'diagrid',
       wall: '#1e293b',
       rib: '#64748b',
-      darkGlass: '#1e2631',
-      midGlass: '#3b4859',
-      softGlow: '#cbd5e1',
+      darkGlass: '#1b2330',
+      midGlass: '#354254',
+      glowPalette: ['#f43f5e', '#a855f7', '#fb923c', '#e879f9'],
+      seed: 5.9,
     }),
     sageCurtain: buildArchitectureTexture({
       mode: 'curtain',
       wall: '#6d857e',
       rib: '#cbd5e1',
-      darkGlass: '#283c38',
-      midGlass: '#4a6861',
-      softGlow: '#dce7e3',
+      darkGlass: '#253734',
+      midGlass: '#425e57',
+      glowPalette: ['#fb923c', '#c084fc', '#fb7185', '#fde047'],
+      seed: 7.4,
     }),
     sandstoneLoft: buildArchitectureTexture({
       mode: 'stone',
       wall: '#c2a892',
       rib: '#9e846f',
-      darkGlass: '#262930',
-      midGlass: '#3e4450',
-      softGlow: '#ede4d8',
+      darkGlass: '#24272f',
+      midGlass: '#3d424e',
+      glowPalette: ['#f97316', '#f43f5e', '#fbbf24', '#a855f7'],
+      seed: 9.2,
     }),
   };
 }
@@ -648,30 +726,59 @@ function ArchitecturalPodium({ width, depth, rotY = 0, pos }) {
 
 function createGardenClusterTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 192;
+  canvas.width = 512;
+  canvas.height = 320;
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, 256, 192);
+  ctx.clearRect(0, 0, 512, 320);
 
-  // Layered lush bush silhouette
-  for (let i = 0; i < 24; i++) {
-    const x = 32 + hash2(i, 1.3) * 192;
-    const y = 78 + hash2(i, 2.9) * 74;
-    const r = 20 + hash2(i, 4.7) * 24;
-    ctx.fillStyle = i % 3 === 0 ? '#15803d' : i % 3 === 1 ? '#22c55e' : '#166534';
+  // Subtle low stone garden curb along base
+  ctx.fillStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.roundRect(42, 266, 428, 28, 12);
+  ctx.fill();
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath();
+  ctx.roundRect(42, 280, 428, 14, 7);
+  ctx.fill();
+
+  // Tall ornamental grass fronds rising behind shrubs
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 28; i++) {
+    const x = 60 + hash2(i, 0.7) * 392;
+    const h = 80 + hash2(i, 1.9) * 110;
+    const lean = (hash2(i, 3.1) - 0.5) * 44;
+    ctx.strokeStyle = i % 2 === 0 ? '#166534' : '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(x, 272);
+    ctx.quadraticCurveTo(x + lean * 0.4, 272 - h * 0.6, x + lean, 272 - h);
+    ctx.stroke();
+  }
+
+  // Deep shadow & lush mid-tone layered bush foliage
+  const bushPalette = ['#14532d', '#166534', '#15803d', '#22c55e', '#4ade80'];
+  for (let i = 0; i < 38; i++) {
+    const x = 58 + hash2(i, 1.3) * 396;
+    const y = 132 + hash2(i, 2.9) * 136;
+    const r = 28 + hash2(i, 4.7) * 42;
+    ctx.fillStyle = bushPalette[i % bushPalette.length];
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Stylized warm coral, marigold, and ivory blooms across the 2D shrub
-  const flowerCols = ['#ffffff', '#fb923c', '#f43f5e', '#fde047'];
-  for (let i = 0; i < 18; i++) {
-    const x = 44 + hash2(i, 6.1) * 168;
-    const y = 64 + hash2(i, 8.3) * 76;
+  // Stylized warm coral, marigold, lavender, and ivory wildflower clusters
+  const flowerCols = ['#fffbeb', '#fb923c', '#f43f5e', '#fde047', '#c084fc'];
+  for (let i = 0; i < 42; i++) {
+    const x = 68 + hash2(i, 6.1) * 376;
+    const y = 104 + hash2(i, 8.3) * 144;
+    const r = 6 + hash2(i, 9.7) * 7;
     ctx.fillStyle = flowerCols[i % flowerCols.length];
     ctx.beginPath();
-    ctx.arc(x, y, 5 + hash2(i, 9.7) * 4, 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath();
+    ctx.arc(x - r * 0.25, y - r * 0.25, r * 0.35, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -680,19 +787,60 @@ function createGardenClusterTexture() {
   return tex;
 }
 
+// Placed across the actual visible hillside horizon (z = -112..-174) so the lower viewport grass is lush & alive
+const HILLSIDE_GARDENS = [
+  [-108, -158, 12.5],
+  [-92, -148, 11.2],
+  [-78, -164, 13.0],
+  [-64, -142, 10.6],
+  [-52, -156, 11.8],
+  [-40, -138, 10.2],
+  [-28, -162, 12.4],
+  [-18, -146, 10.8],
+  [-9, -158, 11.5],
+  [8, -154, 11.4],
+  [20, -144, 10.6],
+  [32, -162, 12.2],
+  [44, -140, 10.4],
+  [56, -158, 12.0],
+  [68, -146, 11.0],
+  [82, -164, 13.2],
+  [96, -150, 11.6],
+  [112, -160, 12.8],
+  [-86, -132, 9.6],
+  [-36, -124, 9.2],
+  [26, -126, 9.4],
+  [76, -132, 9.8],
+];
+
+const HILLSIDE_TREES = [
+  [-116, -168, 4.6],
+  [-98, -162, 4.2],
+  [-74, -154, 3.9],
+  [-58, -168, 4.5],
+  [-44, -150, 3.6],
+  [-24, -168, 4.3],
+  [-14, -160, 3.7],
+  [14, -164, 4.1],
+  [26, -152, 3.8],
+  [48, -166, 4.4],
+  [64, -156, 4.0],
+  [88, -168, 4.6],
+  [104, -160, 4.2],
+  [118, -170, 4.8],
+];
+
+const HILLSIDE_PAVILIONS = [
+  { x: -62, z: -152, rotY: 0.22, accent: '#fb923c' },
+  { x: -16, z: -166, rotY: -0.08, accent: '#38bdf8' },
+  { x: 52, z: -154, rotY: -0.24, accent: '#f472b6' },
+];
+
 const GARDEN_CLUSTERS = [
   [-6.8, -5.5, 2.2],
   [6.8, -5.5, 2.2],
   [-9.5, -10.5, 2.6],
   [9.5, -10.5, 2.6],
-  [-12.5, -16.5, 3.0],
-  [12.5, -16.5, 3.0],
-  [-6.2, -19.5, 2.3],
-  [6.2, -19.5, 2.3],
-  [-15.5, -23.0, 3.2],
-  [15.5, -23.0, 3.2],
-  [-8.0, 3.2, 2.1],
-  [8.0, 3.2, 2.1],
 ];
 
 function ArchitecturalBuilding({ spec, facadePalette }) {
@@ -702,8 +850,8 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
     map: texSet.map,
     emissiveMap: texSet.emissiveMap,
     color: spec.glass,
-    emissive: '#fed7aa',
-    emissiveIntensity: 0.46,
+    emissive: '#ffffff',
+    emissiveIntensity: 1.55,
     roughness: isStone ? 0.56 : 0.16,
     metalness: spec.mat === 'curtainSilver' || spec.mat === 'bronzeTower' ? 0.58 : 0.28,
     clearcoat: isStone ? 0.2 : 0.85,
@@ -931,7 +1079,7 @@ export function CitySkyline({ motionEnabled = true }) {
       {/* Swaying instanced 3D grass blades */}
       <GrassField motionEnabled={motionEnabled} />
 
-      {/* Botanical leaf-card trees (not blobs) */}
+      {/* Botanical leaf-card trees in valley + lush ridge grove along visible green hillside */}
       {TREES.map(([tx, tz, s], idx) => (
         <RealisticTree
           key={`tree-${idx}`}
@@ -940,8 +1088,70 @@ export function CitySkyline({ motionEnabled = true }) {
           leafTex={leafTex}
         />
       ))}
+      {HILLSIDE_TREES.map(([tx, tz, s], idx) => (
+        <RealisticTree
+          key={`hill-tree-${idx}`}
+          position={[tx, sampleTerrainHeight(tx, tz) - 0.4, tz]}
+          scale={s}
+          leafTex={leafTex}
+        />
+      ))}
 
-      {/* 2D flowering shrubs, park stone pavers & warm bollard lamps enriching the foreground green meadow */}
+      {/* Illustrated 2D flowering botanical shrubs & warm glowing promenade lamps spanning the visible green hillside */}
+      {HILLSIDE_GARDENS.map(([gx, gz, gs], idx) => {
+        const gy = sampleTerrainHeight(gx, gz);
+        return (
+          <group key={`hill-garden-${idx}`} position={[gx, gy - 0.5, gz]}>
+            <mesh position={[0, gs * 0.34, 0]}>
+              <planeGeometry args={[gs * 1.65, gs * 1.02]} />
+              <meshStandardMaterial map={gardenTex} alphaTest={0.32} transparent roughness={0.85} />
+            </mesh>
+            {idx % 2 === 0 && (
+              <>
+                <mesh position={[gs * 0.45, 1.8, 0.8]}>
+                  <cylinderGeometry args={[0.14, 0.18, 3.6, 10]} />
+                  <meshStandardMaterial color="#334155" metalness={0.7} roughness={0.35} />
+                </mesh>
+                <mesh position={[gs * 0.45, 3.85, 0.8]}>
+                  <sphereGeometry args={[0.52, 12, 10]} />
+                  <meshStandardMaterial color="#fff7ed" emissive="#fb923c" emissiveIntensity={1.65} />
+                </mesh>
+              </>
+            )}
+          </group>
+        );
+      })}
+
+      {/* Sculpted hillside park terrace arches & stone viewing steps */}
+      {HILLSIDE_PAVILIONS.map((pav, idx) => {
+        const py = sampleTerrainHeight(pav.x, pav.z);
+        return (
+          <group key={`pavilion-${idx}`} position={[pav.x, py - 0.6, pav.z]} rotation={[0, pav.rotY, 0]}>
+            <mesh position={[0, 0.5, 0]} receiveShadow>
+              <boxGeometry args={[12.5, 1.4, 5.2]} />
+              <meshStandardMaterial color="#e2e8f0" roughness={0.78} />
+            </mesh>
+            <mesh position={[-4.8, 3.4, 0]}>
+              <cylinderGeometry args={[0.38, 0.44, 5.2, 14]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.42} />
+            </mesh>
+            <mesh position={[4.8, 3.4, 0]}>
+              <cylinderGeometry args={[0.38, 0.44, 5.2, 14]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.42} />
+            </mesh>
+            <mesh position={[0, 6.1, 0]}>
+              <boxGeometry args={[11.6, 0.72, 3.2]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.32} />
+            </mesh>
+            <mesh position={[0, 5.65, 0]}>
+              <boxGeometry args={[8.8, 0.22, 1.2]} />
+              <meshStandardMaterial color={pav.accent} emissive={pav.accent} emissiveIntensity={1.2} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Near-pole garden accents */}
       {GARDEN_CLUSTERS.map(([gx, gz, gs], idx) => {
         const gy = sampleTerrainHeight(gx, gz);
         return (
@@ -949,14 +1159,6 @@ export function CitySkyline({ motionEnabled = true }) {
             <mesh position={[0, gs * 0.36, 0]}>
               <planeGeometry args={[gs * 1.45, gs * 1.05]} />
               <meshStandardMaterial map={gardenTex} alphaTest={0.35} transparent roughness={0.85} />
-            </mesh>
-            <mesh position={[gs * 0.48, 0.45, 0.2]}>
-              <cylinderGeometry args={[0.05, 0.065, 0.9, 10]} />
-              <meshStandardMaterial color="#334155" metalness={0.7} roughness={0.35} />
-            </mesh>
-            <mesh position={[gs * 0.48, 0.95, 0.2]}>
-              <sphereGeometry args={[0.11, 12, 10]} />
-              <meshStandardMaterial color="#fff7ed" emissive="#fb923c" emissiveIntensity={1.8} />
             </mesh>
           </group>
         );

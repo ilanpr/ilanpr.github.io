@@ -73,11 +73,11 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
     if (dofRef.current && dofRef.current.target) {
       const dof = dofRef.current;
       const zoomed = scrollProgressRef.current > 0.05;
-      // Keep active sign (z=0..0.42) and popped front card (z=+1.18) tack-sharp while strongly blurring distant glowing city
-      focusVec.current.z = zoomed ? 0.72 : -1.2;
+      // Keep both signpost rig (z=0..0.4) AND behind-the-pole Spiral Flux Carousel (z=-2.3..-7.5) tack-sharp while blurring distant glowing city
+      focusVec.current.z = zoomed ? -1.4 : -2.6;
       dof.target.copy(focusVec.current);
-      const targetRange = zoomed ? 4.4 : 7.8;
-      const targetBokeh = zoomed ? 10.2 : 8.8;
+      const targetRange = zoomed ? 10.5 : 12.5;
+      const targetBokeh = zoomed ? 10.5 : 9.4;
       const rangeUniform = dof.circleOfConfusionMaterial.uniforms.focusRange;
       rangeUniform.value = THREE.MathUtils.lerp(rangeUniform.value, targetRange, damp);
       dof.bokehScale = THREE.MathUtils.lerp(dof.bokehScale, targetBokeh, damp);
@@ -89,8 +89,8 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       <DepthOfField
         ref={dofRef}
         target={SIGN_STOPS[0].signFocus}
-        focusRange={7.8}
-        bokehScale={8.8}
+        focusRange={12.5}
+        bokehScale={9.4}
         height={1080}
       />
       <Bloom

@@ -18,37 +18,69 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.roundRect(x, y, w, h, r);
 }
 
-export function createArrowTexture({ fg, label, sublabel, align = 'left' }) {
+export function createArrowTexture({ fg, label, sublabel, align = 'left', direction = 'right' }) {
   const drawRelief = (ctx, w, h, color) => {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
 
-    // Baked-in perimeter relief channel matching molded arrow chevron silhouette
+    // Exact inset relief channel matching createArrowShape(2.05, 0.44, 0.32) silhouette
     ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.moveTo(22, 22);
-    ctx.lineTo(w - 110, 22);
-    ctx.lineTo(w - 22, h / 2);
-    ctx.lineTo(w - 110, h - 22);
-    ctx.lineTo(22, h - 22);
+    if (direction === 'left') {
+      ctx.moveTo(52, h / 2);
+      ctx.lineTo(172, 30);
+      ctx.lineTo(w - 26, 30);
+      ctx.lineTo(w - 26, h - 30);
+      ctx.lineTo(172, h - 30);
+    } else {
+      ctx.moveTo(26, 30);
+      ctx.lineTo(w - 172, 30);
+      ctx.lineTo(w - 52, h / 2);
+      ctx.lineTo(w - 172, h - 30);
+      ctx.lineTo(26, h - 30);
+    }
     ctx.closePath();
     ctx.stroke();
 
     ctx.textBaseline = 'middle';
-    ctx.textAlign = align;
-    const xPos = align === 'left' ? 70 : align === 'right' ? w - 70 : w / 2;
 
-    if (align === 'left') {
+    if (direction === 'left') {
       ctx.save();
-      ctx.lineWidth = 9;
+      ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.arc(w - 148, h / 2, 40, 0, Math.PI * 2);
+      ctx.arc(222, h / 2, 38, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.font = '800 36px "Allo", "JetBrains Mono", monospace';
+      ctx.font = '800 40px "Allo", "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(label.includes('AIoT') ? '</>' : '▶', w - 148, h / 2 + 2);
+      ctx.fillText('←', 222, h / 2 + 2);
+      ctx.restore();
+    } else if (align === 'left') {
+      ctx.save();
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(w - 222, h / 2, 38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.font = '800 34px "Allo", "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label.includes('AIoT') ? '</>' : '▶', w - 222, h / 2 + 2);
       ctx.restore();
     }
+
+    ctx.textAlign = align;
+    const xPos =
+      direction === 'left'
+        ? align === 'center'
+          ? 610
+          : align === 'right'
+            ? w - 72
+            : 292
+        : align === 'left'
+          ? 72
+          : align === 'right'
+            ? w - 292
+            : w / 2;
 
     if (sublabel) {
       ctx.font = '800 52px "Allo", "Plus Jakarta Sans", sans-serif';
@@ -56,7 +88,7 @@ export function createArrowTexture({ fg, label, sublabel, align = 'left' }) {
       ctx.font = '700 30px "Allo", "Space Grotesk", sans-serif';
       ctx.fillText(sublabel, xPos, h * 0.72);
     } else {
-      ctx.font = '800 56px "Allo", "Plus Jakarta Sans", sans-serif';
+      ctx.font = '800 54px "Allo", "Plus Jakarta Sans", sans-serif';
       ctx.fillText(label, xPos, h * 0.51);
     }
   };

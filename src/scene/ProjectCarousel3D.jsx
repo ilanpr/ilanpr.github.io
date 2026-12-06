@@ -1,112 +1,138 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { SHOWCASE_CARDS, SIGN_STOPS } from '../data/portfolioData.js';
+import { PROJECTS, SHOWCASE_CARDS, SIGN_STOPS } from '../data/portfolioData.js';
 
-const POPPED_SLOTS = {
-  1: { x: -1.45, y: 4.46, z: 1.18, rotY: 0.14 },
-  2: { x: 0.55, y: 3.38, z: 1.18, rotY: -0.18 },
-  3: { x: -0.15, y: 2.52, z: 1.18, rotY: 0.08 },
-  4: { x: 0.45, y: 1.72, z: 1.18, rotY: -0.16 },
-  5: { x: 0.55, y: 2.72, z: 1.18, rotY: -0.16 },
-};
+// Expand showcase into 8 sleek frameless spiral tiles using real portfolio artwork
+const SPIRAL_CARDS = [
+  ...SHOWCASE_CARDS,
+  {
+    id: 'spiral-risprof',
+    title: 'Risprof Center',
+    subtitle: 'Editorial Visual',
+    image: PROJECTS.design[2].thumb,
+    stopIndex: 3,
+    accent: '#0ea5e9',
+  },
+  {
+    id: 'spiral-hardware',
+    title: 'USB-C Hardware Study',
+    subtitle: 'Product Visual',
+    image: PROJECTS.design[3].thumb,
+    stopIndex: 2,
+    accent: '#8b5cf6',
+  },
+];
 
 const cardVertexShader = /* glsl */ `
-  uniform float uWarp;
-  uniform float uSideSign;
+  uniform float uCurve;
+  uniform float uTilt;
   uniform float uTime;
   varying vec2 vUv;
   void main() {
     vUv = uv;
     vec3 pos = position;
-    // Cylindrical Axle Bloom warp along horizontal span when orbiting in carousel; flattens smoothly to 0 on pop-in
-    float bend = (pos.x * pos.x) * 0.085 * uWarp;
-    float wave = sin(pos.x * 1.15 + uTime * 1.1 + uSideSign) * 0.07 * uWarp;
-    pos.z -= bend - wave;
-    pos.y += (uv.x - 0.5) * uSideSign * 0.34 * uWarp;
+    // Smooth cylindrical Spiral Flux wrap + subtle fluid ribbon twist
+    float curveZ = (pos.x * pos.x) * 0.095 * uCurve;
+    float fluxWave = sin(pos.x * 0.9 + uTime * 0.85) * 0.055 * uCurve;
+    pos.z -= curveZ - fluxWave;
+    pos.y += (uv.x - 0.5) * uTilt * 0.36;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
 `;
 
 const cardFragmentShader = /* glsl */ `
   uniform sampler2D uMap;
+  uniform float uOpacity;
   varying vec2 vUv;
   void main() {
-    // Soft rounded card mask on UV edges
-    vec2 d = abs(vUv - 0.5) - vec2(0.455, 0.445);
+    // Sleek borderless rounded corners
+    vec2 d = abs(vUv - 0.5) - vec2(0.462, 0.452);
     float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
-    if (dist > 0.04) discard;
+    if (dist > 0.036) discard;
+    float edgeSoft = 1.0 - smoothstep(0.030, 0.036, dist);
     vec4 tex = texture2D(uMap, vUv);
-    gl_FragColor = tex;
+    gl_FragColor = vec4(tex.rgb, tex.a * uOpacity * edgeSoft);
   }
 `;
 
-function createCardCompositeTexture(card, loadedImg = null) {
+function createEditorialTileTexture(card, index, loadedImg = null) {
   const w = 512;
-  const h = 352;
+  const h = 640;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
 
-  // Crisp satin matte gallery frame below bloom threshold
-  ctx.fillStyle = '#dde3ec';
-  ctx.beginPath();
-  ctx.roundRect(0, 0, w, h, 26);
-  ctx.fill();
-
-  ctx.fillStyle = '#0f172a';
-  ctx.beginPath();
-  ctx.roundRect(14, 14, w - 28, h - 90, 18);
-  ctx.fill();
+  // Rich dark studio canvas backdrop (zero glowing white polaroid frame)
+  const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+  bgGrad.addColorStop(0, '#0f172a');
+  bgGrad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
 
   if (loadedImg) {
+    // Full-bleed cover crop so each card reads as pure studio artwork
     const imgRatio = loadedImg.width / Math.max(1, loadedImg.height);
-    const areaW = w - 28;
-    const areaH = h - 90;
-    const areaRatio = areaW / areaH;
-    let drawW = areaW;
-    let drawH = areaH;
-    let dx = 14;
-    let dy = 14;
+    const tileRatio = w / h;
+    let drawW = w;
+    let drawH = h;
+    let dx = 0;
+    let dy = 0;
 
-    if (imgRatio > areaRatio) {
-      drawH = areaW / imgRatio;
-      dy = 14 + (areaH - drawH) * 0.5;
+    if (imgRatio > tileRatio) {
+      drawW = h * imgRatio;
+      dx = (w - drawW) * 0.5;
     } else {
-      drawW = areaH * imgRatio;
-      dx = 14 + (areaW - drawW) * 0.5;
+      drawH = w / imgRatio;
+      dy = (h - drawH) * 0.5;
     }
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(14, 14, areaW, areaH, 18);
-    ctx.clip();
     ctx.drawImage(loadedImg, dx, dy, drawW, drawH);
-    ctx.restore();
   } else {
-    const grad = ctx.createLinearGradient(14, 14, w - 14, h - 76);
+    const grad = ctx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0, '#1e293b');
     grad.addColorStop(1, card.accent);
     ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.roundRect(14, 14, w - 28, h - 90, 18);
-    ctx.fill();
+    ctx.fillRect(0, 0, w, h);
   }
 
-  ctx.fillStyle = card.accent;
+  // Subtle bottom editorial scrim (never blooming white)
+  const scrim = ctx.createLinearGradient(0, h * 0.58, 0, h);
+  scrim.addColorStop(0, 'rgba(10, 14, 24, 0)');
+  scrim.addColorStop(0.65, 'rgba(10, 14, 24, 0.62)');
+  scrim.addColorStop(1, 'rgba(10, 14, 24, 0.88)');
+  ctx.fillStyle = scrim;
+  ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+  // Subtle top-left editorial index numeral
+  const idxText = String(index + 1).padStart(2, '0');
+  ctx.fillStyle = 'rgba(10, 14, 24, 0.52)';
   ctx.beginPath();
-  ctx.roundRect(22, h - 56, 10, 26, 5);
+  ctx.roundRect(24, 24, 56, 34, 17);
   ctx.fill();
-
-  ctx.fillStyle = '#0f172a';
-  ctx.font = '700 23px "Allo", "Space Grotesk", system-ui, sans-serif';
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '700 17px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(card.title, 42, h - 50);
+  ctx.fillText(idxText, 52, 42);
 
-  ctx.fillStyle = '#334155';
-  ctx.font = '600 15px "Allo", "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText(card.subtitle, 42, h - 25);
+  // Crisp editorial caption directly on lower scrim
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f1f5f9';
+  ctx.font = '700 28px "Allo", "Space Grotesk", system-ui, sans-serif';
+  ctx.fillText(card.title, 28, h - 64);
+
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.8)';
+  ctx.font = '600 17px "Allo", "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(card.subtitle, 28, h - 32);
+
+  // Hairline glass edge bevel
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(4, 4, w - 8, h - 8, 22);
+  ctx.stroke();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -117,22 +143,25 @@ function createCardCompositeTexture(card, loadedImg = null) {
 export function ProjectCarousel3D({ scrollProgressRef, motionEnabled = true, onSelectStop }) {
   const cardRefs = useRef([]);
   const matRefs = useRef([]);
+  const spiralAngleRef = useRef(0);
 
   const textures = useMemo(() => {
-    return SHOWCASE_CARDS.map((card) => createCardCompositeTexture(card, null));
+    return SPIRAL_CARDS.map((card, idx) => createEditorialTileTexture(card, idx, null));
   }, []);
 
   const materials = useMemo(() => {
-    return SHOWCASE_CARDS.map((_, idx) => {
-      const norm = idx - (SHOWCASE_CARDS.length - 1) / 2;
+    return SPIRAL_CARDS.map((_, idx) => {
       return new THREE.ShaderMaterial({
         vertexShader: cardVertexShader,
         fragmentShader: cardFragmentShader,
+        transparent: true,
+        depthWrite: true,
         uniforms: {
           uMap: { value: textures[idx] },
-          uWarp: { value: 1.0 },
-          uSideSign: { value: norm },
+          uCurve: { value: 1.0 },
+          uTilt: { value: 0.0 },
           uTime: { value: 0 },
+          uOpacity: { value: 1.0 },
         },
         side: THREE.DoubleSide,
       });
@@ -141,12 +170,12 @@ export function ProjectCarousel3D({ scrollProgressRef, motionEnabled = true, onS
 
   useEffect(() => {
     let cancelled = false;
-    SHOWCASE_CARDS.forEach((card, idx) => {
+    SPIRAL_CARDS.forEach((card, idx) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         if (cancelled) return;
-        const fresh = createCardCompositeTexture(card, img);
+        const fresh = createEditorialTileTexture(card, idx, img);
         textures[idx].image = fresh.image;
         textures[idx].needsUpdate = true;
       };
@@ -157,42 +186,48 @@ export function ProjectCarousel3D({ scrollProgressRef, motionEnabled = true, onS
     };
   }, [textures]);
 
-  const count = SHOWCASE_CARDS.length;
+  const count = SPIRAL_CARDS.length;
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const progress = scrollProgressRef?.current ?? 0;
-    const activeIndex = Math.round(progress * (SIGN_STOPS.length - 1));
-    const damp = motionEnabled ? 1 - Math.exp(-5.4 * delta) : 1;
+    const damp = motionEnabled ? 1 - Math.exp(-5.0 * delta) : 1;
 
-    const poppedIdx = activeIndex > 0 ? SHOWCASE_CARDS.findIndex((c) => c.stopIndex === activeIndex) : -1;
+    // Continuous fluid spiral flux motion behind the pole across both overview and every zoomed signpost stop
+    if (motionEnabled) {
+      spiralAngleRef.current += delta * 0.24;
+    }
+
+    const basePhase = spiralAngleRef.current;
 
     for (let i = 0; i < count; i++) {
       const mesh = cardRefs.current[i];
       const mat = matRefs.current[i];
       if (!mesh || !mat) continue;
 
-      // Raised right into middle of screen behind the pole & in front of city, BIG BIG edge-to-edge Flex Carousel with curved Axle Bloom warp
-      const norm = i - (count - 1) / 2;
-      const slotX = norm * 4.2;
-      const slotZ = -5.6 - Math.abs(norm) * 0.8;
-      const floatY = motionEnabled ? Math.sin(t * 0.9 + i * 0.85) * 0.16 : 0;
-      const slotY = 6.35 + floatY;
-      const slotRotY = -norm * 0.14;
-      const slotRotZ = -norm * 0.045;
+      // Signed angle in [-PI, PI] where 0 is the front-of-spiral showcase arc (strictly BEHIND pole at z = -2.3)
+      const rawAngle = (i / count) * Math.PI * 2 + basePhase;
+      const angle = Math.atan2(Math.sin(rawAngle), Math.cos(rawAngle));
+      const frontness = Math.cos(angle);
 
-      const isPopped = i === poppedIdx;
-      const popSlot = POPPED_SLOTS[activeIndex];
+      // Spiral Flux Helix strictly behind the pole (centerZ = -4.9, radiusZ = 2.6 -> z in [-7.5, -2.3])
+      const radiusX = 7.4;
+      const radiusZ = 2.6;
+      const centerZ = -4.9;
+      const helixY = 5.45 + Math.sin(angle) * 2.15 + Math.cos(angle * 2.0) * 0.35;
+      const floatY = motionEnabled ? Math.sin(t * 0.85 + i * 0.9) * 0.14 : 0;
 
-      // When zoomed in or clicked, un-warp flat & move IN FRONT of the pole (z = +1.35) toward camera view
-      const targetX = isPopped && popSlot ? popSlot.x : slotX;
-      const targetY = isPopped && popSlot ? popSlot.y : slotY;
-      const targetZ = isPopped && popSlot ? popSlot.z : slotZ;
-      const targetScale = isPopped ? 0.34 : 1.02;
-      const targetRotY = isPopped && popSlot ? popSlot.rotY : slotRotY;
-      const targetRotZ = isPopped ? 0 : slotRotZ;
-      const targetRotX = isPopped ? 0.14 : 0.05;
-      const targetWarp = isPopped ? 0.0 : 1.0;
+      const targetX = Math.sin(angle) * radiusX;
+      const targetZ = centerZ + frontness * radiusZ;
+      const targetY = helixY + floatY;
+
+      // Tangential spiral orientation with signature diagonal flux cant
+      const targetRotY = -angle * 0.52;
+      const targetRotZ = Math.cos(angle) * 0.11 - Math.sin(angle) * 0.08;
+      const targetRotX = 0.06 + (1 - frontness) * 0.05;
+
+      // Front-arc cards scale generously; rear-arc cards taper softly to evoke an endless 3D spiral ribbon
+      const targetScale = 0.72 + Math.max(0, (frontness + 1) * 0.5) * 0.44;
+      const targetOpacity = 0.42 + Math.max(0, (frontness + 1) * 0.5) * 0.58;
 
       mesh.position.x = THREE.MathUtils.lerp(mesh.position.x, targetX, damp);
       mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, targetY, damp);
@@ -203,18 +238,17 @@ export function ProjectCarousel3D({ scrollProgressRef, motionEnabled = true, onS
       const nextScale = THREE.MathUtils.lerp(mesh.scale.x, targetScale, damp);
       mesh.scale.setScalar(nextScale);
 
-      mat.uniforms.uWarp.value = THREE.MathUtils.lerp(mat.uniforms.uWarp.value, targetWarp, damp);
+      mat.uniforms.uCurve.value = THREE.MathUtils.lerp(mat.uniforms.uCurve.value, 1.0, damp);
+      mat.uniforms.uTilt.value = THREE.MathUtils.lerp(mat.uniforms.uTilt.value, Math.sin(angle), damp);
+      mat.uniforms.uOpacity.value = THREE.MathUtils.lerp(mat.uniforms.uOpacity.value, targetOpacity, damp);
       mat.uniforms.uTime.value = motionEnabled ? t : 0;
     }
   });
 
   return (
-    <group name="project-flex-carousel-3d">
-      {SHOWCASE_CARDS.map((card, idx) => {
-        const norm = idx - (count - 1) / 2;
-        const initX = norm * 4.2;
-        const initZ = -5.6 - Math.abs(norm) * 0.8;
-        const initRotY = -norm * 0.14;
+    <group name="spiral-flux-carousel-3d">
+      {SPIRAL_CARDS.map((card, idx) => {
+        const angle = (idx / count) * Math.PI * 2;
         return (
           <mesh
             key={card.id}
@@ -223,15 +257,13 @@ export function ProjectCarousel3D({ scrollProgressRef, motionEnabled = true, onS
               if (el) matRefs.current[idx] = el.material;
             }}
             material={materials[idx]}
-            position={[initX, 6.35, initZ]}
-            rotation={[0.05, initRotY, -norm * 0.045]}
-            scale={1.02}
+            position={[Math.sin(angle) * 7.4, 5.45 + Math.sin(angle) * 2.15, -4.9 + Math.cos(angle) * 2.6]}
             onClick={(e) => {
               e.stopPropagation();
               if (onSelectStop) onSelectStop(card.stopIndex);
             }}
           >
-            <planeGeometry args={[4.6, 3.16, 28, 12]} />
+            <planeGeometry args={[2.55, 3.2, 24, 16]} />
           </mesh>
         );
       })}

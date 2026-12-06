@@ -36,16 +36,40 @@ function createBrushedMetalMaps() {
   return tex;
 }
 
-function createArrowShape(length, height, pointLen) {
+function createArrowShape(length, height, pointLen, dir = 1) {
   const shape = new THREE.Shape();
   const halfH = height / 2;
-  shape.moveTo(0, -halfH);
-  shape.lineTo(length - pointLen, -halfH);
-  shape.lineTo(length, 0);
-  shape.lineTo(length - pointLen, halfH);
-  shape.lineTo(0, halfH);
+  if (dir >= 0) {
+    shape.moveTo(0, -halfH);
+    shape.lineTo(length - pointLen, -halfH);
+    shape.lineTo(length, 0);
+    shape.lineTo(length - pointLen, halfH);
+    shape.lineTo(0, halfH);
+  } else {
+    shape.moveTo(0, halfH);
+    shape.lineTo(-(length - pointLen), halfH);
+    shape.lineTo(-length, 0);
+    shape.lineTo(-(length - pointLen), -halfH);
+    shape.lineTo(0, -halfH);
+  }
   shape.closePath();
   return shape;
+}
+
+// Builds a flush chevron face geometry with normalized 0..1 planar UVs matching the molded arrow silhouette
+function createArrowFaceGeometry(length, height, pointLen, dir = 1) {
+  const shape = createArrowShape(length, height, pointLen, dir);
+  const geo = new THREE.ShapeGeometry(shape, 1);
+  const pos = geo.attributes.position;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    uvs[i * 2] = dir >= 0 ? x / length : (x + length) / length;
+    uvs[i * 2 + 1] = (y + height / 2) / height;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  return geo;
 }
 
 // Builds a flush rounded-corner face geometry with exact normalized 0..1 planar UVs
@@ -76,25 +100,72 @@ function createRoundedFaceGeometry(width, height, radius) {
   return geo;
 }
 
-function createSignalLensTexture(colorHex, glowHex) {
+// Builds a thick beveled architectural sun-hood visor arching cleanly over each circular signal lens
+function createSignalHoodGeometry(innerR = 0.225, outerR = 0.258, depth = 0.17) {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outerR, -0.18, Math.PI + 0.18, false);
+  shape.absarc(0, 0, innerR, Math.PI + 0.18, -0.18, true);
+  shape.closePath();
+  return new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.012,
+    bevelSize: 0.009,
+    bevelSegments: 6,
+    curveSegments: 36,
+  });
+}
+
+function createSignalLensTexture(colorHex, glowHex, symbol = 'dot') {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  const rad = ctx.createRadialGradient(128, 128, 10, 128, 128, 128);
-  rad.addColorStop(0, '#ffffff');
-  rad.addColorStop(0.28, glowHex);
-  rad.addColorStop(1, colorHex);
+
+  // Deep optical reflector housing base
+  const rad = ctx.createRadialGradient(128, 128, 12, 128, 128, 128);
+  rad.addColorStop(0, glowHex);
+  rad.addColorStop(0.52, colorHex);
+  rad.addColorStop(1, '#111318');
   ctx.fillStyle = rad;
   ctx.fillRect(0, 0, 256, 256);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.26)';
-  ctx.lineWidth = 3;
-  for (let r = 34; r < 120; r += 20) {
-    ctx.beginPath();
-    ctx.arc(128, 128, r, 0, Math.PI * 2);
-    ctx.stroke();
+  // Precision micro-LED diode matrix grid (industrial traffic optic)
+  const step = 16;
+  for (let y = 16; y < 244; y += step) {
+    for (let x = 16; x < 244; x += step) {
+      const dx = x - 128;
+      const dy = y - 128;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 110) continue;
+
+      let inSymbol = false;
+      if (symbol === 'stop') {
+        // Crisp horizontal stop bar inside optical matrix
+        inSymbol = Math.abs(dy) < 16 && Math.abs(dx) < 62;
+      } else if (symbol === 'ring') {
+        // Crisp hollow ready ring inside optical matrix
+        inSymbol = dist > 38 && dist < 58;
+      } else if (symbol === 'go') {
+        // Crisp right-pointing directional arrow inside optical matrix
+        const shaft = Math.abs(dy) < 13 && dx > -58 && dx < 46;
+        const head = dx >= 4 && dx < 64 && Math.abs(dy) < (64 - dx) * 0.92;
+        inSymbol = shaft || head;
+      }
+
+      ctx.fillStyle = inSymbol ? '#ffffff' : 'rgba(255, 255, 255, 0.24)';
+      ctx.beginPath();
+      ctx.arc(x, y, inSymbol ? 5.2 : 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
+
+  // Subtle machined optical ring
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(128, 128, 114, 0, Math.PI * 2);
+  ctx.stroke();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -178,43 +249,59 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         fg: '#1e1b2e',
         label: 'ITS · COMP ENG',
         align: 'center',
+        direction: 'left',
       }),
       arrowMid: createArrowTexture({
         bg: '#2b86ff',
         fg: '#ffffff',
         label: 'AIoT & SOFTWARE',
         align: 'left',
+        direction: 'right',
       }),
       arrowLow: createArrowTexture({
         bg: '#f8fbff',
         fg: '#0f172a',
         label: 'VISUAL & MOTION',
         align: 'left',
+        direction: 'right',
       }),
       street: createStreetSignTexture(),
       route: createRouteBoardTexture(),
       crest: createOvalCrestTexture(),
       cv: createCvBadgeTexture(),
-      redLens: createSignalLensTexture('#dc2626', '#fca5a5'),
-      yellowLens: createSignalLensTexture('#eab308', '#fef08a'),
-      greenLens: createSignalLensTexture('#16a34a', '#86efac'),
+      redLens: createSignalLensTexture('#e11d48', '#fb7185', 'stop'),
+      yellowLens: createSignalLensTexture('#ea580c', '#fbbf24', 'ring'),
+      greenLens: createSignalLensTexture('#059669', '#34d399', 'go'),
     };
   }, []);
 
   const geometries = useMemo(() => {
-    const arrowShape = createArrowShape(2.05, 0.44, 0.32);
-    const arrow = new THREE.ExtrudeGeometry(arrowShape, {
+    const extrudeOpts = {
       depth: 0.08,
       bevelEnabled: true,
       bevelThickness: 0.032,
       bevelSize: 0.03,
       bevelSegments: 12,
       curveSegments: 32,
-    });
+    };
+    const arrowRight = new THREE.ExtrudeGeometry(createArrowShape(2.05, 0.44, 0.32, 1), extrudeOpts);
+    const arrowLeft = new THREE.ExtrudeGeometry(createArrowShape(2.05, 0.44, 0.32, -1), extrudeOpts);
+    const arrowRightFace = createArrowFaceGeometry(2.05, 0.44, 0.32, 1);
+    const arrowLeftFace = createArrowFaceGeometry(2.05, 0.44, 0.32, -1);
     const streetFace = createRoundedFaceGeometry(2.12, 0.68, 0.055);
     const routeFace = createRoundedFaceGeometry(1.96, 1.04, 0.08);
     const cvFace = createRoundedFaceGeometry(1.52, 0.88, 0.14);
-    return { arrow, streetFace, routeFace, cvFace };
+    const signalHood = createSignalHoodGeometry(0.222, 0.258, 0.17);
+    return {
+      arrowRight,
+      arrowLeft,
+      arrowRightFace,
+      arrowLeftFace,
+      streetFace,
+      routeFace,
+      cvFace,
+      signalHood,
+    };
   }, []);
 
   useFrame((state) => {
@@ -306,8 +393,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
           <cylinderGeometry args={[0.175, 0.175, 0.22, 32]} />
           <meshPhysicalMaterial color="#94a3b8" metalness={0.9} roughness={0.18} iridescence={0.8} />
         </mesh>
-        <group position={[-0.14, 0, 0]} rotation={[0, Math.PI, 0]}>
-          <mesh geometry={geometries.arrow} castShadow>
+        <group position={[-0.14, 0, -0.04]}>
+          <mesh geometry={geometries.arrowLeft} castShadow>
             <meshPhysicalMaterial
               color="#c4b5fd"
               roughness={0.34}
@@ -316,8 +403,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
               iridescence={0.45}
             />
           </mesh>
-          <mesh position={[0.98, 0, -0.036]} rotation={[0, Math.PI, 0]}>
-            <planeGeometry args={[1.92, 0.42]} />
+          <mesh geometry={geometries.arrowLeftFace} position={[0, 0, 0.114]}>
             <meshPhysicalMaterial
               map={textures.arrowTop.map}
               bumpMap={textures.arrowTop.bumpMap}
@@ -338,8 +424,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
           <cylinderGeometry args={[0.175, 0.175, 0.22, 32]} />
           <meshPhysicalMaterial color="#94a3b8" metalness={0.9} roughness={0.18} iridescence={0.8} />
         </mesh>
-        <group position={[0.14, 0, 0]}>
-          <mesh geometry={geometries.arrow} castShadow>
+        <group position={[0.14, 0, -0.04]}>
+          <mesh geometry={geometries.arrowRight} castShadow>
             <meshPhysicalMaterial
               color="#fb923c"
               roughness={0.36}
@@ -347,8 +433,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
               clearcoat={0.45}
             />
           </mesh>
-          <mesh position={[0.98, 0, 0.114]}>
-            <planeGeometry args={[1.92, 0.42]} />
+          <mesh geometry={geometries.arrowRightFace} position={[0, 0, 0.114]}>
             <meshPhysicalMaterial
               map={textures.arrowMid.map}
               bumpMap={textures.arrowMid.bumpMap}
@@ -369,8 +454,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
           <cylinderGeometry args={[0.175, 0.175, 0.22, 32]} />
           <meshPhysicalMaterial color="#94a3b8" metalness={0.9} roughness={0.18} iridescence={0.8} />
         </mesh>
-        <group position={[0.14, 0, 0]}>
-          <mesh geometry={geometries.arrow} castShadow>
+        <group position={[0.14, 0, -0.04]}>
+          <mesh geometry={geometries.arrowRight} castShadow>
             <meshPhysicalMaterial
               color="#f8fafc"
               roughness={0.18}
@@ -380,8 +465,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
               iridescenceIOR={1.45}
             />
           </mesh>
-          <mesh position={[0.98, 0, 0.114]}>
-            <planeGeometry args={[1.92, 0.42]} />
+          <mesh geometry={geometries.arrowRightFace} position={[0, 0, 0.114]}>
             <meshPhysicalMaterial
               map={textures.arrowLow.map}
               bumpMap={textures.arrowLow.bumpMap}
@@ -465,52 +549,122 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      {/* STOP 5: HORIZONTAL SIDE-BY-SIDE 3-LIGHT TRAFFIC SIGNAL on RIGHT side (flush with bracket reach 0.40) */}
+      {/* STOP 5: INDUSTRIAL CERAMIC & ANODIZED 3-OPTIC TRANSIT SIGNAL on RIGHT side */}
       <group position={[0, 1.66, 0]} rotation={[0, -0.22, -0.02]} onClick={handleClick(5)}>
         <SideIronBracket side={1} reach={0.4} />
         <group position={[1.55, 0, 0.06]}>
-          <RoundedBox args={[2.22, 0.86, 0.48]} radius={0.16} smoothness={8} castShadow receiveShadow>
-            <meshStandardMaterial color="#1e222b" roughness={0.44} metalness={0.55} />
-          </RoundedBox>
-          <RoundedBox args={[2.26, 0.9, 0.08]} radius={0.16} smoothness={8} position={[0, 0, 0.25]}>
-            <meshStandardMaterial color="#334155" roughness={0.35} metalness={0.72} />
+          {/* Outer tactile matte warm-stone ceramic shell matching studio hardware art direction */}
+          <RoundedBox args={[2.32, 0.94, 0.44]} radius={0.14} smoothness={10} castShadow receiveShadow>
+            <meshPhysicalMaterial
+              color="#eae7e1"
+              roughness={0.34}
+              metalness={0.08}
+              clearcoat={0.42}
+            />
           </RoundedBox>
 
+          {/* Subtle anodized coral-orange accent rib along top & bottom industrial seam */}
+          <RoundedBox args={[2.14, 0.97, 0.12]} radius={0.06} smoothness={6} position={[0, 0, -0.06]}>
+            <meshPhysicalMaterial color="#fb923c" roughness={0.32} metalness={0.18} clearcoat={0.4} />
+          </RoundedBox>
+
+          {/* Top machined heat-sink louver vents */}
+          {[-0.68, 0, 0.68].map((vx) => (
+            <mesh key={`vent-${vx}`} position={[vx, 0.475, 0.04]}>
+              <boxGeometry args={[0.38, 0.028, 0.16]} />
+              <meshStandardMaterial color="#334155" metalness={0.78} roughness={0.34} />
+            </mesh>
+          ))}
+
+          {/* Recessed dark graphite optical faceplate */}
+          <RoundedBox args={[2.12, 0.74, 0.08]} radius={0.1} smoothness={8} position={[0, 0, 0.2]}>
+            <meshPhysicalMaterial
+              color="#1b1f29"
+              roughness={0.42}
+              metalness={0.45}
+              clearcoat={0.25}
+            />
+          </RoundedBox>
+
+          {/* Machined vertical bay dividers between the 3 optics */}
+          {[-0.34, 0.34].map((dx) => (
+            <mesh key={`div-${dx}`} position={[dx, 0, 0.245]}>
+              <boxGeometry args={[0.026, 0.56, 0.035]} />
+              <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.26} />
+            </mesh>
+          ))}
+
+          {/* 4 corner brushed-steel hex socket screws */}
+          {[-0.99, 0.99].map((sx) =>
+            [-0.3, 0.3].map((sy) => (
+              <mesh key={`screw-${sx}-${sy}`} position={[sx, sy, 0.246]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.024, 0.024, 0.024, 6]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.92} roughness={0.2} />
+              </mesh>
+            ))
+          )}
+
+          {/* Side stainless maintenance latch */}
+          <mesh position={[1.175, 0, 0.02]}>
+            <boxGeometry args={[0.04, 0.26, 0.14]} />
+            <meshStandardMaterial color="#94a3b8" metalness={0.88} roughness={0.24} />
+          </mesh>
+
           {[
-            { key: 'red', x: -0.68, tex: textures.redLens, hex: '#ef4444' },
-            { key: 'yellow', x: 0.0, tex: textures.yellowLens, hex: '#facc15' },
-            { key: 'green', x: 0.68, tex: textures.greenLens, hex: '#22c55e' },
+            { key: 'red', x: -0.68, tex: textures.redLens, hex: '#f43f5e' },
+            { key: 'yellow', x: 0.0, tex: textures.yellowLens, hex: '#fb923c' },
+            { key: 'green', x: 0.68, tex: textures.greenLens, hex: '#10b981' },
           ].map((lamp) => {
             const isOn = activeLight === lamp.key;
             return (
-              <group key={lamp.key} position={[lamp.x, 0, 0.295]}>
-                <mesh position={[0, 0.03, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
-                  <cylinderGeometry
-                    args={[0.25, 0.27, 0.22, 36, 1, true, Math.PI * 0.55, Math.PI * 0.9]}
+              <group key={lamp.key} position={[lamp.x, 0, 0.244]}>
+                {/* Precision machined chrome retaining bezel collar */}
+                <mesh position={[0, 0, 0.008]}>
+                  <torusGeometry args={[0.232, 0.022, 16, 48]} />
+                  <meshPhysicalMaterial
+                    color="#d8dee9"
+                    metalness={0.9}
+                    roughness={0.16}
+                    iridescence={0.65}
                   />
-                  <meshStandardMaterial color="#0f172a" roughness={0.5} side={THREE.DoubleSide} />
                 </mesh>
-                <mesh position={[0, 0, 0.01]}>
-                  <circleGeometry args={[0.23, 40]} />
+
+                {/* Thick beveled 3D architectural sun-hood visor arching cleanly over the top */}
+                <mesh geometry={geometries.signalHood} position={[0, 0, 0.005]} castShadow>
+                  <meshPhysicalMaterial
+                    color="#252a36"
+                    roughness={0.34}
+                    metalness={0.58}
+                    clearcoat={0.35}
+                  />
+                </mesh>
+
+                {/* Micro-LED matrix directional optical lens */}
+                <mesh position={[0, 0, 0.006]}>
+                  <circleGeometry args={[0.218, 48]} />
                   <meshStandardMaterial
                     map={lamp.tex}
-                    color={isOn ? '#ffffff' : '#111827'}
+                    color={isOn ? '#ffffff' : '#1e2430'}
                     emissive={lamp.hex}
-                    emissiveIntensity={isOn ? 2.8 : 0.01}
-                    roughness={0.2}
+                    emissiveMap={lamp.tex}
+                    emissiveIntensity={isOn ? 2.1 : 0.05}
+                    roughness={0.22}
                   />
                 </mesh>
-                <mesh position={[0, 0, 0.02]} scale={[1, 1, 0.28]}>
-                  <sphereGeometry args={[0.23, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+
+                {/* Subtle recessed Fresnel glass lens cover */}
+                <mesh position={[0, 0, 0.012]} scale={[1, 1, 0.18]}>
+                  <sphereGeometry args={[0.218, 32, 18, 0, Math.PI * 2, 0, Math.PI / 2]} />
                   <meshPhysicalMaterial
                     color="#ffffff"
                     transparent
-                    opacity={isOn ? 0.34 : 0.12}
-                    roughness={0.04}
+                    opacity={isOn ? 0.22 : 0.14}
+                    roughness={0.06}
                     clearcoat={1}
                   />
                 </mesh>
-                {isOn && <pointLight position={[0, 0, 0.42]} color={lamp.hex} intensity={2.4} distance={3.5} />}
+
+                {isOn && <pointLight position={[0, 0, 0.36]} color={lamp.hex} intensity={1.9} distance={3.2} />}
               </group>
             );
           })}
