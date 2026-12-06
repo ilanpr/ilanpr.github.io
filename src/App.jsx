@@ -121,17 +121,17 @@ export function App() {
         },
       });
 
-      // Choreographed GSAP scroll dolly-past-lens exit (synced to forward camera zoom, clears header cleanly)
+      // Choreographed GSAP scroll exit: clears navbar (scales down subtly & fades cleanly before Stop 1 zoom completes)
       if (motionEnabled) {
         const heroTl = gsap.timeline({
           scrollTrigger: {
             trigger: '.scroll-track',
             start: 'top top',
-            end: () => `+=${Math.round(window.innerHeight * 0.48)}`,
-            scrub: 0.35,
+            end: () => `+=${Math.round(window.innerHeight * 0.24)}`,
+            scrub: 0.25,
             onUpdate: (self) => {
               if (heroBottomRef.current) {
-                heroBottomRef.current.style.pointerEvents = self.progress < 0.35 ? 'auto' : 'none';
+                heroBottomRef.current.style.pointerEvents = self.progress < 0.28 ? 'auto' : 'none';
               }
             },
           },
@@ -141,11 +141,11 @@ export function App() {
           .to(
             '.hero-portfolio-art',
             {
-              y: 16,
-              rotationX: -14,
-              scale: 1.24,
+              y: 22,
+              rotationX: 16,
+              scale: 0.84,
               opacity: 0,
-              filter: 'blur(7px)',
+              filter: 'blur(6px)',
               ease: 'power2.in',
               duration: 1,
             },
@@ -154,11 +154,11 @@ export function App() {
           .to(
             '.hero-bottom-bar',
             {
-              y: 36,
+              y: 28,
               scale: 0.9,
               opacity: 0,
               ease: 'power2.in',
-              duration: 0.65,
+              duration: 0.7,
             },
             0
           );

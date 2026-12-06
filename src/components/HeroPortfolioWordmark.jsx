@@ -282,7 +282,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             <circle cx="468" cy="86" r="38" fill="#ffffff" />
             <circle cx="402" cy="116" r="19" fill="#ffffff" />
             <path
-              d="M335,62 l5,-11 l7,6 l6,-9 l6,9 l7,-6 l4,11 z"
+              d="M335,54 l5,-11 l7,6 l6,-9 l6,9 l7,-6 l4,11 z"
               fill="#ffffff"
               stroke="#ffffff"
               strokeWidth="12"
@@ -619,7 +619,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <path d="M-5.5,2.5 q5.5,5.5 11,0" fill="none" stroke="#18181b" strokeWidth="2" strokeLinecap="round" />
             </g>
             <path
-              d="M335,63 l5,-11 l7,6 l6,-9 l6,9 l7,-6 l4,11 z"
+              d="M335,55 l5,-11 l7,6 l6,-9 l6,9 l7,-6 l4,11 z"
               transform={`translate(${cursor.x * 3} ${cursor.y * 2})`}
               fill="url(#brushedGoldFoil)"
               stroke="#18181b"
