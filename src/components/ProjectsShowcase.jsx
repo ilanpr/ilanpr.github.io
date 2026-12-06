@@ -1,10 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, ArrowUp, Check, Copy, ExternalLink, Play } from 'lucide-react';
+import {
+  ArrowUpIcon,
+  ArrowUpRightIcon,
+  CheckIcon,
+  ClipboardDocumentIcon,
+  DocumentTextIcon,
+  FolderOpenIcon,
+  PlayIcon,
+} from '@heroicons/react/24/outline';
 import { CV_DATA, PROJECTS } from '../data/portfolioData.js';
+import { DRIVE_FOLDER_URL } from '../data/drivePortfolio.js';
+import { LiquidButton, SlidingTabs } from './MotionPrimitives.jsx';
 
 export function ProjectsShowcase({
   sectionRef,
+  driveItems = [],
+  driveLiveSynced = false,
   motionEnabled = true,
   onOpenMedia,
   onOpenCv,
@@ -13,8 +25,20 @@ export function ProjectsShowcase({
   const [filter, setFilter] = useState('all');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  const combinedVisuals = useMemo(() => {
+    const driveConverted = driveItems.map((item) => ({
+      ...item,
+      isDrive: true,
+    }));
+    return [...PROJECTS.design, ...driveConverted];
+  }, [driveItems]);
+
   const showEngineering = filter === 'all' || filter === 'engineering';
-  const showDesign = filter === 'all' || filter === 'design';
+  const showVisuals = filter === 'all' || filter === 'design';
+  const visibleVisuals =
+    filter === 'budapest'
+      ? combinedVisuals.filter((v) => v.category === 'Budapest')
+      : combinedVisuals;
 
   const copyEmail = async () => {
     try {
@@ -31,48 +55,52 @@ export function ProjectsShowcase({
       id="projects-showcase"
       ref={sectionRef}
       className="projects-showcase"
-      aria-label="Selected Projects and Visual Works"
+      aria-label="Projects Archive"
     >
       <div className="projects-container">
         <header className="projects-header">
           <div>
             <span className="projects-index-label">
-              ARCHIVE · {PROJECTS.engineering.length + PROJECTS.design.length} SELECTED WORKS
+              {driveLiveSynced ? 'Live synced from Drive' : 'Selected works & Drive gallery'}
             </span>
-            <h2 className="projects-headline">
-              Engineering systems &amp; visual craft.
-            </h2>
+            <h2 className="projects-headline">Projects &amp; Archive</h2>
           </div>
 
-          <div className="projects-filter-tabs" role="tablist" aria-label="Filter projects">
-            {[
-              { id: 'all', label: `All (${PROJECTS.engineering.length + PROJECTS.design.length})` },
-              { id: 'engineering', label: `Engineering (${PROJECTS.engineering.length})` },
-              { id: 'design', label: `Design & Motion (${PROJECTS.design.length})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === tab.id}
-                className={`projects-filter-tab ${filter === tab.id ? 'is-active' : ''}`}
-                onClick={() => setFilter(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="projects-header-right">
+            <SlidingTabs
+              tabs={[
+                { id: 'all', label: 'All' },
+                { id: 'design', label: `Design (${combinedVisuals.length})` },
+                { id: 'engineering', label: `Code (${PROJECTS.engineering.length})` },
+              ]}
+              activeId={filter}
+              onSelect={setFilter}
+              layoutId="archive-filter-pill"
+              motionEnabled={motionEnabled}
+              ariaLabel="Filter projects"
+            />
+            <a
+              href={DRIVE_FOLDER_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="drive-folder-link"
+            >
+              <FolderOpenIcon className="hi-sm" aria-hidden="true" />
+              <span>Portfolio Drive</span>
+              <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
+            </a>
           </div>
         </header>
 
-        {showDesign && (
+        {showVisuals && (
           <div className="projects-block">
             <div className="projects-subhead">
-              <span>01 / VISUAL &amp; MOTION</span>
-              <span>Click any piece to inspect full resolution</span>
+              <span>Design, Motion &amp; Google Drive</span>
+              <span>{visibleVisuals.length} items</span>
             </div>
 
             <div className="design-gallery-grid">
-              {PROJECTS.design.map((item, idx) => {
+              {visibleVisuals.map((item, idx) => {
                 const thumbSrc = item.type === 'video' ? item.poster : item.thumb || item.src;
                 return (
                   <motion.button
@@ -80,28 +108,21 @@ export function ProjectsShowcase({
                     type="button"
                     className={`design-tile ${idx < 2 ? 'is-featured' : ''}`}
                     onClick={() => onOpenMedia(item)}
-                    whileHover={motionEnabled ? { y: -3 } : undefined}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    whileHover={motionEnabled ? { y: -2 } : undefined}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                   >
                     <div className="design-tile-media">
                       <img src={thumbSrc} alt={item.title} loading="lazy" />
                       {item.type === 'video' && (
                         <span className="design-tile-video">
-                          <Play size={11} /> Motion Reel
+                          <PlayIcon className="hi-xs" aria-hidden="true" /> Video
                         </span>
                       )}
                     </div>
                     <div className="design-tile-caption">
-                      <div>
-                        <span className="design-tile-num">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <strong className="design-tile-title">{item.title}</strong>
-                      </div>
+                      <strong className="design-tile-title">{item.title}</strong>
                       <span className="design-tile-cat">{item.category}</span>
                     </div>
-                    <p className="design-tile-summary">{item.summary}</p>
-                    <span className="design-tile-tools">{item.tools.join(' · ')}</span>
                   </motion.button>
                 );
               })}
@@ -112,8 +133,8 @@ export function ProjectsShowcase({
         {showEngineering && (
           <div className="projects-block">
             <div className="projects-subhead">
-              <span>02 / SOFTWARE, AIOT &amp; EMBEDDED</span>
-              <span>Open-source repositories on GitHub</span>
+              <span>Engineering &amp; Software</span>
+              <span>GitHub repositories</span>
             </div>
 
             <div className="eng-archive-list">
@@ -124,34 +145,23 @@ export function ProjectsShowcase({
                   <div className="eng-archive-main">
                     <div className="eng-archive-title-row">
                       <h3>{project.title}</h3>
-                      <span className="eng-archive-status">{project.status}</span>
+                      <span className="eng-archive-status">{project.category}</span>
                     </div>
                     <p className="eng-archive-summary">{project.summary}</p>
-                    <span className="eng-archive-stack">{project.stack.join(' · ')}</span>
+                    <div className="eng-archive-stack-list">
+                      {project.stack.map((token) => (
+                        <span key={token} className="inline-meta-token">
+                          {token}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="eng-archive-links">
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="split-pill-cta is-inline"
-                    >
-                      <span className="split-pill-label">Repository</span>
-                      <span className="split-pill-disc" aria-hidden="true">
-                        <ExternalLink size={13} />
-                      </span>
-                    </a>
-                    {project.secondaryUrl && (
-                      <a
-                        href={project.secondaryUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="editorial-text-link"
-                      >
-                        {project.secondaryLabel || 'Related Repo'} <ExternalLink size={12} />
-                      </a>
-                    )}
+                    <LiquidButton href={project.repoUrl} target="_blank" rel="noreferrer">
+                      <span>GitHub</span>
+                      <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
+                    </LiquidButton>
                   </div>
                 </article>
               ))}
@@ -162,11 +172,15 @@ export function ProjectsShowcase({
         <footer className="projects-footer">
           <div className="projects-footer-left">
             <strong>{CV_DATA.name}</strong>
-            <span>Computer Engineering · Institut Teknologi Sepuluh Nopember</span>
+            <span>Computer Engineering · ITS Surabaya</span>
             <div className="projects-footer-links">
               <button type="button" className="footer-link-btn" onClick={copyEmail}>
-                {copiedEmail ? <Check size={13} /> : <Copy size={13} />}
-                <span>{copiedEmail ? 'Email copied' : CV_DATA.email}</span>
+                {copiedEmail ? (
+                  <CheckIcon className="hi-xs" aria-hidden="true" />
+                ) : (
+                  <ClipboardDocumentIcon className="hi-xs" aria-hidden="true" />
+                )}
+                <span>{copiedEmail ? 'Copied email' : CV_DATA.email}</span>
               </button>
               {CV_DATA.socials.map((soc) => (
                 <a
@@ -177,27 +191,25 @@ export function ProjectsShowcase({
                   className="footer-link-btn"
                 >
                   <span>{soc.label}</span>
-                  <ExternalLink size={12} />
+                  <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
 
           <div className="projects-footer-actions">
-            <button type="button" className="split-pill-cta is-inline" onClick={onOpenCv}>
-              <span className="split-pill-label">Printable CV</span>
-              <span className="split-pill-disc" aria-hidden="true">
-                <ArrowRight size={14} />
-              </span>
-            </button>
+            <LiquidButton onClick={onOpenCv}>
+              <DocumentTextIcon className="hi-xs" aria-hidden="true" />
+              <span>Printable CV</span>
+            </LiquidButton>
             <button
               type="button"
-              className="icon-circle-btn is-large"
+              className="icon-frame-btn is-large"
               onClick={onBackToHero}
-              aria-label="Back to 3D signpost hero"
-              title="Back to 3D signpost hero"
+              aria-label="Back to top"
+              title="Back to top"
             >
-              <ArrowUp size={16} />
+              <ArrowUpIcon className="hi-sm" aria-hidden="true" />
             </button>
           </div>
         </footer>

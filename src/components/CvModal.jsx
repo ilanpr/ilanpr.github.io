@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Printer, X } from 'lucide-react';
+import { PrinterIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { CV_DATA, PROJECTS } from '../data/portfolioData.js';
 
 export function CvModal({ open, onClose }) {
@@ -26,11 +26,15 @@ export function CvModal({ open, onClose }) {
             </p>
           </div>
           <div className="no-print" style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="btn-primary" onClick={() => window.print()}>
-              <Printer size={15} /> Print / PDF
+            <button type="button" className="liquid-btn liquid-btn-solid" onClick={() => window.print()}>
+              <span className="liquid-btn-fill" aria-hidden="true" />
+              <span className="liquid-btn-content">
+                <PrinterIcon className="hi-xs" aria-hidden="true" />
+                <span>Print PDF</span>
+              </span>
             </button>
-            <button type="button" className="btn-ghost" onClick={onClose} aria-label="Close CV">
-              <X size={18} />
+            <button type="button" className="icon-frame-btn" onClick={onClose} aria-label="Close CV">
+              <XMarkIcon className="hi-md" aria-hidden="true" />
             </button>
           </div>
         </div>

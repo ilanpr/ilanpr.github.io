@@ -16,6 +16,7 @@ import { CitySkyline } from './CitySkyline.jsx';
 import { ProjectCarousel3D } from './ProjectCarousel3D.jsx';
 import { SignpostRig } from './SignpostRig.jsx';
 import { SkyDome } from './SkyDome.jsx';
+import { FisheyeLens } from './FisheyeEffect.jsx';
 
 class CanvasErrorBoundary extends Component {
   constructor(props) {
@@ -45,6 +46,7 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
   const desiredTarget = useRef(new THREE.Vector3());
   const desiredFocus = useRef(new THREE.Vector3());
   const dofRef = useRef(null);
+  const fisheyeRef = useRef(null);
 
   useFrame((_, delta) => {
     const state = computeCameraState(SIGN_STOPS, scrollProgressRef.current, isMobile);
@@ -70,17 +72,26 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       camera.updateProjectionMatrix();
     }
 
+    const zoomed = scrollProgressRef.current > 0.05;
+
     if (dofRef.current && dofRef.current.target) {
       const dof = dofRef.current;
-      const zoomed = scrollProgressRef.current > 0.05;
-      // Keep both signpost rig (z=0..0.4) AND behind-the-pole Spiral Flux Carousel (z=-2.3..-7.5) tack-sharp while blurring distant glowing city
-      focusVec.current.z = zoomed ? -1.4 : -2.6;
+      // Keep the entire foreground signpost (z=-0.5..+0.6) tack-sharp with zero CoC ghosting while blurring distant skyline (18m-55m away) into creamy bokeh
+      focusVec.current.z = zoomed ? 0.25 : -0.4;
       dof.target.copy(focusVec.current);
-      const targetRange = zoomed ? 10.5 : 12.5;
-      const targetBokeh = zoomed ? 10.5 : 9.4;
+      const targetRange = zoomed ? 7.2 : 9.2;
+      const targetBokeh = zoomed ? 5.8 : 4.8;
       const rangeUniform = dof.circleOfConfusionMaterial.uniforms.focusRange;
       rangeUniform.value = THREE.MathUtils.lerp(rangeUniform.value, targetRange, damp);
       dof.bokehScale = THREE.MathUtils.lerp(dof.bokehScale, targetBokeh, damp);
+    }
+
+    if (fisheyeRef.current) {
+      const u = fisheyeRef.current.uniforms.get('uStrength');
+      if (u) {
+        const targetFisheye = motionEnabled ? (zoomed ? 0.34 : 0.18) : 0.08;
+        u.value = THREE.MathUtils.lerp(u.value, targetFisheye, damp);
+      }
     }
   });
 
@@ -89,24 +100,31 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       <DepthOfField
         ref={dofRef}
         target={SIGN_STOPS[0].signFocus}
-        focusRange={12.5}
-        bokehScale={9.4}
+        focusRange={9.2}
+        bokehScale={4.8}
         height={1080}
       />
       <Bloom
-        intensity={0.58}
-        luminanceThreshold={0.84}
-        luminanceSmoothing={0.28}
+        intensity={0.38}
+        luminanceThreshold={1.12}
+        luminanceSmoothing={0.24}
         mipmapBlur
       />
+      <FisheyeLens ref={fisheyeRef} strength={0.18} />
       <HueSaturation saturation={0.18} />
-      <BrightnessContrast brightness={-0.01} contrast={0.12} />
+      <BrightnessContrast brightness={-0.015} contrast={0.1} />
       <Vignette offset={0.34} darkness={0.26} />
     </EffectComposer>
   );
 }
 
-export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, onSelectStop, onWebGLError }) {
+export function PortfolioCanvas({
+  scrollProgressRef,
+  isMobile,
+  motionEnabled,
+  onSelectStop,
+  onWebGLError,
+}) {
   const [webglOk, setWebglOk] = useState(true);
 
   useEffect(() => {
@@ -140,40 +158,50 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
           camera={{
             position: SIGN_STOPS[0].camera.desktop.position,
             fov: SIGN_STOPS[0].camera.desktop.fov,
-            near: 0.1,
-            far: 1500,
+            near: 0.45,
+            far: 950,
           }}
           gl={{
             antialias: true,
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.04,
+            toneMappingExposure: 0.9,
             powerPreference: 'high-performance',
             precision: 'highp',
           }}
         >
           <Suspense fallback={null}>
-            <fogExp2 attach="fog" args={['#93d5ff', 0.0009]} />
-            <ambientLight intensity={0.68} color="#dbeafe" />
-            <hemisphereLight args={['#38bdf8', '#22c55e', 0.88]} />
+            <fogExp2 attach="fog" args={['#93c5fd', 0.00085]} />
+            <ambientLight intensity={0.36} color="#fff1e6" />
+            <hemisphereLight args={['#60a5fa', '#22c55e', 0.52]} />
             <directionalLight
               position={[14, 22, 12]}
-              intensity={2.75}
-              color="#fff4d6"
+              intensity={1.55}
+              color="#ffe8b8"
               castShadow
               shadow-mapSize={[2048, 2048]}
-              shadow-bias={-0.0003}
+              shadow-bias={-0.0004}
               shadow-camera-left={-12}
               shadow-camera-right={12}
               shadow-camera-top={12}
               shadow-camera-bottom={-12}
             />
-            <directionalLight position={[-12, 8, -10]} intensity={1.15} color="#fb923c" />
-            <directionalLight position={[6, 4, -14]} intensity={0.95} color="#c084fc" />
+            <directionalLight position={[-12, 8, -10]} intensity={0.9} color="#fb923c" />
+            <directionalLight position={[6, 4, -14]} intensity={0.75} color="#a855f7" />
+            {/* Front studio fill light illuminating all signpost faces & engraved lettering from camera side */}
+            <directionalLight position={[-3.5, 3.2, 16]} intensity={0.72} color="#fff7ed" />
+            <pointLight position={[2.2, 5.2, 7.5]} intensity={3.2} distance={20} decay={1.6} color="#fffbf2" />
 
             <Environment resolution={256}>
               <Lightformer
                 form="rect"
-                intensity={2.4}
+                intensity={1.15}
+                color="#fff7ed"
+                scale={[22, 14, 1]}
+                position={[0, 4, 15]}
+              />
+              <Lightformer
+                form="rect"
+                intensity={1.1}
                 color="#bae6fd"
                 scale={[22, 10, 1]}
                 position={[0, 14, 0]}
@@ -181,14 +209,14 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
               />
               <Lightformer
                 form="circle"
-                intensity={3.6}
+                intensity={1.5}
                 color="#ffedd5"
                 scale={[9, 9, 1]}
                 position={[12, 12, -10]}
               />
               <Lightformer
                 form="rect"
-                intensity={1.5}
+                intensity={0.9}
                 color="#fb7185"
                 scale={[20, 10, 1]}
                 position={[-14, 4, -8]}
@@ -196,8 +224,8 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
               />
               <Lightformer
                 form="rect"
-                intensity={1.4}
-                color="#38bdf8"
+                intensity={0.85}
+                color="#86efac"
                 scale={[24, 12, 1]}
                 position={[0, -8, 0]}
                 rotation={[-Math.PI / 2, 0, 0]}

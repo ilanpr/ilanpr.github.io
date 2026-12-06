@@ -161,47 +161,50 @@ function createTerrainGeometry() {
   return geo;
 }
 
-// Raised elevated city skyline starting higher up on the y = +21 terrace so skyscraper crowns soar far higher than the pole
+// Warm sunlit stylized miniature town architecture (warm plaster tones + clay terracotta roofs)
 const BUILDING_SPECS = [
-  // Left skyline cluster
-  { type: 'slantedRoof', mat: 'curtainSilver', pos: [-168, 21, -210], w: 16, h: 145, d: 16, rotY: 0.25, glass: '#e2e8f0', trim: '#cbd5e1' },
-  { type: 'taperedSpire', mat: 'diagridCharcoal', pos: [-132, 22, -238], w: 18, h: 172, rotY: 0.18, glass: '#94a3b8', trim: '#e2e8f0' },
-  { type: 'curvedRotunda', mat: 'sandstoneLoft', pos: [-96, 21, -205], r: 12, h: 112, glass: '#d7c6b5', trim: '#cbd5e1' },
-  { type: 'hexPrism', mat: 'bronzeTower', pos: [-215, 22, -245], r: 12, h: 132, glass: '#c9b7a5', trim: '#cbd5e1' },
-  { type: 'cantileverBox', mat: 'ribbonLimestone', pos: [-68, 21, -246], w: 15, h: 128, rotY: 0.2, glass: '#dfd6c7', trim: '#cbd5e1' },
+  // Left miniature skyline cluster
+  { type: 'slantedRoof', mat: 'sandstoneLoft', pos: [-168, 21, -210], w: 18, h: 122, d: 18, rotY: 0.25, glass: '#fdf4e7', roof: '#e06d53', trim: '#f5e1c8' },
+  { type: 'taperedSpire', mat: 'ribbonLimestone', pos: [-132, 22, -238], w: 20, h: 148, rotY: 0.18, glass: '#faeddc', roof: '#d97706', trim: '#e2e8f0' },
+  { type: 'curvedRotunda', mat: 'sageCurtain', pos: [-96, 21, -205], r: 13, h: 98, glass: '#dcece2', roof: '#c25e4a', trim: '#f5efe6' },
+  { type: 'hexPrism', mat: 'bronzeTower', pos: [-215, 22, -245], r: 13, h: 118, glass: '#f4d5b7', roof: '#64748b', trim: '#fde68a' },
+  { type: 'cantileverBox', mat: 'curtainSilver', pos: [-68, 21, -246], w: 16, h: 108, rotY: 0.2, glass: '#e9f0f7', roof: '#e07a5f', trim: '#f8fafc' },
 
-  // Right skyline cluster
-  { type: 'slantedRoof', mat: 'sandstoneLoft', pos: [98, 21, -208], w: 16, h: 118, d: 16, rotY: -0.26, glass: '#d8c7b6', trim: '#e2e8f0' },
-  { type: 'taperedSpire', mat: 'ribbonLimestone', pos: [134, 22, -240], w: 18, h: 176, rotY: -0.18, glass: '#e6dfd3', trim: '#cbd5e1' },
-  { type: 'curvedRotunda', mat: 'curtainSilver', pos: [172, 21, -214], r: 12, h: 136, glass: '#dbe2ea', trim: '#cbd5e1' },
-  { type: 'twinBridge', mat: 'sageCurtain', pos: [218, 22, -248], w: 10, h: 134, rotY: -0.22, glass: '#b5c7c0', trim: '#e2e8f0' },
-  { type: 'cantileverBox', mat: 'diagridCharcoal', pos: [70, 21, -248], w: 15, h: 126, rotY: -0.2, glass: '#a1adb8', trim: '#cbd5e1' },
+  // Right miniature skyline cluster
+  { type: 'slantedRoof', mat: 'sandstoneLoft', pos: [98, 21, -208], w: 18, h: 104, d: 18, rotY: -0.26, glass: '#f8e6ce', roof: '#3b8270', trim: '#fef3c7' },
+  { type: 'taperedSpire', mat: 'ribbonLimestone', pos: [134, 22, -240], w: 20, h: 152, rotY: -0.18, glass: '#fcf3e6', roof: '#e06d53', trim: '#f8e1b4' },
+  { type: 'curvedRotunda', mat: 'curtainSilver', pos: [172, 21, -214], r: 13, h: 116, glass: '#e5edf6', roof: '#d97706', trim: '#ffffff' },
+  { type: 'twinBridge', mat: 'sageCurtain', pos: [218, 22, -248], w: 11, h: 114, rotY: -0.22, glass: '#d7ebe2', roof: '#5b7c99', trim: '#f8fafc' },
+  { type: 'cantileverBox', mat: 'diagridCharcoal', pos: [70, 21, -248], w: 16, h: 106, rotY: -0.2, glass: '#e7dfd4', roof: '#e06d53', trim: '#f1e8da' },
 
-  // Stepped mid-city behind central signpost
-  { type: 'hexPrism', mat: 'ribbonLimestone', pos: [-38, 21, -258], r: 10, h: 92, glass: '#dfd6c7', trim: '#cbd5e1' },
-  { type: 'cantileverBox', mat: 'curtainSilver', pos: [38, 21, -260], w: 13, h: 96, rotY: 0.14, glass: '#d1d9e2', trim: '#e2e8f0' },
-  { type: 'slantedRoof', mat: 'bronzeTower', pos: [-16, 21, -282], w: 12, h: 86, d: 12, rotY: 0.2, glass: '#c9b7a5', trim: '#cbd5e1' },
-  { type: 'twinBridge', mat: 'diagridCharcoal', pos: [18, 21, -284], w: 9, h: 90, rotY: -0.18, glass: '#9aa6b2', trim: '#cbd5e1' },
-  { type: 'taperedSpire', mat: 'curtainSilver', pos: [2.0, 22, -305], w: 14, h: 110, rotY: 0.05, glass: '#cbd5e1', trim: '#f1f5f9' },
+  // Stepped mid-village behind central signpost
+  { type: 'hexPrism', mat: 'ribbonLimestone', pos: [-38, 21, -258], r: 11, h: 82, glass: '#f9f1e4', roof: '#e07a5f', trim: '#fef3c7' },
+  { type: 'cantileverBox', mat: 'curtainSilver', pos: [38, 21, -260], w: 14, h: 86, rotY: 0.14, glass: '#e6eef7', roof: '#3b8270', trim: '#f8fafc' },
+  { type: 'slantedRoof', mat: 'bronzeTower', pos: [-16, 21, -282], w: 14, h: 78, d: 14, rotY: 0.2, glass: '#f3d8bc', roof: '#c25e4a', trim: '#fde68a' },
+  { type: 'twinBridge', mat: 'diagridCharcoal', pos: [18, 21, -284], w: 10, h: 82, rotY: -0.18, glass: '#ebe3d8', roof: '#64748b', trim: '#ffffff' },
+  { type: 'taperedSpire', mat: 'curtainSilver', pos: [2.0, 22, -305], w: 15, h: 98, rotY: 0.05, glass: '#f8f3eb', roof: '#e06d53', trim: '#fef08a' },
 ];
 
-// Low raised terrace urban blocks connecting cleanly between skyscrapers
+// Low warm miniature coastal townhouses along raised terrace
 const INFILL_BLOCKS = Array.from({ length: 15 }, (_, i) => {
   const x = (i - 7) * 34;
   const z = -238 - (i % 2) * 28;
-  const h = 38 + ((i * 13) % 24);
+  const h = 34 + ((i * 11) % 20);
   const w = 26;
-  const mats = ['curtainSilver', 'ribbonLimestone', 'bronzeTower', 'sageCurtain'];
+  const mats = ['ribbonLimestone', 'sandstoneLoft', 'sageCurtain', 'curtainSilver'];
+  const glasses = ['#fdf4e7', '#f5dfc4', '#dcece2', '#e9f0f7'];
+  const roofs = ['#e06d53', '#d97706', '#3b8270', '#5b7c99'];
   return {
-    type: 'cantileverBox',
+    type: 'slantedRoof',
     mat: mats[i % mats.length],
     pos: [x, 19, z],
     w,
     h,
     d: 18,
-    rotY: 0,
-    glass: '#cbd5e1',
-    trim: '#94a3b8',
+    rotY: (i % 2 === 0 ? 1 : -1) * 0.05,
+    glass: glasses[i % glasses.length],
+    roof: roofs[i % roofs.length],
+    trim: '#fffbf5',
   };
 });
 
@@ -438,7 +441,7 @@ function createFacadePalette() {
       rib: '#cbd5e1',
       darkGlass: '#293548',
       midGlass: '#53627a',
-      glowPalette: ['#fb923c', '#f43f5e', '#c084fc', '#fbbf24'],
+      glowPalette: ['#fffbeb', '#fef3c7', '#fbbf24', '#fb923c'],
       seed: 1.3,
     }),
     ribbonLimestone: buildArchitectureTexture({
@@ -447,7 +450,7 @@ function createFacadePalette() {
       rib: '#b8ae9c',
       darkGlass: '#262e3a',
       midGlass: '#475060',
-      glowPalette: ['#f97316', '#fb7185', '#a855f7', '#fde047'],
+      glowPalette: ['#fff7ed', '#fde68a', '#f59e0b', '#fb923c'],
       seed: 2.7,
     }),
     bronzeTower: buildArchitectureTexture({
@@ -456,7 +459,7 @@ function createFacadePalette() {
       rib: '#8c7666',
       darkGlass: '#261e1a',
       midGlass: '#45382f',
-      glowPalette: ['#fb923c', '#ef4444', '#f59e0b', '#d946ef'],
+      glowPalette: ['#fef3c7', '#fbbf24', '#fb923c', '#f97316'],
       seed: 4.1,
     }),
     diagridCharcoal: buildArchitectureTexture({
@@ -465,7 +468,7 @@ function createFacadePalette() {
       rib: '#64748b',
       darkGlass: '#1b2330',
       midGlass: '#354254',
-      glowPalette: ['#f43f5e', '#a855f7', '#fb923c', '#e879f9'],
+      glowPalette: ['#ffffff', '#fef08a', '#fbbf24', '#fb923c'],
       seed: 5.9,
     }),
     sageCurtain: buildArchitectureTexture({
@@ -474,7 +477,7 @@ function createFacadePalette() {
       rib: '#cbd5e1',
       darkGlass: '#253734',
       midGlass: '#425e57',
-      glowPalette: ['#fb923c', '#c084fc', '#fb7185', '#fde047'],
+      glowPalette: ['#fffbeb', '#fde047', '#fb923c', '#fef3c7'],
       seed: 7.4,
     }),
     sandstoneLoft: buildArchitectureTexture({
@@ -483,7 +486,7 @@ function createFacadePalette() {
       rib: '#9e846f',
       darkGlass: '#24272f',
       midGlass: '#3d424e',
-      glowPalette: ['#f97316', '#f43f5e', '#fbbf24', '#a855f7'],
+      glowPalette: ['#fff7ed', '#fbbf24', '#f97316', '#fde68a'],
       seed: 9.2,
     }),
   };
@@ -844,17 +847,18 @@ const GARDEN_CLUSTERS = [
 ];
 
 function ArchitecturalBuilding({ spec, facadePalette }) {
-  const texSet = facadePalette[spec.mat] || facadePalette.curtainSilver;
-  const isStone = spec.mat === 'ribbonLimestone' || spec.mat === 'sandstoneLoft';
+  const texSet = facadePalette[spec.mat] || facadePalette.ribbonLimestone;
+  const roofColor = spec.roof || '#e06d53';
+  const trimColor = spec.trim || '#fffbf5';
   const matProps = {
     map: texSet.map,
     emissiveMap: texSet.emissiveMap,
     color: spec.glass,
-    emissive: '#ffffff',
-    emissiveIntensity: 1.55,
-    roughness: isStone ? 0.56 : 0.16,
-    metalness: spec.mat === 'curtainSilver' || spec.mat === 'bronzeTower' ? 0.58 : 0.28,
-    clearcoat: isStone ? 0.2 : 0.85,
+    emissive: '#fffbeb',
+    emissiveIntensity: 1.95,
+    roughness: 0.22,
+    metalness: 0.54,
+    clearcoat: 0.85,
   };
 
   const baseW = spec.w || (spec.r ? spec.r * 2 : 10);
@@ -869,22 +873,35 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   );
 
   if (spec.type === 'slantedRoof') {
-    const { pos, w, h, d, rotY, trim } = spec;
+    const { pos, w, h, d, rotY } = spec;
+    const roofDiag = Math.sqrt(w * w + d * d) * 0.56;
     return (
       <group>
         {basePodium}
         <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
+          {/* Main warm stucco tower shaft */}
           <mesh>
             <boxGeometry args={[w, h, d]} />
             <meshPhysicalMaterial {...matProps} />
           </mesh>
-          <mesh position={[0, h / 2 + 2.0, 0]} rotation={[0.35, 0, 0]}>
-            <boxGeometry args={[w * 0.96, 5.2, d * 0.96]} />
-            <meshPhysicalMaterial {...matProps} />
+          {/* Mid & upper projecting cream plaster cornice moldings */}
+          <mesh position={[0, h * 0.16, 0]}>
+            <boxGeometry args={[w * 1.07, 1.8, d * 1.07]} />
+            <meshStandardMaterial color={trimColor} roughness={0.65} />
           </mesh>
-          <mesh position={[0, h / 2 + 4.4, -d * 0.1]} rotation={[0.35, 0, 0]}>
-            <boxGeometry args={[w * 1.02, 0.7, d * 1.02]} />
-            <meshStandardMaterial color={trim} emissive="#fed7aa" emissiveIntensity={1.05} roughness={0.25} />
+          <mesh position={[0, h / 2 + 0.8, 0]}>
+            <boxGeometry args={[w * 1.12, 2.2, d * 1.12]} />
+            <meshStandardMaterial color={trimColor} roughness={0.6} />
+          </mesh>
+          {/* Molded pitched clay-tile pyramid hip roof */}
+          <mesh position={[0, h / 2 + 7.2, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[roofDiag, 11.2, 4]} />
+            <meshStandardMaterial color={roofColor} roughness={0.58} metalness={0.05} />
+          </mesh>
+          {/* Sunlit cupola lantern crown */}
+          <mesh position={[0, h / 2 + 13.0, 0]}>
+            <sphereGeometry args={[1.4, 16, 12]} />
+            <meshStandardMaterial color="#fff7ed" emissive="#fbbf24" emissiveIntensity={0.85} roughness={0.3} />
           </mesh>
         </group>
       </group>
@@ -892,26 +909,36 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   }
 
   if (spec.type === 'taperedSpire') {
-    const { pos, w, h, rotY, trim } = spec;
+    const { pos, w, h, rotY } = spec;
     return (
       <group>
         {basePodium}
         <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
-          <mesh position={[0, h * 0.25, 0]}>
-            <boxGeometry args={[w, h * 0.5, w]} />
+          {/* Chamfered octagonal lower & upper masonry drums with protruding cornice belts */}
+          <mesh position={[0, h * 0.27, 0]}>
+            <cylinderGeometry args={[w * 0.62, w * 0.68, h * 0.54, 8]} />
             <meshPhysicalMaterial {...matProps} />
           </mesh>
-          <mesh position={[0, h * 0.62, 0]}>
-            <boxGeometry args={[w * 0.76, h * 0.28, w * 0.76]} />
+          <mesh position={[0, h * 0.54, 0]}>
+            <cylinderGeometry args={[w * 0.68, w * 0.68, 2.2, 8]} />
+            <meshStandardMaterial color={trimColor} roughness={0.6} />
+          </mesh>
+          <mesh position={[0, h * 0.69, 0]}>
+            <cylinderGeometry args={[w * 0.48, w * 0.54, h * 0.28, 8]} />
             <meshPhysicalMaterial {...matProps} />
           </mesh>
-          <mesh position={[0, h * 0.84, 0]}>
-            <boxGeometry args={[w * 0.5, h * 0.18, w * 0.5]} />
-            <meshPhysicalMaterial {...matProps} />
+          <mesh position={[0, h * 0.83, 0]}>
+            <cylinderGeometry args={[w * 0.54, w * 0.54, 1.8, 8]} />
+            <meshStandardMaterial color={trimColor} roughness={0.6} />
           </mesh>
-          <mesh position={[0, h + 5.5, 0]}>
-            <cylinderGeometry args={[0.08, 0.28, 11.0, 12]} />
-            <meshStandardMaterial color={trim} emissive="#fde68a" emissiveIntensity={1.25} metalness={0.7} roughness={0.2} />
+          {/* Warm clay dome cupola + tall sculptural finial */}
+          <mesh position={[0, h * 0.84 + 2.6, 0]}>
+            <sphereGeometry args={[w * 0.42, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color={roofColor} roughness={0.5} />
+          </mesh>
+          <mesh position={[0, h * 0.84 + 9.2, 0]}>
+            <cylinderGeometry args={[0.14, 0.52, 9.0, 12]} />
+            <meshStandardMaterial color="#fbbf24" emissive="#fde68a" emissiveIntensity={0.78} metalness={0.35} roughness={0.28} />
           </mesh>
         </group>
       </group>
@@ -919,22 +946,34 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   }
 
   if (spec.type === 'twinBridge') {
-    const { pos, w, h, rotY, trim } = spec;
+    const { pos, w, h, rotY } = spec;
     return (
       <group>
         {basePodium}
         <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
-          <mesh position={[-w * 0.72, 0, 0]}>
-            <boxGeometry args={[w, h, w]} />
-            <meshPhysicalMaterial {...matProps} />
-          </mesh>
-          <mesh position={[w * 0.72, -h * 0.06, 0]}>
-            <boxGeometry args={[w, h * 0.88, w]} />
-            <meshPhysicalMaterial {...matProps} />
-          </mesh>
-          <mesh position={[0, h * 0.16, 0]}>
-            <boxGeometry args={[w * 1.4, 2.4, w * 0.65]} />
-            <meshStandardMaterial color={trim} metalness={0.65} roughness={0.25} />
+          {[-w * 0.78, w * 0.78].map((ox, i) => {
+            const subH = i === 0 ? h : h * 0.9;
+            return (
+              <group key={i} position={[ox, i === 0 ? 0 : -h * 0.05, 0]}>
+                <mesh>
+                  <boxGeometry args={[w, subH, w]} />
+                  <meshPhysicalMaterial {...matProps} />
+                </mesh>
+                <mesh position={[0, subH / 2 + 0.8, 0]}>
+                  <boxGeometry args={[w * 1.14, 1.8, w * 1.14]} />
+                  <meshStandardMaterial color={trimColor} roughness={0.6} />
+                </mesh>
+                <mesh position={[0, subH / 2 + 5.6, 0]} rotation={[0, Math.PI / 4, 0]}>
+                  <coneGeometry args={[w * 0.8, 8.2, 4]} />
+                  <meshStandardMaterial color={roofColor} roughness={0.55} />
+                </mesh>
+              </group>
+            );
+          })}
+          {/* Terraced skybridge arcade */}
+          <mesh position={[0, h * 0.14, 0]}>
+            <boxGeometry args={[w * 1.55, 3.2, w * 0.72]} />
+            <meshStandardMaterial color={trimColor} roughness={0.55} />
           </mesh>
         </group>
       </group>
@@ -942,22 +981,30 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   }
 
   if (spec.type === 'curvedRotunda') {
-    const { pos, r, h, trim } = spec;
+    const { pos, r, h } = spec;
     return (
       <group>
         {basePodium}
         <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
           <mesh>
-            <cylinderGeometry args={[r, r * 1.08, h, 36]} />
+            <cylinderGeometry args={[r, r * 1.07, h, 36]} />
             <meshPhysicalMaterial {...matProps} />
           </mesh>
-          <mesh position={[0, h / 2 + 0.6, 0]}>
-            <cylinderGeometry args={[r * 0.88, r * 1.02, 1.2, 36]} />
-            <meshStandardMaterial color={trim} metalness={0.65} roughness={0.25} />
+          {/* Soft protruding circular terrace balconies */}
+          {[-0.1, 0.25, 0.49].map((ratio, idx) => (
+            <mesh key={idx} position={[0, h * ratio, 0]}>
+              <cylinderGeometry args={[r * 1.12, r * 1.1, 1.6, 36]} />
+              <meshStandardMaterial color={trimColor} roughness={0.58} />
+            </mesh>
+          ))}
+          {/* Warm terracotta clay dome with glowing crown lantern */}
+          <mesh position={[0, h / 2 + 1.2, 0]}>
+            <sphereGeometry args={[r * 0.96, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color={roofColor} roughness={0.5} />
           </mesh>
-          <mesh position={[0, h / 2 + 2.0, 0]}>
-            <sphereGeometry args={[r * 0.72, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshPhysicalMaterial color="#cbd5e1" roughness={0.14} metalness={0.55} clearcoat={1} />
+          <mesh position={[0, h / 2 + r * 0.98 + 1.4, 0]}>
+            <sphereGeometry args={[1.6, 16, 12]} />
+            <meshStandardMaterial color="#fffbeb" emissive="#fbbf24" emissiveIntensity={0.85} />
           </mesh>
         </group>
       </group>
@@ -965,46 +1012,53 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   }
 
   if (spec.type === 'cantileverBox') {
-    // Stepped architectural setback tower (realistic aligned structural bays, zero floating Tetris blocks)
-    const { pos, w, h, rotY, trim } = spec;
+    const { pos, w, h, rotY } = spec;
     return (
       <group>
         {basePodium}
         <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
-          <mesh position={[0, h * 0.25, 0]}>
-            <boxGeometry args={[w, h * 0.5, w * 0.92]} />
+          <mesh position={[0, h * 0.3, 0]}>
+            <boxGeometry args={[w, h * 0.6, w * 0.94]} />
             <meshPhysicalMaterial {...matProps} />
           </mesh>
-          <mesh position={[0, h * 0.62, 0]}>
-            <boxGeometry args={[w * 0.82, h * 0.28, w * 0.78]} />
+          <mesh position={[0, h * 0.6, 0]}>
+            <boxGeometry args={[w * 1.08, 1.8, w * 1.02]} />
+            <meshStandardMaterial color={trimColor} roughness={0.6} />
+          </mesh>
+          <mesh position={[0, h * 0.74, 0]}>
+            <boxGeometry args={[w * 0.78, h * 0.26, w * 0.74]} />
             <meshPhysicalMaterial {...matProps} />
           </mesh>
-          <mesh position={[0, h * 0.84, 0]}>
-            <boxGeometry args={[w * 0.62, h * 0.18, w * 0.6]} />
-            <meshPhysicalMaterial {...matProps} />
+          <mesh position={[0, h * 0.87, 0]}>
+            <boxGeometry args={[w * 0.84, 1.4, w * 0.8]} />
+            <meshStandardMaterial color={trimColor} roughness={0.58} />
           </mesh>
-          <mesh position={[0, h * 0.76, 0]}>
-            <boxGeometry args={[w * 0.84, 0.42, w * 0.8]} />
-            <meshStandardMaterial color={trim} metalness={0.6} roughness={0.3} />
+          <mesh position={[0, h * 0.87 + 4.4, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[w * 0.6, 7.6, 4]} />
+            <meshStandardMaterial color={roofColor} roughness={0.56} />
           </mesh>
         </group>
       </group>
     );
   }
 
-  // hexPrism
-  const { pos, r, h, trim } = spec;
+  // hexPrism — polished hexagonal bell-tower villa with stepped hip roof
+  const { pos, r, h } = spec;
   return (
     <group>
       {basePodium}
       <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
         <mesh>
-          <cylinderGeometry args={[r * 0.92, r, h, 6]} />
+          <cylinderGeometry args={[r * 0.94, r * 1.02, h, 8]} />
           <meshPhysicalMaterial {...matProps} />
         </mesh>
-        <mesh position={[0, h / 2 + 1.1, 0]}>
-          <cylinderGeometry args={[r * 0.45, r * 0.9, 2.2, 6]} />
-          <meshStandardMaterial color={trim} roughness={0.3} metalness={0.5} />
+        <mesh position={[0, h / 2 + 0.8, 0]}>
+          <cylinderGeometry args={[r * 1.06, r * 1.06, 1.8, 8]} />
+          <meshStandardMaterial color={trimColor} roughness={0.58} />
+        </mesh>
+        <mesh position={[0, h / 2 + 6.4, 0]}>
+          <coneGeometry args={[r * 1.08, 9.8, 8]} />
+          <meshStandardMaterial color={roofColor} roughness={0.55} />
         </mesh>
       </group>
     </group>

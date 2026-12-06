@@ -13,7 +13,7 @@ export const SIGN_STOPS = [
   {
     id: 'about',
     label: 'About',
-    signTitle: 'Ilan Hawwari Prasojo',
+    signTitle: 'About Me',
     camera: {
       desktop: { position: [-0.25, 3.6, 4.45], target: [-0.05, 5.48, -0.45], fov: 38 },
       mobile: { position: [-0.85, 3.45, 5.1], target: [-1.4, 5.2, 0.45], fov: 44 },
@@ -21,9 +21,9 @@ export const SIGN_STOPS = [
     signFocus: [-1.4, 5.5, 0.45],
     focusDistance: 4.5,
     eyebrow: 'Computer Engineering · ITS',
-    heading: 'Where hardware meets software and visual craft.',
+    heading: 'About Me',
     summary:
-      'Computer Engineering student at Institut Teknologi Sepuluh Nopember (2024 intake, GPA 3.39/4.0). Building embedded systems, AIoT prototypes, mobile apps, and visual media.',
+      'Computer Engineering at ITS (GPA 3.39). Embedded hardware, apps, and visual media.',
     highlights: [
       'Embedded Systems & AIoT',
       'C, C++, Python, Flutter',
@@ -32,8 +32,8 @@ export const SIGN_STOPS = [
   },
   {
     id: 'engineering',
-    label: 'Engineering',
-    signTitle: 'AEROSENSE & Systems',
+    label: 'Projects',
+    signTitle: 'Projects',
     camera: {
       desktop: { position: [1.05, 2.7, 4.55], target: [2.5, 4.6, 0.1], fov: 38 },
       mobile: { position: [1.1, 2.65, 5.15], target: [1.35, 4.4, 0.48], fov: 44 },
@@ -41,54 +41,50 @@ export const SIGN_STOPS = [
     signFocus: [1.35, 4.62, 0.48],
     focusDistance: 4.5,
     eyebrow: 'Software, Mobile & AIoT',
-    heading: 'Systems built from sensors up to interfaces.',
-    summary:
-      'Prototyping air-quality dashboards, cross-platform Flutter apps, computer vision pipelines, and C++ physics simulations.',
+    heading: 'Projects',
+    summary: 'AIoT dashboards, Flutter apps, computer vision, and C++ tools.',
   },
   {
     id: 'design',
     label: 'Design & Motion',
-    signTitle: 'Visual & Motion',
+    signTitle: 'Design & Motion',
     camera: {
       desktop: { position: [0.2, 1.8, 4.35], target: [0.05, 3.66, -0.55], fov: 38 },
       mobile: { position: [-0.65, 1.75, 5.0], target: [-1.25, 3.55, 0.55], fov: 44 },
     },
     signFocus: [-1.25, 3.68, 0.55],
     focusDistance: 4.5,
-    eyebrow: 'Campus Media & Motion',
-    heading: 'Editorial graphics, recaps, and motion studies.',
-    summary:
-      'Visual direction and motion editing for HIMATEKKOM ITS, MAGE12 ITS Sidecomp, and standalone motion experiments.',
+    eyebrow: 'Visual Media',
+    heading: 'Design & Motion',
+    summary: 'Editorial posters, event recaps, and UI motion.',
   },
   {
     id: 'cv',
     label: 'Experience & CV',
-    signTitle: 'Credentials & Roles',
+    signTitle: 'Experience & CV',
     camera: {
       desktop: { position: [1.0, 1.0, 4.45], target: [2.2, 2.88, -0.05], fov: 38 },
       mobile: { position: [0.95, 0.95, 5.05], target: [1.17, 2.75, 0.34], fov: 44 },
     },
     signFocus: [1.17, 2.9, 0.34],
     focusDistance: 4.5,
-    eyebrow: 'Curriculum Vitae',
-    heading: 'Leadership across technical and media teams.',
-    summary:
-      'Active in ITS department media, side-competition committees, and publication divisions since high school student council.',
+    eyebrow: 'Credentials',
+    heading: 'Experience & CV',
+    summary: 'Technical and creative leadership across ITS campus teams.',
   },
   {
     id: 'contact',
     label: 'Contact',
-    signTitle: 'Open for Collaboration',
+    signTitle: 'Contact',
     camera: {
       desktop: { position: [1.3, -0.15, 4.6], target: [2.45, 1.7, -0.05], fov: 38 },
       mobile: { position: [1.15, -0.1, 5.25], target: [1.38, 1.65, 0.38], fov: 44 },
     },
     signFocus: [1.38, 1.72, 0.38],
     focusDistance: 4.2,
-    eyebrow: 'Get in Touch',
-    heading: 'Open to internships and creative collaborations.',
-    summary:
-      'Reach out directly by email or browse source code and visual work across GitHub, LinkedIn, and Instagram.',
+    eyebrow: 'Reach Out',
+    heading: 'Contact',
+    summary: 'Open for internships, projects, and design collaborations.',
   },
 ];
 

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 
 export function MediaModal({ item, onClose }) {
   useEffect(() => {
@@ -18,11 +18,11 @@ export function MediaModal({ item, onClose }) {
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <p className="stage-card-kicker">{item.category}</p>
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 24 }}>{item.title}</h2>
+            <p className="modal-category">{item.category}</p>
+            <h2 className="modal-title">{item.title}</h2>
           </div>
-          <button type="button" className="btn-ghost" onClick={onClose} aria-label="Close media preview">
-            <X size={18} />
+          <button type="button" className="icon-frame-btn" onClick={onClose} aria-label="Close media preview">
+            <XMarkIcon className="hi-md" aria-hidden="true" />
           </button>
         </div>
 
@@ -38,9 +38,7 @@ export function MediaModal({ item, onClose }) {
           <img src={item.src} alt={item.title} className="modal-media-img" />
         )}
 
-        <p style={{ marginTop: 16, fontSize: 15, lineHeight: 1.6, color: 'var(--ink-muted)' }}>
-          {item.summary}
-        </p>
+        <p className="modal-summary">{item.summary}</p>
       </div>
     </div>
   );

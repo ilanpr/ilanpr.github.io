@@ -1,16 +1,93 @@
 import * as THREE from 'three';
 
-function makeCanvas(width, height, drawFn) {
+function makeCanvas(width, height, drawFn, isColor = true) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   drawFn(ctx, width, height);
   const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   texture.anisotropy = 8;
   texture.needsUpdate = true;
   return texture;
+}
+
+// Draws ultra-heavy weighty typography with micro-chamfered dark stroke widening
+function drawHeavyType(ctx, text, x, y, pxSize, color, { align = 'center', strokePad = 6 } = {}) {
+  ctx.save();
+  ctx.font = `900 ${pxSize}px "Plus Jakarta Sans", "Arial Black", "Impact", sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = strokePad;
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+// Paints realistic brushed anodized aluminum micro-grain + subtle vignette patina
+function paintBrushedMetalBase(ctx, w, h, baseHex, shadeHex, isRough = false) {
+  const grad = ctx.createLinearGradient(0, 0, w * 0.25, h);
+  grad.addColorStop(0, baseHex);
+  grad.addColorStop(0.55, shadeHex);
+  grad.addColorStop(1, baseHex);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle horizontal brushed-metal striations
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 420; i++) {
+    const y = (i / 420) * h;
+    ctx.strokeStyle =
+      i % 2 === 0
+        ? isRough
+          ? 'rgba(255,255,255,0.06)'
+          : 'rgba(255,255,255,0.045)'
+        : isRough
+          ? 'rgba(0,0,0,0.05)'
+          : 'rgba(0,0,0,0.035)';
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Soft studio perimeter shading
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.15, w * 0.5, h * 0.5, w * 0.72);
+  vig.addColorStop(0, 'rgba(255,255,255,0.08)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.14)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+}
+
+// Creates true 3D PBR triad { map, bumpMap, roughnessMap } with deep engraved/carved channels
+function makeEngravedSignPBR(w, h, { bgHex, shadeHex, drawArtwork }) {
+  const map = makeCanvas(w, h, (ctx) => {
+    paintBrushedMetalBase(ctx, w, h, bgHex, shadeHex, false);
+    drawArtwork(ctx, w, h, 'color');
+  }, true);
+
+  // Crisp engraved heightmap: recessed dark glyph interior + tight chamfer lip
+  const bumpMap = makeCanvas(w, h, (ctx) => {
+    paintBrushedMetalBase(ctx, w, h, '#9e9e9e', '#8c8c8c', false);
+    ctx.save();
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 2;
+    ctx.shadowOffsetY = 0;
+    drawArtwork(ctx, w, h, 'bumpLip');
+    ctx.restore();
+    drawArtwork(ctx, w, h, 'bumpCarve');
+  }, false);
+
+  const roughnessMap = makeCanvas(w, h, (ctx) => {
+    paintBrushedMetalBase(ctx, w, h, '#525252', '#646464', true);
+    drawArtwork(ctx, w, h, 'rough');
+  }, false);
+
+  return { map, bumpMap, roughnessMap };
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -18,15 +95,14 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.roundRect(x, y, w, h, r);
 }
 
-export function createArrowTexture({ fg, label, sublabel, align = 'left', direction = 'right' }) {
+export function createArrowTexture({ fg, label, align = 'left', direction = 'right' }) {
   const drawRelief = (ctx, w, h, color) => {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // Exact inset relief channel matching createArrowShape(2.05, 0.44, 0.32) silhouette
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 8;
     ctx.beginPath();
     if (direction === 'left') {
       ctx.moveTo(52, h / 2);
@@ -48,27 +124,22 @@ export function createArrowTexture({ fg, label, sublabel, align = 'left', direct
 
     if (direction === 'left') {
       ctx.save();
-      ctx.lineWidth = 8;
+      ctx.lineWidth = 9;
       ctx.beginPath();
       ctx.arc(222, h / 2, 38, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.font = '800 40px "Allo", "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('←', 222, h / 2 + 2);
+      drawHeavyType(ctx, '←', 222, h / 2 + 2, 42, color, { align: 'center', strokePad: 3 });
       ctx.restore();
     } else if (align === 'left') {
       ctx.save();
-      ctx.lineWidth = 8;
+      ctx.lineWidth = 9;
       ctx.beginPath();
       ctx.arc(w - 222, h / 2, 38, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.font = '800 34px "Allo", "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(label.includes('AIoT') ? '</>' : '▶', w - 222, h / 2 + 2);
+      drawHeavyType(ctx, '→', w - 222, h / 2 + 2, 42, color, { align: 'center', strokePad: 3 });
       ctx.restore();
     }
 
-    ctx.textAlign = align;
     const xPos =
       direction === 'left'
         ? align === 'center'
@@ -82,266 +153,178 @@ export function createArrowTexture({ fg, label, sublabel, align = 'left', direct
             ? w - 292
             : w / 2;
 
-    if (sublabel) {
-      ctx.font = '800 52px "Allo", "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(label, xPos, h * 0.42);
-      ctx.font = '700 30px "Allo", "Space Grotesk", sans-serif';
-      ctx.fillText(sublabel, xPos, h * 0.72);
-    } else {
-      ctx.font = '800 54px "Allo", "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(label, xPos, h * 0.51);
-    }
+    drawHeavyType(ctx, label, xPos, h * 0.51, 60, color, { align, strokePad: 4 });
   };
 
   const map = makeCanvas(1024, 256, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
     drawRelief(ctx, w, h, fg);
-  });
+  }, true);
 
   const bumpMap = makeCanvas(1024, 256, (ctx, w, h) => {
     ctx.fillStyle = '#808080';
     ctx.fillRect(0, 0, w, h);
     ctx.shadowColor = '#ffffff';
     ctx.shadowBlur = 4;
-    drawRelief(ctx, w, h, '#ffffff');
-  });
+    drawRelief(ctx, w, h, '#222222');
+  }, false);
 
   return { map, bumpMap };
 }
 
+// Capsule Sign: Brushed Cream Porcelain Enamel with deep-stamped 3D lettering ("ABOUT ME")
 export function createStreetSignTexture() {
-  return makeCanvas(2048, 682, (ctx, w, h) => {
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, w, h);
+  return makeEngravedSignPBR(2048, 720, {
+    bgHex: '#e5ddd0',
+    shadeHex: '#d3c8b7',
+    drawArtwork: (ctx, w, h, pass) => {
+      const ink =
+        pass === 'color'
+          ? '#18181b'
+          : pass === 'bumpLip'
+            ? '#d4d4d4'
+            : pass === 'bumpCarve'
+              ? '#181818'
+              : '#9e9e9e';
+      const accent =
+        pass === 'color'
+          ? '#c2410c'
+          : pass === 'bumpLip'
+            ? '#cccccc'
+            : pass === 'bumpCarve'
+              ? '#242424'
+              : '#a8a8a8';
 
-    // Crisp outer border
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 26;
-    roundRect(ctx, 32, 32, w - 64, h - 64, 42);
-    ctx.stroke();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = pass === 'bumpCarve' ? 28 : 30;
+      roundRect(ctx, 44, 44, w - 88, h - 88, 300);
+      ctx.stroke();
 
-    // Top rule bar
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(92, 144, w - 184, 12);
-
-    // Corner location tags
-    ctx.font = '800 48px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#0f172a';
-    ctx.textAlign = 'left';
-    ctx.fillText('SURABAYA · ITS', 96, 106);
-    ctx.textAlign = 'right';
-    ctx.fillText('MALANG, ID', w - 96, 106);
-
-    // Main Name — high contrast & bold
-    ctx.fillStyle = '#090d16';
-    ctx.textAlign = 'center';
-    ctx.font = '800 124px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('ILAN HAWWARI', w / 2, 316);
-    ctx.font = '800 112px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = '#1d4ed8';
-    ctx.fillText('PRASOJO', w / 2, 444);
-
-    // Bottom credential bar
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '800 46px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('COMPUTER ENGINEERING · VISUAL & MOTION', w / 2, 566);
+      drawHeavyType(ctx, 'ABOUT ME', w / 2, h * 0.42, 174, ink, { strokePad: 11 });
+      drawHeavyType(ctx, 'ILAN PRASOJO', w / 2, h * 0.70, 74, accent, { strokePad: 5 });
+    },
   });
 }
 
+// Arched Cathedral Shield: Aged Brass/Ochre Anodized Plate with deep stamped 3D ("PROJECTS")
 export function createRouteBoardTexture() {
-  return makeCanvas(1408, 768, (ctx, w, h) => {
-    // Warm butter-yellow transit board
-    ctx.fillStyle = '#f8ec9c';
-    ctx.fillRect(0, 0, w, h);
+  return makeEngravedSignPBR(1408, 960, {
+    bgHex: '#e8c45e',
+    shadeHex: '#cf9e32',
+    drawArtwork: (ctx, w, h, pass) => {
+      const ink =
+        pass === 'color'
+          ? '#18140e'
+          : pass === 'bumpLip'
+            ? '#dddddd'
+            : pass === 'bumpCarve'
+              ? '#141414'
+              : '#9a9a9a';
+      const sub =
+        pass === 'color'
+          ? '#7c2d12'
+          : pass === 'bumpLip'
+            ? '#cccccc'
+            : pass === 'bumpCarve'
+              ? '#262626'
+              : '#a2a2a2';
 
-    ctx.strokeStyle = '#1a202c';
-    ctx.lineWidth = 22;
-    roundRect(ctx, 28, 28, w - 56, h - 56, 56);
-    ctx.stroke();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = pass === 'bumpCarve' ? 28 : 32;
+      ctx.beginPath();
+      ctx.moveTo(68, h - 62);
+      ctx.lineTo(w - 68, h - 62);
+      ctx.lineTo(w - 68, h * 0.44);
+      ctx.ellipse(w / 2, h * 0.44, w / 2 - 68, h * 0.37, 0, 0, Math.PI, true);
+      ctx.closePath();
+      ctx.stroke();
 
-    // Schematic transit route lines
-    ctx.strokeStyle = '#1a202c';
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 24;
-    ctx.beginPath();
-    ctx.moveTo(220, 440);
-    ctx.lineTo(1040, 440);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(640, 440);
-    ctx.lineTo(640, 210);
-    ctx.stroke();
-
-    ctx.lineWidth = 18;
-    ctx.beginPath();
-    ctx.moveTo(640, 320);
-    ctx.lineTo(860, 240);
-    ctx.lineTo(1060, 240);
-    ctx.stroke();
-
-    // Arrowheads
-    ctx.fillStyle = '#1a202c';
-    ctx.beginPath();
-    ctx.moveTo(180, 440);
-    ctx.lineTo(245, 402);
-    ctx.lineTo(245, 478);
-    ctx.closePath();
-    ctx.fill();
-
-    // Route Badge (E)
-    ctx.beginPath();
-    ctx.arc(1210, 245, 68, 0, Math.PI * 2);
-    ctx.lineWidth = 12;
-    ctx.stroke();
-    ctx.font = '800 66px "Space Grotesk", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('E', 1210, 248);
-
-    // Station labels
-    ctx.textAlign = 'left';
-    ctx.font = '800 54px "Space Grotesk", sans-serif';
-    ctx.fillText('AEROSENSE', 150, 170);
-    ctx.font = '700 36px "JetBrains Mono", monospace';
-    ctx.fillText('AIoT · ESG', 150, 224);
-
-    ctx.font = '800 48px "Space Grotesk", sans-serif';
-    ctx.fillText('SPOTS APP', 740, 175);
-
-    ctx.font = '800 44px "Space Grotesk", sans-serif';
-    ctx.fillText('C++ / PYTHON', 155, 560);
-
-    ctx.textAlign = 'right';
-    ctx.fillText('CAR DETECTION', 1240, 560);
+      drawHeavyType(ctx, 'PROJECTS', w / 2, h * 0.46, 184, ink, { strokePad: 12 });
+      drawHeavyType(ctx, 'SYSTEMS & CODE', w / 2, h * 0.69, 66, sub, { strokePad: 5 });
+    },
   });
 }
 
+// Diamond Lozenge Crest: Gunmetal Navy Enamel with machined recessed silver lettering ("DESIGN & MOTION")
 export function createOvalCrestTexture() {
-  return makeCanvas(1024, 640, (ctx, w, h) => {
-    ctx.fillStyle = '#18213a';
-    ctx.fillRect(0, 0, w, h);
+  return makeEngravedSignPBR(1024, 640, {
+    bgHex: '#181e2c',
+    shadeHex: '#10141f',
+    drawArtwork: (ctx, w, h, pass) => {
+      const primary =
+        pass === 'color'
+          ? '#f8fafc'
+          : pass === 'bumpLip'
+            ? '#ffffff'
+            : pass === 'bumpCarve'
+              ? '#161616'
+              : '#b5b5b5';
+      const accent =
+        pass === 'color'
+          ? '#7dd3fc'
+          : pass === 'bumpLip'
+            ? '#eaeaea'
+            : pass === 'bumpCarve'
+              ? '#1e1e1e'
+              : '#9e9e9e';
 
-    // Fine globe grid lines
-    ctx.strokeStyle = 'rgba(186, 220, 255, 0.35)';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.ellipse(w / 2, h / 2, 430, 260, 0, 0, Math.PI * 2);
-    ctx.stroke();
+      ctx.strokeStyle = pass === 'color' ? 'rgba(186,230,253,0.34)' : accent;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, 420, 248, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-    ctx.beginPath();
-    ctx.ellipse(w / 2, h / 2, 230, 260, 0, 0, Math.PI * 2);
-    ctx.stroke();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h / 2, 460, 280, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-    ctx.beginPath();
-    ctx.moveTo(90, h / 2);
-    ctx.lineTo(w - 90, h / 2);
-    ctx.stroke();
-
-    // White outer ring
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 14;
-    ctx.beginPath();
-    ctx.ellipse(w / 2, h / 2, 465, 285, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Bold title
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '800 96px "Space Grotesk", sans-serif';
-    ctx.fillText('DESIGN &', w / 2, h * 0.40);
-    ctx.fillStyle = '#93c5fd';
-    ctx.fillText('MOTION', w / 2, h * 0.62);
+      drawHeavyType(ctx, 'DESIGN &', w / 2, h * 0.40, 114, primary, { strokePad: 8 });
+      drawHeavyType(ctx, 'MOTION', w / 2, h * 0.64, 118, accent, { strokePad: 8 });
+    },
   });
 }
 
+// Asymmetric Folder-Tab Plaque: Heavy Ceramic Stone Enamel with deep stamped 3D ("EXPERIENCE & CV")
 export function createCvBadgeTexture() {
-  return makeCanvas(1024, 640, (ctx, w, h) => {
-    // Crisp brushed ivory-cream enamel plaque (matches municipal street signage family, zero pastel AI gradients)
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(0, 0, w, h);
+  return makeEngravedSignPBR(1024, 680, {
+    bgHex: '#e4ddd1',
+    shadeHex: '#cfc4b4',
+    drawArtwork: (ctx, w, h, pass) => {
+      const ink =
+        pass === 'color'
+          ? '#18181b'
+          : pass === 'bumpLip'
+            ? '#dadada'
+            : pass === 'bumpCarve'
+              ? '#141414'
+              : '#9c9c9c';
+      const accent =
+        pass === 'color'
+          ? '#c2410c'
+          : pass === 'bumpLip'
+            ? '#d0d0d0'
+            : pass === 'bumpCarve'
+              ? '#202020'
+              : '#a5a5a5';
 
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, w, 128);
+      if (pass === 'color') {
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 0, w, 134);
+      }
 
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 14;
-    roundRect(ctx, 24, 24, w - 48, h - 48, 54);
-    ctx.stroke();
-
-    ctx.fillStyle = '#e2e8f0';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = '700 34px "JetBrains Mono", monospace';
-    ctx.fillText('CREDENTIALS', 64, 72);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#93c5fd';
-    ctx.fillText('ITS 2024', w - 64, 72);
-
-    ctx.fillStyle = '#0f172a';
-    ctx.textAlign = 'center';
-    ctx.font = '800 88px "Space Grotesk", sans-serif';
-    ctx.fillText('EXPERIENCE', w / 2, h * 0.48);
-    ctx.fillStyle = '#1d4ed8';
-    ctx.font = '800 76px "Space Grotesk", sans-serif';
-    ctx.fillText('CURRICULUM VITAE', w / 2, h * 0.69);
-
-    ctx.fillStyle = '#475569';
-    ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('HIMATEKKOM ITS & MAGE12 SIDECOMP', w / 2, h * 0.86);
-  });
-}
-
-export function createSignalLensTexture({ bg, label, iconType }) {
-  return makeCanvas(512, 512, (ctx, w, h) => {
-    const rad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w / 2);
-    rad.addColorStop(0, '#ffffff');
-    rad.addColorStop(0.22, bg);
-    rad.addColorStop(1, bg);
-    ctx.fillStyle = rad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle concentric Fresnel rings
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 4;
-    for (let r = 80; r < 240; r += 36) {
-      ctx.beginPath();
-      ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 22;
+      roundRect(ctx, 28, 28, w - 56, h - 56, 46);
       ctx.stroke();
-    }
 
-    ctx.strokeStyle = '#0f172a';
-    ctx.fillStyle = '#0f172a';
-    ctx.lineWidth = 14;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    if (iconType === 'email') {
-      roundRect(ctx, 136, 176, 240, 160, 22);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(146, 188);
-      ctx.lineTo(256, 272);
-      ctx.lineTo(366, 188);
-      ctx.stroke();
-    } else {
-      // Link / arrow icon
-      ctx.beginPath();
-      ctx.arc(256, 256, 92, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(216, 296);
-      ctx.lineTo(296, 216);
-      ctx.moveTo(232, 216);
-      ctx.lineTo(296, 216);
-      ctx.lineTo(296, 280);
-      ctx.stroke();
-    }
-
-    ctx.font = '800 44px "Space Grotesk", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(label, w / 2, 412);
+      drawHeavyType(ctx, 'PROFILE', 74, 78, 44, pass === 'color' ? '#fde047' : ink, {
+        align: 'left',
+        strokePad: 3,
+      });
+      drawHeavyType(ctx, 'EXPERIENCE', w / 2, h * 0.50, 124, ink, { strokePad: 9 });
+      drawHeavyType(ctx, '& CV', w / 2, h * 0.74, 114, accent, { strokePad: 8 });
+    },
   });
 }

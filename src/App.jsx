@@ -1,52 +1,63 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
 import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  Copy,
-  ExternalLink,
-  FileText,
-  Mail,
-} from 'lucide-react';
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CheckIcon,
+  ClipboardDocumentIcon,
+  DocumentTextIcon,
+  EnvelopeIcon,
+} from '@heroicons/react/24/outline';
 import { CV_DATA, PROJECTS, SIGN_STOPS } from './data/portfolioData.js';
-import { PortfolioCanvas } from './scene/PortfolioCanvas.jsx';
+import { SEEDED_DRIVE_ITEMS } from './data/drivePortfolio.js';
+import { syncPortfolioDrive } from './services/googleDriveSync.js';
 import { FoldCarousel } from './components/FoldCarousel.jsx';
-import { ProjectsShowcase } from './components/ProjectsShowcase.jsx';
-import { MediaModal } from './components/MediaModal.jsx';
-import { CvModal } from './components/CvModal.jsx';
-import { BlurText } from './components/ReactBitsUI.jsx';
+import { HeroPortfolioWordmark } from './components/HeroPortfolioWordmark.jsx';
+import {
+  LiquidButton,
+  MagneticAction,
+  RollingCounter,
+  SlidingTabs,
+  UnlumenFrame,
+} from './components/MotionPrimitives.jsx';
+
+const PortfolioCanvas = lazy(() =>
+  import('./scene/PortfolioCanvas.jsx').then((m) => ({ default: m.PortfolioCanvas }))
+);
+const FlythroughStage = lazy(() =>
+  import('./components/FlythroughStage.jsx').then((m) => ({ default: m.FlythroughStage }))
+);
+const ProjectsShowcase = lazy(() =>
+  import('./components/ProjectsShowcase.jsx').then((m) => ({ default: m.ProjectsShowcase }))
+);
+const MediaModal = lazy(() =>
+  import('./components/MediaModal.jsx').then((m) => ({ default: m.MediaModal }))
+);
+const CvModal = lazy(() =>
+  import('./components/CvModal.jsx').then((m) => ({ default: m.CvModal }))
+);
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-function BrandEmblem() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="4.2" r="2.2" fill="currentColor" />
-      <circle cx="18.7" cy="8.1" r="2.2" fill="currentColor" opacity="0.88" />
-      <circle cx="18.7" cy="15.9" r="2.2" fill="currentColor" opacity="0.72" />
-      <circle cx="12" cy="19.8" r="2.2" fill="currentColor" opacity="0.88" />
-      <circle cx="5.3" cy="15.9" r="2.2" fill="currentColor" opacity="0.72" />
-      <circle cx="5.3" cy="8.1" r="2.2" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function App() {
   const containerRef = useRef(null);
-  const trackRef = useRef(null);
+  const heroTrackRef = useRef(null);
+  const flythroughTrackRef = useRef(null);
   const showcaseRef = useRef(null);
   const scrollProgressRef = useRef(0);
+  const flythroughProgressRef = useRef(0);
+
   const [activeIndex, setActiveIndex] = useState(0);
-  const [inShowcase, setInShowcase] = useState(false);
-  const [chapterMenuOpen, setChapterMenuOpen] = useState(false);
+  const [act, setAct] = useState('signpost'); // 'signpost' | 'flythrough' | 'archive'
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
   const [motionEnabled] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+  const [driveItems, setDriveItems] = useState(SEEDED_DRIVE_ITEMS);
+  const [driveLiveSynced, setDriveLiveSynced] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const [mediaItem, setMediaItem] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -55,6 +66,18 @@ export function App() {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    syncPortfolioDrive().then((res) => {
+      if (!active) return;
+      setDriveItems(res.items);
+      setDriveLiveSynced(res.liveSynced);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useGSAP(
@@ -68,20 +91,40 @@ export function App() {
           scrollProgressRef.current = self.progress;
           const idx = Math.round(self.progress * (SIGN_STOPS.length - 1));
           setActiveIndex(idx);
+          if (self.progress < 0.995 && flythroughProgressRef.current <= 0.002) {
+            setAct('signpost');
+          }
         },
-        onLeave: () => setInShowcase(true),
-        onEnterBack: () => setInShowcase(false),
+      });
+
+      ScrollTrigger.create({
+        trigger: '.flythrough-track',
+        start: 'top bottom',
+        end: 'bottom bottom',
+        scrub: true,
+        onUpdate: (self) => {
+          flythroughProgressRef.current = self.progress;
+          if (self.progress > 0.005 && self.progress < 0.995) {
+            setAct('flythrough');
+          } else if (self.progress <= 0.005) {
+            setAct('signpost');
+          }
+        },
+        onLeave: () => {
+          flythroughProgressRef.current = 1;
+          setAct('archive');
+        },
+        onEnterBack: () => {
+          setAct('flythrough');
+        },
       });
     },
     { scope: containerRef }
   );
 
   const jumpToStop = (index) => {
-    setChapterMenuOpen(false);
-    const trackEl = trackRef.current;
-    const trackSpan = trackEl
-      ? Math.max(0, trackEl.offsetHeight - window.innerHeight)
-      : document.documentElement.scrollHeight - window.innerHeight;
+    const trackEl = heroTrackRef.current;
+    const trackSpan = trackEl ? Math.max(0, trackEl.offsetHeight - window.innerHeight) : 0;
     const targetY = (index / (SIGN_STOPS.length - 1)) * trackSpan;
     window.scrollTo({
       top: targetY,
@@ -89,12 +132,34 @@ export function App() {
     });
   };
 
-  const jumpToShowcase = () => {
-    setChapterMenuOpen(false);
+  const jumpToFlythrough = (fraction = 0.12) => {
+    const flyEl = flythroughTrackRef.current;
+    if (!flyEl) return;
+    const startY = flyEl.offsetTop - window.innerHeight;
+    const span = flyEl.offsetHeight;
+    window.scrollTo({
+      top: Math.max(0, startY + span * fraction),
+      behavior: motionEnabled ? 'smooth' : 'auto',
+    });
+  };
+
+  const stepFlythroughStation = (stationIdx, bands) => {
+    const target = bands[stationIdx];
+    if (!target) return;
+    jumpToFlythrough(target.zPos);
+  };
+
+  const jumpToArchive = () => {
     showcaseRef.current?.scrollIntoView({
       behavior: motionEnabled ? 'smooth' : 'auto',
       block: 'start',
     });
+  };
+
+  const handleActNav = (id) => {
+    if (id === 'signpost') jumpToStop(0);
+    else if (id === 'flythrough') jumpToFlythrough(0.12);
+    else if (id === 'archive') jumpToArchive();
   };
 
   const copyEmail = async () => {
@@ -108,184 +173,168 @@ export function App() {
   };
 
   const activeStop = SIGN_STOPS[activeIndex];
-  const chapterNumber = String(activeIndex + 1).padStart(2, '0');
-  const ringCircumference = 2 * Math.PI * 20;
-  const ringOffset = ringCircumference * (1 - (activeIndex + 1) / SIGN_STOPS.length);
-  const isLastStop = activeIndex === SIGN_STOPS.length - 1;
+  const stopCode = String(activeIndex + 1).padStart(2, '0');
 
   return (
     <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}>
       <LayoutGroup>
         <div ref={containerRef}>
-          <PortfolioCanvas
-            scrollProgressRef={scrollProgressRef}
-            isMobile={isMobile}
-            motionEnabled={motionEnabled}
-            onSelectStop={jumpToStop}
-          />
+          <Suspense fallback={null}>
+            <PortfolioCanvas
+              scrollProgressRef={scrollProgressRef}
+              isMobile={isMobile}
+              motionEnabled={motionEnabled}
+              onSelectStop={jumpToStop}
+            />
+          </Suspense>
 
-          {/* Bare minimal sky-edge chrome (switches to crisp dark ink over Projects Showcase) */}
-          <header className={`hud-bar ${inShowcase ? 'is-on-light' : ''}`}>
-            <button type="button" className="hud-wordmark" onClick={() => jumpToStop(0)}>
-              <BrandEmblem />
-              <span>ilanpr</span>
+          {/* High-contrast crisp warm-pill Header readable over any sky or solid color */}
+          <header className="studio-header">
+            <button type="button" className="studio-brand-pill" onClick={() => jumpToStop(0)}>
+              <span className="studio-brand-dot" aria-hidden="true" />
+              <strong>Ilan Prasojo</strong>
             </button>
 
-            <div className="hud-actions">
-              <button
-                type="button"
-                className="hud-link-bare"
-                onClick={jumpToShowcase}
-              >
-                <span>Projects</span>
-              </button>
-              <button
-                type="button"
-                className="hud-orb-btn"
-                onClick={() => setCvOpen(true)}
-                aria-label="Open Curriculum Vitae"
-                title="Open Curriculum Vitae"
-              >
-                <FileText size={16} />
-              </button>
+            <div className="studio-nav-pill">
+              <SlidingTabs
+                tabs={[
+                  { id: 'signpost', label: 'Signpost' },
+                  { id: 'flythrough', label: '3D Pages' },
+                  { id: 'archive', label: 'Archive' },
+                ]}
+                activeId={act}
+                onSelect={handleActNav}
+                layoutId="top-act-pill"
+                motionEnabled={motionEnabled}
+                ariaLabel="Main sections"
+              />
             </div>
+
+            <button
+              type="button"
+              className="studio-cv-pill"
+              onClick={() => setCvOpen(true)}
+            >
+              <span className="concentric-mini-badge" aria-hidden="true">
+                <DocumentTextIcon className="hi-xs" />
+              </span>
+              <span>CV</span>
+            </button>
           </header>
 
-          {/* Stop 0: Open Sky Editorial Title */}
+          {/* Subtle Left Chapter Rail during Signpost & Flythrough */}
           <AnimatePresence>
-            {!inShowcase && activeIndex === 0 && (
+            {act !== 'archive' && (
+              <motion.aside
+                className="depth-rail"
+                aria-label="Chapter rail"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: motionEnabled ? 0.2 : 0.01 }}
+              >
+                <div className="depth-rail-ticks">
+                  {SIGN_STOPS.map((stop, idx) => {
+                    const isCurrent = act === 'signpost' && activeIndex === idx;
+                    return (
+                      <button
+                        key={stop.id}
+                        type="button"
+                        className={`depth-tick ${isCurrent ? 'is-active' : ''}`}
+                        onClick={() => jumpToStop(idx)}
+                        aria-label={`Jump to ${stop.label}`}
+                        title={stop.label}
+                      >
+                        <span className="depth-tick-bar" aria-hidden="true" />
+                        <span className="depth-tick-label">{stop.label}</span>
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className={`depth-tick is-fly ${act === 'flythrough' ? 'is-active' : ''}`}
+                    onClick={() => jumpToFlythrough(0.12)}
+                    aria-label="3D Page Flythrough"
+                  >
+                    <span className="depth-tick-bar" aria-hidden="true" />
+                    <span className="depth-tick-label">3D Pages</span>
+                  </button>
+                </div>
+
+                <div className="depth-rail-counter">
+                  <RollingCounter
+                    value={act === 'flythrough' ? '3D' : stopCode}
+                    motionEnabled={motionEnabled}
+                  />
+                </div>
+              </motion.aside>
+            )}
+          </AnimatePresence>
+
+          {/* Act I Stop 0: Big Middle-Top Artistic Mixed-Media PORTFOLIO Wordmark + Concise Bottom Pill */}
+          <AnimatePresence>
+            {act === 'signpost' && activeIndex === 0 && (
               <motion.section
                 key="hero-overlay"
-                className="hero-sky-overlay"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: motionEnabled ? 0.35 : 0.01 }}
-                aria-label="Portfolio Introduction"
+                className="hero-top-stage"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: motionEnabled ? 0.28 : 0.01 }}
+                aria-label="Portfolio Hero"
               >
-                <div className="hero-sky-title-wrap">
-                  <h1 className="hero-sky-title">
-                    <BlurText text="ILAN HAWWARI PRASOJO" motionEnabled={motionEnabled} />
-                  </h1>
-                  <p className="hero-sky-sub">
-                    Computer Engineering at ITS · Embedded Systems, Software &amp; Visual Design
-                  </p>
+                <HeroPortfolioWordmark motionEnabled={motionEnabled} />
+
+                <div className="hero-bottom-bar">
+                  <div className="hero-identity-pill">
+                    <strong>Ilan Hawwari Prasojo</strong>
+                    <span>ITS Computer Engineering</span>
+                  </div>
+
+                  <MagneticAction motionEnabled={motionEnabled}>
+                    <LiquidButton onClick={() => jumpToFlythrough(0.12)}>
+                      <span>Explore works</span>
+                      <span className="concentric-arrow-disc" aria-hidden="true">
+                        <ArrowRightIcon className="hi-xs" />
+                      </span>
+                    </LiquidButton>
+                  </MagneticAction>
                 </div>
               </motion.section>
             )}
           </AnimatePresence>
 
-          {/* Bottom-left Circular Progress Dial + On-Demand Chapter Index (hero only) */}
-          <AnimatePresence>
-            {!inShowcase && (
-              <motion.div
-                className="chapter-dial-wrap"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: motionEnabled ? 0.22 : 0.01 }}
-              >
-                <AnimatePresence>
-                  {chapterMenuOpen && (
-                    <motion.nav
-                      className="chapter-drawer"
-                      aria-label="Signpost chapters"
-                      initial={motionEnabled ? { opacity: 0, y: 10, scale: 0.96 } : { opacity: 1 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={motionEnabled ? { opacity: 0, y: 8, scale: 0.96 } : { opacity: 0 }}
-                      transition={{ duration: motionEnabled ? 0.2 : 0.01 }}
-                    >
-                      {SIGN_STOPS.map((stop, idx) => (
-                        <button
-                          key={stop.id}
-                          type="button"
-                          className={`chapter-item ${idx === activeIndex ? 'is-active' : ''}`}
-                          onClick={() => jumpToStop(idx)}
-                        >
-                          <span className="chapter-item-num">{String(idx + 1).padStart(2, '0')}</span>
-                          <span>{stop.label}</span>
-                        </button>
-                      ))}
-                      <button type="button" className="chapter-item" onClick={jumpToShowcase}>
-                        <span className="chapter-item-num">07</span>
-                        <span>All Projects</span>
-                      </button>
-                    </motion.nav>
-                  )}
-                </AnimatePresence>
-
-                <button
-                  type="button"
-                  className="chapter-dial"
-                  onClick={() => setChapterMenuOpen((prev) => !prev)}
-                  aria-expanded={chapterMenuOpen}
-                  aria-label={`Chapter ${chapterNumber} of 0${SIGN_STOPS.length}: ${activeStop.label}. Open chapter menu`}
-                >
-                  <svg className="chapter-dial-ring" viewBox="0 0 46 46" aria-hidden="true">
-                    <circle className="chapter-dial-track" cx="23" cy="23" r="20" />
-                    <circle
-                      className="chapter-dial-progress"
-                      cx="23"
-                      cy="23"
-                      r="20"
-                      strokeDasharray={ringCircumference}
-                      strokeDashoffset={ringOffset}
-                    />
-                  </svg>
-                  <span className="chapter-dial-num">{chapterNumber}</span>
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Bottom-center Signature Split Capsule CTA (hero only; transitions into Projects Showcase after Stop 6) */}
-          <AnimatePresence>
-            {!inShowcase && (
-              <motion.div
-                className="bottom-cta-wrap"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                transition={{ duration: motionEnabled ? 0.22 : 0.01 }}
-              >
-                <button
-                  type="button"
-                  className="split-pill-cta"
-                  onClick={() => (isLastStop ? jumpToShowcase() : jumpToStop(activeIndex + 1))}
-                >
-                  <span className="split-pill-label">
-                    {activeIndex === 0 ? 'Explore' : isLastStop ? 'All Projects' : 'Next'}
-                  </span>
-                  <span className="split-pill-disc" aria-hidden="true">
-                    {isLastStop ? <ArrowDown size={15} /> : <ArrowRight size={15} />}
-                  </span>
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Stops 1-5: Solid Matte Editorial Card (hero only) */}
+          {/* Act I Stops 1-5: Crisp High-Contrast Readable Card (simple, concise copy) */}
           <AnimatePresence mode="wait">
-            {!inShowcase && activeIndex > 0 && (
+            {act === 'signpost' && activeIndex > 0 && (
               <div className="stage-card-layer">
-                <motion.article
+                <UnlumenFrame
                   key={activeStop.id}
                   className="stage-card"
-                  initial={motionEnabled ? { opacity: 0, y: 18, scale: 0.985 } : { opacity: 1 }}
+                  initial={motionEnabled ? { opacity: 0, y: 14, scale: 0.985 } : { opacity: 1 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={motionEnabled ? { opacity: 0, y: -12, scale: 0.985 } : { opacity: 0 }}
-                  transition={{ type: 'spring', bounce: 0, duration: motionEnabled ? 0.34 : 0.01 }}
+                  exit={motionEnabled ? { opacity: 0, y: -10, scale: 0.985 } : { opacity: 0 }}
+                  transition={{ duration: motionEnabled ? 0.24 : 0.01, ease: [0.23, 1, 0.32, 1] }}
                 >
                   <div className="stage-card-meta">
                     <span className="stage-card-index">
-                      {chapterNumber} / {activeStop.label.toUpperCase()}
+                      {activeStop.label}
                     </span>
-                    <span className="stage-card-sign">{activeStop.signTitle}</span>
+                    <button
+                      type="button"
+                      className="stage-card-next-mini"
+                      onClick={() =>
+                        activeIndex === SIGN_STOPS.length - 1
+                          ? jumpToFlythrough(0.12)
+                          : jumpToStop(activeIndex + 1)
+                      }
+                    >
+                      <span>{activeIndex === SIGN_STOPS.length - 1 ? '3D Pages' : 'Next'}</span>
+                      <ArrowRightIcon className="hi-xs" aria-hidden="true" />
+                    </button>
                   </div>
 
-                  <h2 className="stage-card-title">
-                    <BlurText text={activeStop.heading} motionEnabled={motionEnabled} />
-                  </h2>
+                  <h2 className="stage-card-title">{activeStop.signTitle}</h2>
                   <p className="stage-card-summary">{activeStop.summary}</p>
 
                   {activeStop.id === 'about' && (
@@ -298,30 +347,15 @@ export function App() {
                         />
                         <div>
                           <strong className="about-name">{CV_DATA.name}</strong>
-                          <span className="about-meta">ITS Computer Engineering · GPA 3.39 / 4.0</span>
+                          <span className="about-meta">ITS Computer Engineering · GPA 3.39</span>
                         </div>
                       </div>
 
-                      <ul className="editorial-spec-list">
-                        {activeStop.highlights.map((item, idx) => (
-                          <li key={item} className="editorial-spec-row">
-                            <span className="editorial-spec-num">0{idx + 1}</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-
                       <div className="stage-card-footer">
-                        <button
-                          type="button"
-                          className="split-pill-cta is-inline"
-                          onClick={() => setCvOpen(true)}
-                        >
-                          <span className="split-pill-label">Open Full CV</span>
-                          <span className="split-pill-disc" aria-hidden="true">
-                            <ArrowRight size={14} />
-                          </span>
-                        </button>
+                        <LiquidButton onClick={() => setCvOpen(true)}>
+                          <DocumentTextIcon className="hi-xs" aria-hidden="true" />
+                          <span>Full CV</span>
+                        </LiquidButton>
                       </div>
                     </>
                   )}
@@ -358,75 +392,115 @@ export function App() {
                       </div>
 
                       <div className="stage-card-footer">
-                        <button
-                          type="button"
-                          className="split-pill-cta is-inline"
-                          onClick={() => setCvOpen(true)}
-                        >
-                          <span className="split-pill-label">Printable CV</span>
-                          <span className="split-pill-disc" aria-hidden="true">
-                            <ArrowRight size={14} />
-                          </span>
-                        </button>
+                        <LiquidButton onClick={() => setCvOpen(true)}>
+                          <DocumentTextIcon className="hi-xs" aria-hidden="true" />
+                          <span>Printable CV</span>
+                        </LiquidButton>
                       </div>
                     </>
                   )}
 
                   {activeStop.id === 'contact' && (
-                    <div className="contact-list">
-                      <button type="button" className="contact-line" onClick={copyEmail}>
-                        <span className="contact-line-left">
-                          <Mail size={15} />
-                          <span>{CV_DATA.email}</span>
-                        </span>
-                        <span className="contact-line-action">
-                          {copiedEmail ? <Check size={14} color="#0d9488" /> : <Copy size={14} />}
-                          <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                        </span>
-                      </button>
-
-                      {CV_DATA.socials.map((soc) => (
-                        <a
-                          key={soc.label}
-                          href={soc.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="contact-line"
-                        >
+                    <>
+                      <div className="contact-list">
+                        <button type="button" className="contact-line" onClick={copyEmail}>
                           <span className="contact-line-left">
-                            <strong>{soc.label}</strong>
-                            <span className="contact-handle">{soc.handle}</span>
+                            <EnvelopeIcon className="hi-sm" aria-hidden="true" />
+                            <span>{CV_DATA.email}</span>
                           </span>
-                          <ExternalLink size={14} />
-                        </a>
-                      ))}
-                    </div>
+                          <span className="contact-line-action">
+                            {copiedEmail ? (
+                              <CheckIcon className="hi-xs" aria-hidden="true" />
+                            ) : (
+                              <ClipboardDocumentIcon className="hi-xs" aria-hidden="true" />
+                            )}
+                            <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                          </span>
+                        </button>
+
+                        {CV_DATA.socials.map((soc) => (
+                          <a
+                            key={soc.label}
+                            href={soc.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="contact-line"
+                          >
+                            <span className="contact-line-left">
+                              <strong>{soc.label}</strong>
+                              <span className="contact-handle">{soc.handle}</span>
+                            </span>
+                            <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+
+                      <div className="stage-card-footer">
+                        <LiquidButton onClick={() => jumpToFlythrough(0.12)}>
+                          <span>Enter 3D Pages</span>
+                          <span className="concentric-arrow-disc" aria-hidden="true">
+                            <ArrowRightIcon className="hi-xs" />
+                          </span>
+                        </LiquidButton>
+                      </div>
+                    </>
                   )}
-                </motion.article>
+                </UnlumenFrame>
               </div>
             )}
           </AnimatePresence>
 
-          {/* 6-Stop Virtual Scroll Hero Track */}
-          <div ref={trackRef} className="scroll-track" aria-label="Scrollable 3D signpost hero">
+          {/* Act II: Solid-Color 3D Page Flythrough wrapped in AnimatePresence for smooth transitions */}
+          <Suspense fallback={null}>
+            <AnimatePresence>
+              {act === 'flythrough' && (
+                <FlythroughStage
+                  key="flythrough-stage"
+                  active
+                  flythroughProgressRef={flythroughProgressRef}
+                  driveItems={driveItems}
+                  motionEnabled={motionEnabled}
+                  onOpenMedia={setMediaItem}
+                  onStepStation={stepFlythroughStation}
+                  onJumpArchive={jumpToArchive}
+                />
+              )}
+            </AnimatePresence>
+          </Suspense>
+
+          {/* Act I Track */}
+          <div ref={heroTrackRef} className="scroll-track" aria-label="Signpost chapters track">
             {SIGN_STOPS.map((stop) => (
               <div key={stop.id} id={`stop-${stop.id}`} className="scroll-stop-anchor" />
             ))}
           </div>
 
-          {/* Full Dedicated Post-Hero Projects Showcase Section */}
+          {/* Act II Solid-Color 3D Page Flythrough Track */}
+          <div
+            ref={flythroughTrackRef}
+            className="flythrough-track"
+            aria-label="Solid 3D page flythrough track"
+          />
+
+          {/* Act III: Full Projects & Google Drive Archive */}
           <main>
-            <ProjectsShowcase
-              sectionRef={showcaseRef}
-              motionEnabled={motionEnabled}
-              onOpenMedia={setMediaItem}
-              onOpenCv={() => setCvOpen(true)}
-              onBackToHero={() => jumpToStop(0)}
-            />
+            <Suspense fallback={null}>
+              <ProjectsShowcase
+                sectionRef={showcaseRef}
+                driveItems={driveItems}
+                driveLiveSynced={driveLiveSynced}
+                motionEnabled={motionEnabled}
+                onOpenMedia={setMediaItem}
+                onOpenCv={() => setCvOpen(true)}
+                onBackToHero={() => jumpToStop(0)}
+              />
+            </Suspense>
           </main>
 
-          <MediaModal item={mediaItem} onClose={() => setMediaItem(null)} />
-          <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
+          <Suspense fallback={null}>
+            <MediaModal item={mediaItem} onClose={() => setMediaItem(null)} />
+            <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
+          </Suspense>
         </div>
       </LayoutGroup>
     </MotionConfig>

@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Play } from 'lucide-react';
+import {
+  ArrowUpRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PlayIcon,
+} from '@heroicons/react/24/outline';
+import { LiquidButton, SlidingTabs } from './MotionPrimitives.jsx';
 
 export function FoldCarousel({ items, mode = 'engineering', motionEnabled = true, onOpenMedia }) {
   const [index, setIndex] = useState(0);
@@ -14,7 +20,7 @@ export function FoldCarousel({ items, mode = 'engineering', motionEnabled = true
 
   return (
     <div className="fold-carousel">
-      {/* 21st.dev Expanding Flex Strip directly serves as the visual media gallery (no duplicate thumbnail or nested card) */}
+      {/* 21st.dev Expanding Flex Strip for visual media, Animate UI SlidingTabs for engineering */}
       {mode === 'design' ? (
         <div className="flex-expand-strip" role="tablist" aria-label="Design previews">
           {items.map((item, i) => {
@@ -37,7 +43,7 @@ export function FoldCarousel({ items, mode = 'engineering', motionEnabled = true
                 <div className="flex-expand-scrim" aria-hidden="true" />
                 {isActive && item.type === 'video' && (
                   <span className="flex-expand-video-badge">
-                    <Play size={10} /> Video
+                    <PlayIcon className="hi-xs" aria-hidden="true" /> Video
                   </span>
                 )}
                 {isActive && (
@@ -54,33 +60,30 @@ export function FoldCarousel({ items, mode = 'engineering', motionEnabled = true
           })}
         </div>
       ) : (
-        <div className="eng-index-strip" role="tablist" aria-label="Engineering projects">
-          {items.map((item, i) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              className={`eng-index-tab ${i === index ? 'is-active' : ''}`}
-              onClick={() => {
-                setDirection(i > index ? 1 : -1);
-                setIndex(i);
-              }}
-            >
-              <span className="eng-index-num">{String(i + 1).padStart(2, '0')}</span>
-              <span>{item.title.split(' ')[0]}</span>
-            </button>
-          ))}
-        </div>
+        <SlidingTabs
+          tabs={items.slice(0, 4).map((item, i) => ({
+            id: String(i),
+            label: item.title.split(' ')[0],
+          }))}
+          activeId={String(Math.min(index, 3))}
+          onSelect={(id) => {
+            const next = Number(id);
+            setDirection(next > index ? 1 : -1);
+            setIndex(next);
+          }}
+          layoutId="eng-inline-tab"
+          motionEnabled={motionEnabled}
+          className="eng-sliding-tabs"
+          ariaLabel="Engineering project selector"
+        />
       )}
 
-      {/* Borderless editorial detail view (no card-inside-card) */}
       <motion.div
         key={current.id}
         className="fold-editorial-body"
-        initial={motionEnabled ? { opacity: 0, x: direction * 14 } : { opacity: 1 }}
+        initial={motionEnabled ? { opacity: 0, x: direction * 12 } : { opacity: 1 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: motionEnabled ? 0.26 : 0.01, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: motionEnabled ? 0.24 : 0.01, ease: [0.23, 1, 0.32, 1] }}
       >
         <div className="fold-editorial-head">
           <strong className="fold-editorial-title">{current.title}</strong>
@@ -90,22 +93,19 @@ export function FoldCarousel({ items, mode = 'engineering', motionEnabled = true
         <p className="fold-editorial-summary">{current.summary}</p>
 
         <div className="fold-editorial-stack">
-          {(current.stack || current.tools || []).join(' · ')}
+          {(current.stack || current.tools || []).map((token) => (
+            <span key={token} className="inline-meta-token">
+              {token}
+            </span>
+          ))}
         </div>
 
         <div className="fold-editorial-actions">
           {mode === 'engineering' && current.repoUrl && (
-            <a
-              href={current.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="split-pill-cta is-inline"
-            >
-              <span className="split-pill-label">View Source</span>
-              <span className="split-pill-disc" aria-hidden="true">
-                <ExternalLink size={13} />
-              </span>
-            </a>
+            <LiquidButton href={current.repoUrl} target="_blank" rel="noreferrer">
+              <span>Repository</span>
+              <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
+            </LiquidButton>
           )}
           {mode === 'engineering' && current.secondaryUrl && (
             <a
@@ -114,38 +114,33 @@ export function FoldCarousel({ items, mode = 'engineering', motionEnabled = true
               rel="noreferrer"
               className="editorial-text-link"
             >
-              {current.secondaryLabel || 'Repo'} <ExternalLink size={12} />
+              <span>{current.secondaryLabel || 'Related'}</span>
+              <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
             </a>
           )}
           {mode === 'design' && (
-            <button
-              type="button"
-              className="split-pill-cta is-inline"
-              onClick={() => onOpenMedia(current)}
-            >
-              <span className="split-pill-label">Inspect Work</span>
-              <span className="split-pill-disc" aria-hidden="true">
-                <ArrowRight size={14} />
-              </span>
-            </button>
+            <LiquidButton onClick={() => onOpenMedia(current)}>
+              <span>Inspect work</span>
+              <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
+            </LiquidButton>
           )}
 
           <div className="fold-arrows">
             <button
               type="button"
-              className="icon-circle-btn"
+              className="icon-frame-btn"
               onClick={() => step(-1)}
               aria-label="Previous item"
             >
-              <ChevronLeft size={15} />
+              <ChevronLeftIcon className="hi-sm" aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="icon-circle-btn"
+              className="icon-frame-btn"
               onClick={() => step(1)}
               aria-label="Next item"
             >
-              <ChevronRight size={15} />
+              <ChevronRightIcon className="hi-sm" aria-hidden="true" />
             </button>
           </div>
         </div>
