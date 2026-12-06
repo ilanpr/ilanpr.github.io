@@ -46,21 +46,18 @@ function ridgedFbm(x, y, octaves = 5) {
   return v;
 }
 
-// Compute natural terrain height at world (wx, wz)
 function sampleTerrainHeight(wx, wz) {
-  // Keep central boulevard & plaza corridor flat
   const roadCorridor = Math.exp(-Math.pow(wx / 9.5, 4));
   const crossCorridor = Math.exp(-Math.pow((wz + 36) / 8.0, 4));
-  const plazaFlat = Math.exp(-((wx * wx + wz * wz) / 110));
+  const plazaFlat = Math.exp(-((wx * wx + wz * wz) / 160));
   const flatMask = Math.max(roadCorridor, crossCorridor, plazaFlat);
 
-  // Rolling midground meadow hills
   const hillNoise = fbm2(wx * 0.032 + 4.1, wz * 0.032 - 2.7, 5);
-  const sideMask = Math.min(1, Math.max(0, (Math.abs(wx) - 8) / 22));
-  const hills = hillNoise * 8.5 * sideMask;
+  const distFromCenter = Math.hypot(wx, wz);
+  const rimMask = Math.min(1, Math.max(0, (distFromCenter - 26) / 28));
+  const hills = hillNoise * 8.5 * rimMask;
 
-  // Distant multi-ridge alpine mountain range (z < -58)
-  const mtnProgress = Math.min(1, Math.max(0, (-wz - 56) / 48));
+  const mtnProgress = Math.min(1, Math.max(0, (-wz - 62) / 48));
   const ridge = ridgedFbm(wx * 0.022 + 11.3, wz * 0.024 + 5.7, 5);
   const mountain = mtnProgress * mtnProgress * (ridge * 38.0 + 4.0);
 
@@ -69,10 +66,10 @@ function sampleTerrainHeight(wx, wz) {
 }
 
 function createTerrainGeometry() {
-  const width = 260;
-  const depth = 220;
+  const width = 280;
+  const depth = 240;
   const segX = 140;
-  const segZ = 110;
+  const segZ = 120;
   const geo = new THREE.PlaneGeometry(width, depth, segX, segZ);
   geo.rotateX(-Math.PI / 2);
 
@@ -82,14 +79,12 @@ function createTerrainGeometry() {
 
   for (let i = 0; i < pos.count; i++) {
     const wx = pos.getX(i);
-    // Offset Z so terrain spans from z = +35 back to z = -185
-    const wz = pos.getZ(i) - 75;
+    const wz = pos.getZ(i) - 60;
     pos.setZ(i, wz);
 
     const wy = sampleTerrainHeight(wx, wz);
     pos.setY(i, wy);
 
-    // Natural, realistic earthy meadow -> deep pine forest -> slate granite rock -> sunlit snow ridge
     const relH = wy + 2.65;
     const micro = fbm2(wx * 0.24, wz * 0.24, 4);
     if (relH < 2.5) {
@@ -97,9 +92,9 @@ function createTerrainGeometry() {
     } else if (relH < 11.0) {
       const t = (relH - 2.5) / 8.5;
       c.setRGB(
-        THREE.MathUtils.lerp(0.20, 0.16, t) + micro * 0.08,
+        THREE.MathUtils.lerp(0.2, 0.16, t) + micro * 0.08,
         THREE.MathUtils.lerp(0.36, 0.28, t) + micro * 0.09,
-        THREE.MathUtils.lerp(0.16, 0.20, t)
+        THREE.MathUtils.lerp(0.16, 0.2, t)
       );
     } else if (relH < 24.0) {
       const t = (relH - 11.0) / 13.0;
@@ -112,7 +107,7 @@ function createTerrainGeometry() {
       const t = Math.min(1, (relH - 24.0) / 14.0);
       c.setRGB(
         THREE.MathUtils.lerp(0.42, 0.88, t),
-        THREE.MathUtils.lerp(0.50, 0.93, t),
+        THREE.MathUtils.lerp(0.5, 0.93, t),
         THREE.MathUtils.lerp(0.68, 0.98, t)
       );
     }
@@ -127,58 +122,49 @@ function createTerrainGeometry() {
   return geo;
 }
 
-function createOrganicFoliageGeometry(radius = 0.9) {
-  const geo = new THREE.IcosahedronGeometry(radius, 2);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const vx = pos.getX(i);
-    const vy = pos.getY(i);
-    const vz = pos.getZ(i);
-    const n = 0.84 + fbm2(vx * 2.1 + vy, vz * 2.1, 3) * 0.36;
-    pos.setXYZ(i, vx * n, vy * n * 0.9, vz * n);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-// Realistic architectural glass & steel skyscraper specs spanning wide across the horizon
+// 6 distinct architectural silhouettes wrapping around the main frame (left, center-back, right, and 360 flanks)
 const BUILDING_SPECS = [
-  { type: 'curtainCylinder', pos: [17.5, -2.6, -48], radius: 3.3, height: 34, glass: '#1e3a5f', trim: '#94a3b8', spire: true },
-  { type: 'curtainCylinder', pos: [-17.5, -2.6, -50], radius: 3.5, height: 36, glass: '#0f2942', trim: '#cbd5e1', spire: true },
-  { type: 'curtainCylinder', pos: [28.0, -2.6, -62], radius: 3.9, height: 30, glass: '#1e293b', trim: '#64748b', spire: false },
-  { type: 'curtainCylinder', pos: [-28.5, -2.6, -60], radius: 3.7, height: 31, glass: '#164e63', trim: '#94a3b8', spire: false },
-  { type: 'curtainCylinder', pos: [45.0, -2.6, -56], radius: 4.2, height: 35, glass: '#1e3a5f', trim: '#cbd5e1', spire: true },
-  { type: 'curtainCylinder', pos: [-46.0, -2.6, -58], radius: 4.2, height: 34, glass: '#0f2942', trim: '#94a3b8', spire: true },
-  { type: 'curtainCylinder', pos: [60.0, -2.6, -66], radius: 4.4, height: 29, glass: '#164e63', trim: '#64748b', spire: false },
-  { type: 'curtainCylinder', pos: [-61.0, -2.6, -64], radius: 4.4, height: 30, glass: '#1e293b', trim: '#94a3b8', spire: false },
+  // Left wrapping flank (curving forward toward the viewer to hug the frame)
+  { type: 'slantedRoof', pos: [-18.5, -2.6, -24], w: 6.2, h: 24, d: 6.2, rotY: 0.45, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'curvedRotunda', pos: [-22.5, -2.6, -12], r: 4.8, h: 16, glass: '#0f2942', trim: '#94a3b8' },
+  { type: 'cantileverBox', pos: [-13.5, -2.6, -38], w: 5.4, h: 28, rotY: 0.22, glass: '#172554', trim: '#cbd5e1' },
+  { type: 'taperedSpire', pos: [-26.0, -2.6, -42], w: 6.6, h: 38, rotY: 0.15, glass: '#1e293b', trim: '#94a3b8' },
+  { type: 'hexPrism', pos: [-34.5, -2.6, -32], r: 3.8, h: 31, glass: '#164e63', trim: '#cbd5e1' },
+  { type: 'twinBridge', pos: [-40.0, -2.6, -48], w: 4.2, h: 33, rotY: 0.35, glass: '#1e3a5f', trim: '#94a3b8' },
 
-  { type: 'detailedTower', pos: [11.2, -2.6, -54], size: [5.4, 26, 5.4], rotY: 0.22, glass: '#1e3a5f', trim: '#64748b' },
-  { type: 'detailedTower', pos: [-11.4, -2.6, -54], size: [5.4, 27, 5.4], rotY: -0.2, glass: '#172554', trim: '#94a3b8' },
-  { type: 'detailedTower', pos: [24.0, -2.6, -40], size: [5.0, 21, 5.0], rotY: -0.24, glass: '#334155', trim: '#cbd5e1' },
-  { type: 'detailedTower', pos: [-23.0, -2.6, -42], size: [5.2, 22, 5.2], rotY: 0.26, glass: '#1e293b', trim: '#94a3b8' },
-  { type: 'detailedTower', pos: [35.5, -2.6, -50], size: [6.0, 28, 6.0], rotY: -0.14, glass: '#0f172a', trim: '#64748b' },
-  { type: 'detailedTower', pos: [-36.0, -2.6, -52], size: [6.0, 29, 6.0], rotY: 0.16, glass: '#1e3a5f', trim: '#cbd5e1' },
-  { type: 'detailedTower', pos: [41.0, -2.6, -42], size: [5.8, 22, 5.8], rotY: -0.28, glass: '#172554', trim: '#94a3b8' },
-  { type: 'detailedTower', pos: [-41.5, -2.6, -44], size: [5.8, 23, 5.8], rotY: 0.24, glass: '#334155', trim: '#cbd5e1' },
-  { type: 'detailedTower', pos: [53.0, -2.6, -54], size: [6.6, 32, 6.6], rotY: -0.18, glass: '#0f172a', trim: '#94a3b8' },
-  { type: 'detailedTower', pos: [-53.5, -2.6, -54], size: [6.6, 31, 6.6], rotY: 0.18, glass: '#1e3a5f', trim: '#cbd5e1' },
-  { type: 'detailedTower', pos: [68.0, -2.6, -60], size: [7.0, 26, 7.0], rotY: -0.12, glass: '#1e293b', trim: '#64748b' },
-  { type: 'detailedTower', pos: [-68.0, -2.6, -60], size: [7.0, 27, 7.0], rotY: 0.12, glass: '#172554', trim: '#94a3b8' },
+  // Right wrapping flank (curving forward toward the viewer to hug the frame)
+  { type: 'slantedRoof', pos: [18.8, -2.6, -22], w: 6.4, h: 25, d: 6.4, rotY: -0.45, glass: '#0f2942', trim: '#cbd5e1' },
+  { type: 'curvedRotunda', pos: [23.0, -2.6, -11], r: 4.9, h: 17, glass: '#1e3a5f', trim: '#94a3b8' },
+  { type: 'twinBridge', pos: [15.5, -2.6, -42], w: 3.8, h: 34, rotY: -0.22, glass: '#1e293b', trim: '#cbd5e1' },
+  { type: 'taperedSpire', pos: [27.5, -2.6, -46], w: 6.8, h: 40, rotY: -0.18, glass: '#172554', trim: '#94a3b8' },
+  { type: 'hexPrism', pos: [35.0, -2.6, -30], r: 3.9, h: 29, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'cantileverBox', pos: [41.5, -2.6, -44], w: 6.0, h: 32, rotY: -0.32, glass: '#0f172a', trim: '#94a3b8' },
+
+  // Mid-back skyline arc
+  { type: 'hexPrism', pos: [-9.5, -2.6, -54], r: 3.4, h: 32, glass: '#1e3a5f', trim: '#94a3b8' },
+  { type: 'cantileverBox', pos: [9.8, -2.6, -56], w: 5.2, h: 30, rotY: 0.14, glass: '#164e63', trim: '#cbd5e1' },
+  { type: 'taperedSpire', pos: [0.5, -2.6, -66], w: 6.2, h: 37, rotY: 0.05, glass: '#0f2942', trim: '#cbd5e1' },
+
+  // Rear ring (visible when camera orbits 360 around Design & CV stops)
+  { type: 'slantedRoof', pos: [-26.0, -2.6, 18], w: 6.0, h: 24, d: 6.0, rotY: 2.3, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'hexPrism', pos: [26.0, -2.6, 18], r: 3.8, h: 26, glass: '#0f2942', trim: '#94a3b8' },
+  { type: 'taperedSpire', pos: [-16.0, -2.6, 36], w: 6.2, h: 30, rotY: 2.9, glass: '#1e293b', trim: '#94a3b8' },
+  { type: 'cantileverBox', pos: [17.0, -2.6, 36], w: 5.6, h: 28, rotY: -2.8, glass: '#172554', trim: '#cbd5e1' },
 ];
 
 const TREES = [
-  [-6.8, -11, 1.1],
-  [6.8, -11, 1.15],
-  [-8.6, -19, 1.3],
-  [8.6, -19, 1.25],
-  [-12.0, -27, 1.4],
-  [12.0, -27, 1.35],
-  [-15.5, -32, 1.5],
-  [15.5, -32, 1.45],
-  [-7.4, -39, 1.2],
-  [7.4, -39, 1.2],
-  [-21.0, -26, 1.6],
-  [21.0, -26, 1.55],
+  [-6.8, -11, 1.15],
+  [6.8, -11, 1.2],
+  [-8.6, -19, 1.35],
+  [8.6, -19, 1.3],
+  [-12.0, -27, 1.45],
+  [12.0, -27, 1.4],
+  [-15.5, -32, 1.55],
+  [15.5, -32, 1.5],
+  [-7.4, -39, 1.25],
+  [7.4, -39, 1.25],
+  [-11.2, 8, 1.2],
+  [11.2, 8, 1.25],
 ];
 
 const SHUTTLE_LANES = [
@@ -199,7 +185,6 @@ const BOKEH_ORBS = [
   { pos: [-7.5, 2.0, -18], radius: 1.25, color: '#ffffff', opacity: 0.22 },
 ];
 
-// Naturally asymmetric painterly cloud clusters at varied altitudes & depths
 const VECTOR_CLOUDS = [
   { pos: [-16.5, 9.6, -30], scale: [19.5, 8.8, 1], flip: false, opacity: 0.86, rot: 0.06 },
   { pos: [-6.8, 4.2, -26], scale: [14.5, 6.2, 1], flip: true, opacity: 0.72, rot: -0.04 },
@@ -237,37 +222,37 @@ function createSoftRadialTexture(innerColor) {
   return tex;
 }
 
+// Fine, realistic architectural window grid (high-density office floor panes, subtle warm/cool glow)
 function createFacadeWindowTextures() {
   const albedo = document.createElement('canvas');
-  albedo.width = 512;
+  albedo.width = 1024;
   albedo.height = 1024;
   const ctxA = albedo.getContext('2d');
   ctxA.fillStyle = '#1e293b';
-  ctxA.fillRect(0, 0, 512, 1024);
+  ctxA.fillRect(0, 0, 1024, 1024);
 
   const emissive = document.createElement('canvas');
-  emissive.width = 512;
+  emissive.width = 1024;
   emissive.height = 1024;
   const ctxE = emissive.getContext('2d');
   ctxE.fillStyle = '#000000';
-  ctxE.fillRect(0, 0, 512, 1024);
+  ctxE.fillRect(0, 0, 1024, 1024);
 
-  for (let y = 16; y < 1004; y += 34) {
-    // Architectural concrete floor spandrel
-    ctxA.fillStyle = '#475569';
-    ctxA.fillRect(0, y - 8, 512, 7);
+  for (let y = 10; y < 1012; y += 22) {
+    ctxA.fillStyle = '#334155';
+    ctxA.fillRect(0, y - 5, 1024, 4);
 
-    for (let x = 14; x < 494; x += 52) {
-      const r = hash2(x * 0.13, y * 0.17);
-      const isWarmLit = r > 0.56;
-      const isCoolLit = r > 0.28 && r <= 0.56;
+    for (let x = 8; x < 1012; x += 26) {
+      const r = hash2(x * 0.17, y * 0.23);
+      const isWarmLit = r > 0.72;
+      const isCoolLit = r > 0.42 && r <= 0.72;
 
       ctxA.fillStyle = isWarmLit ? '#fef3c7' : isCoolLit ? '#bae6fd' : '#0f172a';
-      ctxA.fillRect(x, y, 36, 20);
+      ctxA.fillRect(x, y, 18, 12);
 
       if (isWarmLit || isCoolLit) {
         ctxE.fillStyle = isWarmLit ? '#fde68a' : '#7dd3fc';
-        ctxE.fillRect(x, y, 36, 20);
+        ctxE.fillRect(x, y, 18, 12);
       }
     }
   }
@@ -285,27 +270,36 @@ function createFacadeWindowTextures() {
   return { map, emissiveMap };
 }
 
-function createCylinderGlassTexture() {
+// Botanical alpha-masked leaf-sprig texture so trees look leafy instead of solid blobs
+function createLeafClusterTexture() {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 256;
+  canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#0f2942';
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.clearRect(0, 0, 256, 256);
 
-  for (let y = 0; y < 512; y += 22) {
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(0, y, 512, 5);
-    for (let x = 0; x < 512; x += 32) {
-      const r = hash2(x * 0.21, y * 0.19);
-      ctx.fillStyle = r > 0.5 ? '#bae6fd' : r > 0.25 ? '#fef3c7' : '#1e3a5f';
-      ctx.fillRect(x + 2, y + 6, 24, 14);
-    }
+  for (let i = 0; i < 42; i++) {
+    const ang = hash2(i, 1.7) * Math.PI * 2;
+    const rad = hash2(i, 3.1) * 76;
+    const lx = 128 + Math.cos(ang) * rad;
+    const ly = 128 + Math.sin(ang) * rad * 0.88;
+    const rot = hash2(i, 5.3) * Math.PI * 2;
+    const len = 18 + hash2(i, 7.9) * 18;
+    const wid = 9 + hash2(i, 9.1) * 8;
+
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(rot);
+    const shade = hash2(i, 11.4);
+    ctx.fillStyle = shade > 0.65 ? '#4d8b31' : shade > 0.3 ? '#356c29' : '#244d1d';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, len, wid, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
 
@@ -387,7 +381,6 @@ function GrassField({ motionEnabled }) {
       const dist = 4.8 + hash2(i, 2.7) * 34.0;
       const wx = Math.cos(angle) * dist * 1.35;
       const wz = Math.sin(angle) * dist - 14;
-      // Skip paved boulevard lanes
       if (Math.abs(wx) < 5.6 && wz < 4 && wz > -68) continue;
       if (Math.abs(wz + 36) < 4.8 && Math.abs(wx) < 55) continue;
       if (wx * wx + wz * wz < 22) continue;
@@ -443,6 +436,185 @@ function GrassField({ motionEnabled }) {
   );
 }
 
+// Multi-plane crossed botanical leaf cards so trees have feathery realistic foliage
+function RealisticTree({ position, scale = 1, leafTex }) {
+  const planes = [
+    { pos: [0, 2.25, 0], rot: [0, 0, 0], s: 2.3 },
+    { pos: [0, 2.25, 0], rot: [0, Math.PI / 3, 0], s: 2.3 },
+    { pos: [0, 2.25, 0], rot: [0, -Math.PI / 3, 0], s: 2.3 },
+    { pos: [0.45, 2.75, 0.25], rot: [0.2, 0.5, 0], s: 1.65 },
+    { pos: [-0.4, 2.55, -0.2], rot: [-0.15, -0.6, 0], s: 1.6 },
+  ];
+
+  return (
+    <group position={position} scale={scale}>
+      {/* Main trunk + angled limbs */}
+      <mesh position={[0, 0.9, 0]} castShadow>
+        <cylinderGeometry args={[0.1, 0.22, 1.8, 10]} />
+        <meshStandardMaterial color="#6b4423" roughness={0.92} />
+      </mesh>
+      <mesh position={[0.32, 1.65, 0.12]} rotation={[0.2, 0, -0.55]}>
+        <cylinderGeometry args={[0.04, 0.08, 0.95, 8]} />
+        <meshStandardMaterial color="#6b4423" roughness={0.92} />
+      </mesh>
+      <mesh position={[-0.28, 1.55, -0.1]} rotation={[-0.15, 0, 0.5]}>
+        <cylinderGeometry args={[0.04, 0.08, 0.88, 8]} />
+        <meshStandardMaterial color="#6b4423" roughness={0.92} />
+      </mesh>
+
+      {planes.map((p, idx) => (
+        <mesh key={idx} position={p.pos} rotation={p.rot}>
+          <planeGeometry args={[p.s, p.s]} />
+          <meshStandardMaterial
+            map={leafTex}
+            alphaTest={0.35}
+            side={THREE.DoubleSide}
+            roughness={0.82}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function ArchitecturalBuilding({ spec, windowTextures }) {
+  const matProps = {
+    map: windowTextures.map,
+    emissiveMap: windowTextures.emissiveMap,
+    color: spec.glass,
+    emissive: '#fffbeb',
+    emissiveIntensity: 0.72,
+    roughness: 0.18,
+    metalness: 0.45,
+    clearcoat: 0.85,
+  };
+
+  if (spec.type === 'slantedRoof') {
+    const { pos, w, h, d, rotY, trim } = spec;
+    return (
+      <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
+        <mesh>
+          <boxGeometry args={[w, h, d]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        {/* Diagonal sliced architectural crown */}
+        <mesh position={[0, h / 2 + 1.2, 0]} rotation={[0.35, 0, 0]}>
+          <boxGeometry args={[w * 0.96, 3.2, d * 0.96]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[0, h / 2 + 2.8, -d * 0.1]} rotation={[0.35, 0, 0]}>
+          <boxGeometry args={[w * 1.02, 0.35, d * 1.02]} />
+          <meshStandardMaterial color={trim} emissive="#7dd3fc" emissiveIntensity={0.45} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (spec.type === 'taperedSpire') {
+    const { pos, w, h, rotY, trim } = spec;
+    return (
+      <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
+        <mesh position={[0, h * 0.25, 0]}>
+          <boxGeometry args={[w, h * 0.5, w]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[0, h * 0.62, 0]}>
+          <boxGeometry args={[w * 0.76, h * 0.28, w * 0.76]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[0, h * 0.84, 0]}>
+          <boxGeometry args={[w * 0.5, h * 0.18, w * 0.5]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[0, h + 3.2, 0]}>
+          <cylinderGeometry args={[0.05, 0.18, 6.4, 12]} />
+          <meshStandardMaterial color={trim} emissive="#fde047" emissiveIntensity={0.7} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (spec.type === 'twinBridge') {
+    const { pos, w, h, rotY, trim } = spec;
+    return (
+      <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
+        <mesh position={[-w * 0.72, 0, 0]}>
+          <boxGeometry args={[w, h, w]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[w * 0.72, -h * 0.06, 0]}>
+          <boxGeometry args={[w, h * 0.88, w]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        {/* Illuminated skybridge connecting twin towers */}
+        <mesh position={[0, h * 0.16, 0]}>
+          <boxGeometry args={[w * 1.4, 1.5, w * 0.65]} />
+          <meshStandardMaterial color={trim} emissive="#bae6fd" emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (spec.type === 'curvedRotunda') {
+    const { pos, r, h, trim } = spec;
+    return (
+      <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
+        <mesh>
+          <cylinderGeometry args={[r, r * 1.08, h, 36]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[0, h / 2 + 0.4, 0]}>
+          <cylinderGeometry args={[r * 0.88, r * 1.02, 0.8, 36]} />
+          <meshStandardMaterial color={trim} emissive="#7dd3fc" emissiveIntensity={0.45} />
+        </mesh>
+        <mesh position={[0, h / 2 + 1.2, 0]}>
+          <sphereGeometry args={[r * 0.72, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshPhysicalMaterial color="#93c5fd" roughness={0.12} metalness={0.55} clearcoat={1} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (spec.type === 'cantileverBox') {
+    const { pos, w, h, rotY, trim } = spec;
+    return (
+      <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
+        <mesh position={[0, h * 0.22, 0]}>
+          <boxGeometry args={[w, h * 0.44, w]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[w * 0.18, h * 0.58, 0]}>
+          <boxGeometry args={[w * 1.06, h * 0.3, w * 0.88]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[-w * 0.12, h * 0.86, 0]}>
+          <boxGeometry args={[w * 0.74, h * 0.28, w * 0.74]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[w * 0.18, h * 0.43, 0]}>
+          <boxGeometry args={[w * 1.08, 0.22, w * 0.9]} />
+          <meshStandardMaterial color={trim} emissive="#bae6fd" emissiveIntensity={0.4} />
+        </mesh>
+      </group>
+    );
+  }
+
+  // hexPrism
+  const { pos, r, h, trim } = spec;
+  return (
+    <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
+      <mesh>
+        <cylinderGeometry args={[r * 0.92, r, h, 6]} />
+        <meshPhysicalMaterial {...matProps} />
+      </mesh>
+      <mesh position={[0, h / 2 + 0.9, 0]}>
+        <cylinderGeometry args={[r * 0.45, r * 0.9, 1.8, 6]} />
+        <meshStandardMaterial color={trim} roughness={0.3} metalness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
 export function CitySkyline({ motionEnabled = true }) {
   const bokehGroupRef = useRef(null);
   const cloudsRef = useRef(null);
@@ -451,10 +623,9 @@ export function CitySkyline({ motionEnabled = true }) {
   const birdsRef = useRef(null);
 
   const terrainGeo = useMemo(() => createTerrainGeometry(), []);
-  const foliageGeo = useMemo(() => createOrganicFoliageGeometry(0.95), []);
+  const leafTex = useMemo(() => createLeafClusterTexture(), []);
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
   const windowTextures = useMemo(() => createFacadeWindowTextures(), []);
-  const cylinderGlassTexture = useMemo(() => createCylinderGlassTexture(), []);
   const roadTexture = useMemo(() => createRoadTexture(), []);
   const vectorCloudTex = useMemo(() => createPainterlyCloudTexture(false), []);
   const vectorCloudFlipTex = useMemo(() => createPainterlyCloudTexture(true), []);
@@ -511,27 +682,15 @@ export function CitySkyline({ motionEnabled = true }) {
       {/* Swaying instanced 3D grass blades */}
       <GrassField motionEnabled={motionEnabled} />
 
-      {/* Detailed multi-cluster organic trees grounded on terrain */}
-      {TREES.map(([tx, tz, s], idx) => {
-        const ty = sampleTerrainHeight(tx, tz);
-        return (
-          <group key={`tree-${idx}`} position={[tx, ty, tz]} scale={s}>
-            <mesh position={[0, 0.75, 0]} castShadow>
-              <cylinderGeometry args={[0.12, 0.22, 1.5, 10]} />
-              <meshStandardMaterial color="#78350f" roughness={0.92} />
-            </mesh>
-            <mesh geometry={foliageGeo} position={[0, 1.85, 0]} castShadow>
-              <meshStandardMaterial color="#15803d" roughness={0.78} />
-            </mesh>
-            <mesh geometry={foliageGeo} position={[0.42, 2.35, 0.18]} scale={0.72} castShadow>
-              <meshStandardMaterial color="#22c55e" roughness={0.74} />
-            </mesh>
-            <mesh geometry={foliageGeo} position={[-0.36, 2.2, -0.15]} scale={0.68} castShadow>
-              <meshStandardMaterial color="#4ade80" roughness={0.74} />
-            </mesh>
-          </group>
-        );
-      })}
+      {/* Botanical leaf-card trees (not blobs) */}
+      {TREES.map(([tx, tz, s], idx) => (
+        <RealisticTree
+          key={`tree-${idx}`}
+          position={[tx, sampleTerrainHeight(tx, tz), tz]}
+          scale={s}
+          leafTex={leafTex}
+        />
+      ))}
 
       {/* Grounded urban avenue road, plaza & multi-part moving vehicles */}
       <group position={[0, -2.58, 0]}>
@@ -572,117 +731,10 @@ export function CitySkyline({ motionEnabled = true }) {
         </group>
       </group>
 
-      {/* Realistic glass & architectural steel skyscrapers with glowing windows on all sides */}
-      {BUILDING_SPECS.map((b, idx) => {
-        if (b.type === 'curtainCylinder') {
-          return (
-            <group key={idx} position={[b.pos[0], b.pos[1] + b.height / 2, b.pos[2]]}>
-              <mesh>
-                <cylinderGeometry args={[b.radius * 0.92, b.radius, b.height, 40]} />
-                <meshPhysicalMaterial
-                  map={cylinderGlassTexture}
-                  emissiveMap={cylinderGlassTexture}
-                  color={b.glass}
-                  emissive="#bae6fd"
-                  emissiveIntensity={0.85}
-                  roughness={0.14}
-                  metalness={0.5}
-                  clearcoat={0.95}
-                />
-              </mesh>
-              {[0, 1, 2, 3, 4, 5].map((m) => {
-                const ang = (m / 6) * Math.PI * 2;
-                return (
-                  <mesh
-                    key={m}
-                    position={[Math.cos(ang) * b.radius * 0.96, 0, Math.sin(ang) * b.radius * 0.96]}
-                  >
-                    <boxGeometry args={[0.24, b.height, 0.24]} />
-                    <meshStandardMaterial color={b.trim} metalness={0.65} roughness={0.3} />
-                  </mesh>
-                );
-              })}
-              {[0.28, -0.1].map((f, fi) => (
-                <mesh key={fi} position={[0, b.height * f, 0]}>
-                  <cylinderGeometry args={[b.radius * 0.99, b.radius * 0.99, 0.42, 40]} />
-                  <meshStandardMaterial color="#e0f2fe" emissive="#7dd3fc" emissiveIntensity={0.9} />
-                </mesh>
-              ))}
-              <mesh position={[0, b.height / 2 + 0.9, 0]}>
-                <cylinderGeometry args={[b.radius * 0.58, b.radius * 0.88, 1.8, 40]} />
-                <meshStandardMaterial color={b.trim} metalness={0.6} roughness={0.3} />
-              </mesh>
-              {b.spire && (
-                <mesh position={[0, b.height / 2 + 3.8, 0]}>
-                  <cylinderGeometry args={[0.05, 0.16, 4.6, 14]} />
-                  <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.8} />
-                </mesh>
-              )}
-            </group>
-          );
-        }
-
-        const [w, h, d] = b.size;
-        return (
-          <group key={idx} position={[b.pos[0], b.pos[1] + h / 2, b.pos[2]]} rotation={[0, b.rotY, 0]}>
-            {/* Ground-floor architectural stone podium */}
-            <mesh position={[0, -h * 0.34, 0]}>
-              <boxGeometry args={[w * 1.18, h * 0.32, d * 1.18]} />
-              <meshStandardMaterial color="#475569" roughness={0.55} metalness={0.25} />
-            </mesh>
-            <mesh position={[0, -h * 0.18, 0]}>
-              <boxGeometry args={[w * 1.22, 0.35, d * 1.22]} />
-              <meshStandardMaterial color="#e0f2fe" emissive="#bae6fd" emissiveIntensity={0.65} />
-            </mesh>
-
-            {/* Recessed glass curtain-wall core glowing from windows on all 4 sides */}
-            <mesh>
-              <boxGeometry args={[w * 0.9, h, d * 0.9]} />
-              <meshPhysicalMaterial
-                map={windowTextures.map}
-                emissiveMap={windowTextures.emissiveMap}
-                color={b.glass}
-                emissive="#fffbeb"
-                emissiveIntensity={1.25}
-                roughness={0.18}
-                metalness={0.42}
-                clearcoat={0.75}
-              />
-            </mesh>
-
-            {/* Projecting horizontal concrete floor-slab ledges */}
-            {[-0.25, 0.05, 0.35].map((fy, fi) => (
-              <mesh key={fi} position={[0, h * fy, 0]}>
-                <boxGeometry args={[w * 0.98, 0.32, d * 0.98]} />
-                <meshStandardMaterial color={b.trim} roughness={0.4} metalness={0.35} />
-              </mesh>
-            ))}
-
-            {/* 4 Corner steel structural columns */}
-            {[
-              [-1, -1],
-              [1, -1],
-              [-1, 1],
-              [1, 1],
-            ].map(([sx, sz], pi) => (
-              <mesh key={pi} position={[sx * w * 0.46, 0, sz * d * 0.46]}>
-                <boxGeometry args={[w * 0.14, h * 1.03, d * 0.14]} />
-                <meshStandardMaterial color={b.trim} roughness={0.35} metalness={0.55} />
-              </mesh>
-            ))}
-
-            {/* Upper setback + rooftop HVAC penthouse */}
-            <mesh position={[0, h / 2 + 1.4, 0]}>
-              <boxGeometry args={[w * 0.62, 2.8, d * 0.62]} />
-              <meshStandardMaterial color="#334155" roughness={0.45} metalness={0.4} />
-            </mesh>
-            <mesh position={[w * 0.14, h / 2 + 3.1, 0]}>
-              <boxGeometry args={[w * 0.28, 0.9, d * 0.28]} />
-              <meshStandardMaterial color="#94a3b8" metalness={0.55} roughness={0.35} />
-            </mesh>
-          </group>
-        );
-      })}
+      {/* Wrapping 360-degree immersive architectural skyline */}
+      {BUILDING_SPECS.map((spec, idx) => (
+        <ArchitecturalBuilding key={idx} spec={spec} windowTextures={windowTextures} />
+      ))}
 
       {/* Geodesic glass pavilion dome */}
       <group position={[-9.5, -2.6, -34]}>
