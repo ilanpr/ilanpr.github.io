@@ -122,43 +122,37 @@ function createTerrainGeometry() {
   return geo;
 }
 
-// 6 distinct architectural silhouettes wrapping around the main frame (left, center-back, right, and 360 flanks)
+// 6 distinct architectural silhouettes + 4 varied facade materials so no two buildings repeat
 const BUILDING_SPECS = [
-  // Left wrapping flank (curving forward toward the viewer to hug the frame)
-  { type: 'slantedRoof', pos: [-18.5, -2.6, -24], w: 6.2, h: 24, d: 6.2, rotY: 0.45, glass: '#1e3a5f', trim: '#cbd5e1' },
-  { type: 'curvedRotunda', pos: [-22.5, -2.6, -12], r: 4.8, h: 16, glass: '#0f2942', trim: '#94a3b8' },
-  { type: 'cantileverBox', pos: [-13.5, -2.6, -38], w: 5.4, h: 28, rotY: 0.22, glass: '#172554', trim: '#cbd5e1' },
-  { type: 'taperedSpire', pos: [-26.0, -2.6, -42], w: 6.6, h: 38, rotY: 0.15, glass: '#1e293b', trim: '#94a3b8' },
-  { type: 'hexPrism', pos: [-34.5, -2.6, -32], r: 3.8, h: 31, glass: '#164e63', trim: '#cbd5e1' },
-  { type: 'twinBridge', pos: [-40.0, -2.6, -48], w: 4.2, h: 33, rotY: 0.35, glass: '#1e3a5f', trim: '#94a3b8' },
+  // Left wrapping flank
+  { type: 'slantedRoof', mat: 'chrome', roof: 'helipad', pos: [-18.5, -2.6, -24], w: 6.2, h: 24, d: 6.2, rotY: 0.45, glass: '#93c5fd', trim: '#e2e8f0' },
+  { type: 'curvedRotunda', mat: 'limestone', roof: 'dome', pos: [-22.5, -2.6, -12], r: 4.8, h: 16, glass: '#d6cbb9', trim: '#cbd5e1' },
+  { type: 'cantileverBox', mat: 'terracotta', roof: 'garden', pos: [-13.5, -2.6, -38], w: 5.4, h: 28, rotY: 0.22, glass: '#a1624f', trim: '#f1f5f9' },
+  { type: 'taperedSpire', mat: 'tealGlass', roof: 'spire', pos: [-26.0, -2.6, -42], w: 6.6, h: 38, rotY: 0.15, glass: '#0f766e', trim: '#94a3b8' },
+  { type: 'hexPrism', mat: 'chrome', roof: 'crown', pos: [-34.5, -2.6, -32], r: 3.8, h: 31, glass: '#64748b', trim: '#e2e8f0' },
+  { type: 'twinBridge', mat: 'limestone', roof: 'masts', pos: [-40.0, -2.6, -48], w: 4.2, h: 33, rotY: 0.35, glass: '#cbd5e1', trim: '#94a3b8' },
 
-  // Right wrapping flank (curving forward toward the viewer to hug the frame)
-  { type: 'slantedRoof', pos: [18.8, -2.6, -22], w: 6.4, h: 25, d: 6.4, rotY: -0.45, glass: '#0f2942', trim: '#cbd5e1' },
-  { type: 'curvedRotunda', pos: [23.0, -2.6, -11], r: 4.9, h: 17, glass: '#1e3a5f', trim: '#94a3b8' },
-  { type: 'twinBridge', pos: [15.5, -2.6, -42], w: 3.8, h: 34, rotY: -0.22, glass: '#1e293b', trim: '#cbd5e1' },
-  { type: 'taperedSpire', pos: [27.5, -2.6, -46], w: 6.8, h: 40, rotY: -0.18, glass: '#172554', trim: '#94a3b8' },
-  { type: 'hexPrism', pos: [35.0, -2.6, -30], r: 3.9, h: 29, glass: '#1e3a5f', trim: '#cbd5e1' },
-  { type: 'cantileverBox', pos: [41.5, -2.6, -44], w: 6.0, h: 32, rotY: -0.32, glass: '#0f172a', trim: '#94a3b8' },
+  // Right wrapping flank
+  { type: 'slantedRoof', mat: 'terracotta', roof: 'masts', pos: [18.8, -2.6, -22], w: 6.4, h: 25, d: 6.4, rotY: -0.45, glass: '#9a5b44', trim: '#e2e8f0' },
+  { type: 'curvedRotunda', mat: 'chrome', roof: 'dome', pos: [23.0, -2.6, -11], r: 4.9, h: 17, glass: '#7dd3fc', trim: '#94a3b8' },
+  { type: 'twinBridge', mat: 'tealGlass', roof: 'helipad', pos: [15.5, -2.6, -42], w: 3.8, h: 34, rotY: -0.22, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'taperedSpire', mat: 'limestone', roof: 'spire', pos: [27.5, -2.6, -46], w: 6.8, h: 40, rotY: -0.18, glass: '#e2d8c5', trim: '#94a3b8' },
+  { type: 'hexPrism', mat: 'terracotta', roof: 'crown', pos: [35.0, -2.6, -30], r: 3.9, h: 29, glass: '#854d3b', trim: '#cbd5e1' },
+  { type: 'cantileverBox', mat: 'tealGlass', roof: 'garden', pos: [41.5, -2.6, -44], w: 6.0, h: 32, rotY: -0.32, glass: '#164e63', trim: '#94a3b8' },
 
-  // Mid-back skyline arc + stepped valley transition into the foothills & mountains
-  { type: 'hexPrism', pos: [-9.5, -2.6, -54], r: 3.4, h: 32, glass: '#1e3a5f', trim: '#94a3b8' },
-  { type: 'cantileverBox', pos: [9.8, -2.6, -56], w: 5.2, h: 30, rotY: 0.14, glass: '#164e63', trim: '#cbd5e1' },
-  { type: 'taperedSpire', pos: [0.5, -2.6, -66], w: 6.2, h: 37, rotY: 0.05, glass: '#0f2942', trim: '#cbd5e1' },
-  { type: 'slantedRoof', pos: [-6.5, -2.6, -68], w: 5.0, h: 24, d: 5.0, rotY: 0.25, glass: '#172554', trim: '#94a3b8' },
-  { type: 'twinBridge', pos: [7.2, -2.6, -70], w: 3.4, h: 26, rotY: -0.18, glass: '#1e293b', trim: '#cbd5e1' },
-  { type: 'curvedRotunda', pos: [-16.0, -2.6, -66], r: 4.4, h: 18, glass: '#1e3a5f', trim: '#94a3b8' },
-  { type: 'curvedRotunda', pos: [16.5, -2.6, -68], r: 4.6, h: 19, glass: '#0f2942', trim: '#cbd5e1' },
-  { type: 'hexPrism', pos: [-2.0, -2.6, -76], r: 3.6, h: 21, glass: '#164e63', trim: '#94a3b8' },
-  { type: 'cantileverBox', pos: [-12.0, -2.6, -74], w: 4.8, h: 20, rotY: 0.3, glass: '#1e3a5f', trim: '#cbd5e1' },
-  { type: 'slantedRoof', pos: [12.5, -2.6, -75], w: 5.2, h: 22, d: 5.2, rotY: -0.22, glass: '#172554', trim: '#94a3b8' },
-  { type: 'taperedSpire', pos: [-22.0, -2.6, -74], w: 5.6, h: 25, rotY: 0.1, glass: '#1e293b', trim: '#cbd5e1' },
-  { type: 'twinBridge', pos: [23.0, -2.6, -74], w: 3.6, h: 24, rotY: -0.14, glass: '#0f2942', trim: '#94a3b8' },
-
-  // Rear ring (visible when camera orbits 360 around Design & CV stops)
-  { type: 'slantedRoof', pos: [-26.0, -2.6, 18], w: 6.0, h: 24, d: 6.0, rotY: 2.3, glass: '#1e3a5f', trim: '#cbd5e1' },
-  { type: 'hexPrism', pos: [26.0, -2.6, 18], r: 3.8, h: 26, glass: '#0f2942', trim: '#94a3b8' },
-  { type: 'taperedSpire', pos: [-16.0, -2.6, 36], w: 6.2, h: 30, rotY: 2.9, glass: '#1e293b', trim: '#94a3b8' },
-  { type: 'cantileverBox', pos: [17.0, -2.6, 36], w: 5.6, h: 28, rotY: -2.8, glass: '#172554', trim: '#cbd5e1' },
+  // Mid-back skyline arc + stepped valley transition into mountains
+  { type: 'hexPrism', mat: 'limestone', roof: 'crown', pos: [-9.5, -2.6, -54], r: 3.4, h: 32, glass: '#cfc4b2', trim: '#94a3b8' },
+  { type: 'cantileverBox', mat: 'chrome', roof: 'garden', pos: [9.8, -2.6, -56], w: 5.2, h: 30, rotY: 0.14, glass: '#94a3b8', trim: '#cbd5e1' },
+  { type: 'taperedSpire', mat: 'tealGlass', roof: 'spire', pos: [0.5, -2.6, -66], w: 6.2, h: 37, rotY: 0.05, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'slantedRoof', mat: 'chrome', roof: 'masts', pos: [-6.5, -2.6, -68], w: 5.0, h: 24, d: 5.0, rotY: 0.25, glass: '#64748b', trim: '#94a3b8' },
+  { type: 'twinBridge', mat: 'terracotta', roof: 'helipad', pos: [7.2, -2.6, -70], w: 3.4, h: 26, rotY: -0.18, glass: '#9a5b44', trim: '#cbd5e1' },
+  { type: 'curvedRotunda', mat: 'tealGlass', roof: 'dome', pos: [-16.0, -2.6, -66], r: 4.4, h: 18, glass: '#0f2942', trim: '#94a3b8' },
+  { type: 'curvedRotunda', mat: 'limestone', roof: 'dome', pos: [16.5, -2.6, -68], r: 4.6, h: 19, glass: '#d6cbb9', trim: '#cbd5e1' },
+  { type: 'hexPrism', mat: 'terracotta', roof: 'crown', pos: [-2.0, -2.6, -76], r: 3.6, h: 21, glass: '#8c533e', trim: '#94a3b8' },
+  { type: 'cantileverBox', mat: 'limestone', roof: 'garden', pos: [-12.0, -2.6, -74], w: 4.8, h: 20, rotY: 0.3, glass: '#c7bba8', trim: '#cbd5e1' },
+  { type: 'slantedRoof', mat: 'tealGlass', roof: 'masts', pos: [12.5, -2.6, -75], w: 5.2, h: 22, d: 5.2, rotY: -0.22, glass: '#164e63', trim: '#94a3b8' },
+  { type: 'taperedSpire', mat: 'chrome', roof: 'spire', pos: [-22.0, -2.6, -74], w: 5.6, h: 25, rotY: 0.1, glass: '#94a3b8', trim: '#cbd5e1' },
+  { type: 'twinBridge', mat: 'chrome', roof: 'helipad', pos: [23.0, -2.6, -74], w: 3.6, h: 24, rotY: -0.14, glass: '#64748b', trim: '#94a3b8' },
 ];
 
 const TREES = [
@@ -231,37 +225,37 @@ function createSoftRadialTexture(innerColor) {
   return tex;
 }
 
-// Fine, realistic architectural window grid (high-density office floor panes, subtle warm/cool glow)
-function createFacadeWindowTextures() {
+// 4 distinct architectural facade texture sets so every building has a unique look
+function makeFacadeSet(baseBg, ribColor, warmChance, coolChance, stepX, stepY, winW, winH) {
   const albedo = document.createElement('canvas');
-  albedo.width = 1024;
-  albedo.height = 1024;
+  albedo.width = 512;
+  albedo.height = 512;
   const ctxA = albedo.getContext('2d');
-  ctxA.fillStyle = '#1e293b';
-  ctxA.fillRect(0, 0, 1024, 1024);
+  ctxA.fillStyle = baseBg;
+  ctxA.fillRect(0, 0, 512, 512);
 
   const emissive = document.createElement('canvas');
-  emissive.width = 1024;
-  emissive.height = 1024;
+  emissive.width = 512;
+  emissive.height = 512;
   const ctxE = emissive.getContext('2d');
   ctxE.fillStyle = '#000000';
-  ctxE.fillRect(0, 0, 1024, 1024);
+  ctxE.fillRect(0, 0, 512, 512);
 
-  for (let y = 10; y < 1012; y += 22) {
-    ctxA.fillStyle = '#334155';
-    ctxA.fillRect(0, y - 5, 1024, 4);
+  for (let y = 8; y < 504; y += stepY) {
+    ctxA.fillStyle = ribColor;
+    ctxA.fillRect(0, y - 3, 512, 3);
 
-    for (let x = 8; x < 1012; x += 26) {
-      const r = hash2(x * 0.17, y * 0.23);
-      const isWarmLit = r > 0.72;
-      const isCoolLit = r > 0.42 && r <= 0.72;
+    for (let x = 6; x < 504; x += stepX) {
+      const r = hash2(x * 0.19 + stepX, y * 0.23 + stepY);
+      const isWarm = r > warmChance;
+      const isCool = r > coolChance && r <= warmChance;
 
-      ctxA.fillStyle = isWarmLit ? '#fef3c7' : isCoolLit ? '#bae6fd' : '#0f172a';
-      ctxA.fillRect(x, y, 18, 12);
+      ctxA.fillStyle = isWarm ? '#fef3c7' : isCool ? '#bae6fd' : '#0f172a';
+      ctxA.fillRect(x, y, winW, winH);
 
-      if (isWarmLit || isCoolLit) {
-        ctxE.fillStyle = isWarmLit ? '#fde68a' : '#7dd3fc';
-        ctxE.fillRect(x, y, 18, 12);
+      if (isWarm || isCool) {
+        ctxE.fillStyle = isWarm ? '#fde68a' : '#7dd3fc';
+        ctxE.fillRect(x, y, winW, winH);
       }
     }
   }
@@ -277,6 +271,15 @@ function createFacadeWindowTextures() {
   emissiveMap.wrapT = THREE.RepeatWrapping;
 
   return { map, emissiveMap };
+}
+
+function createFacadePalette() {
+  return {
+    tealGlass: makeFacadeSet('#132a44', '#334155', 0.72, 0.42, 24, 20, 16, 11),
+    limestone: makeFacadeSet('#cfc4b0', '#b3a58f', 0.68, 0.48, 30, 26, 14, 15),
+    chrome: makeFacadeSet('#64748b', '#cbd5e1', 0.76, 0.36, 20, 18, 15, 10),
+    terracotta: makeFacadeSet('#7f4635', '#5c3124', 0.64, 0.5, 28, 24, 13, 14),
+  };
 }
 
 // Botanical alpha-masked leaf-sprig texture so trees look leafy instead of solid blobs
@@ -486,16 +489,17 @@ function RealisticTree({ position, scale = 1, leafTex }) {
   );
 }
 
-function ArchitecturalBuilding({ spec, windowTextures }) {
+function ArchitecturalBuilding({ spec, facadePalette }) {
+  const texSet = facadePalette[spec.mat] || facadePalette.tealGlass;
   const matProps = {
-    map: windowTextures.map,
-    emissiveMap: windowTextures.emissiveMap,
+    map: texSet.map,
+    emissiveMap: texSet.emissiveMap,
     color: spec.glass,
     emissive: '#fffbeb',
-    emissiveIntensity: 0.72,
-    roughness: 0.18,
-    metalness: 0.45,
-    clearcoat: 0.85,
+    emissiveIntensity: 0.7,
+    roughness: spec.mat === 'limestone' || spec.mat === 'terracotta' ? 0.55 : 0.18,
+    metalness: spec.mat === 'chrome' ? 0.65 : 0.3,
+    clearcoat: spec.mat === 'chrome' || spec.mat === 'tealGlass' ? 0.85 : 0.2,
   };
 
   if (spec.type === 'slantedRoof') {
@@ -634,7 +638,7 @@ export function CitySkyline({ motionEnabled = true }) {
   const terrainGeo = useMemo(() => createTerrainGeometry(), []);
   const leafTex = useMemo(() => createLeafClusterTexture(), []);
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
-  const windowTextures = useMemo(() => createFacadeWindowTextures(), []);
+  const facadePalette = useMemo(() => createFacadePalette(), []);
   const roadTexture = useMemo(() => createRoadTexture(), []);
   const vectorCloudTex = useMemo(() => createPainterlyCloudTexture(false), []);
   const vectorCloudFlipTex = useMemo(() => createPainterlyCloudTexture(true), []);
@@ -740,9 +744,9 @@ export function CitySkyline({ motionEnabled = true }) {
         </group>
       </group>
 
-      {/* Wrapping 360-degree immersive architectural skyline */}
+      {/* Wrapping immersive skyline with unique architectural materials and shapes */}
       {BUILDING_SPECS.map((spec, idx) => (
-        <ArchitecturalBuilding key={idx} spec={spec} windowTextures={windowTextures} />
+        <ArchitecturalBuilding key={idx} spec={spec} facadePalette={facadePalette} />
       ))}
 
       {/* Geodesic glass pavilion dome */}
