@@ -141,19 +141,29 @@ function createOrganicFoliageGeometry(radius = 0.9) {
   return geo;
 }
 
-// Realistic architectural glass & steel skyscraper specs (no toy neon blocks)
+// Realistic architectural glass & steel skyscraper specs spanning wide across the horizon
 const BUILDING_SPECS = [
   { type: 'curtainCylinder', pos: [17.5, -2.6, -48], radius: 3.3, height: 34, glass: '#1e3a5f', trim: '#94a3b8', spire: true },
   { type: 'curtainCylinder', pos: [-17.5, -2.6, -50], radius: 3.5, height: 36, glass: '#0f2942', trim: '#cbd5e1', spire: true },
   { type: 'curtainCylinder', pos: [28.0, -2.6, -62], radius: 3.9, height: 30, glass: '#1e293b', trim: '#64748b', spire: false },
   { type: 'curtainCylinder', pos: [-28.5, -2.6, -60], radius: 3.7, height: 31, glass: '#164e63', trim: '#94a3b8', spire: false },
+  { type: 'curtainCylinder', pos: [45.0, -2.6, -56], radius: 4.2, height: 35, glass: '#1e3a5f', trim: '#cbd5e1', spire: true },
+  { type: 'curtainCylinder', pos: [-46.0, -2.6, -58], radius: 4.2, height: 34, glass: '#0f2942', trim: '#94a3b8', spire: true },
+  { type: 'curtainCylinder', pos: [60.0, -2.6, -66], radius: 4.4, height: 29, glass: '#164e63', trim: '#64748b', spire: false },
+  { type: 'curtainCylinder', pos: [-61.0, -2.6, -64], radius: 4.4, height: 30, glass: '#1e293b', trim: '#94a3b8', spire: false },
 
   { type: 'detailedTower', pos: [11.2, -2.6, -54], size: [5.4, 26, 5.4], rotY: 0.22, glass: '#1e3a5f', trim: '#64748b' },
   { type: 'detailedTower', pos: [-11.4, -2.6, -54], size: [5.4, 27, 5.4], rotY: -0.2, glass: '#172554', trim: '#94a3b8' },
   { type: 'detailedTower', pos: [24.0, -2.6, -40], size: [5.0, 21, 5.0], rotY: -0.24, glass: '#334155', trim: '#cbd5e1' },
   { type: 'detailedTower', pos: [-23.0, -2.6, -42], size: [5.2, 22, 5.2], rotY: 0.26, glass: '#1e293b', trim: '#94a3b8' },
-  { type: 'detailedTower', pos: [34.5, -2.6, -52], size: [5.8, 28, 5.8], rotY: -0.14, glass: '#0f172a', trim: '#64748b' },
-  { type: 'detailedTower', pos: [-35.0, -2.6, -54], size: [5.8, 29, 5.8], rotY: 0.16, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'detailedTower', pos: [35.5, -2.6, -50], size: [6.0, 28, 6.0], rotY: -0.14, glass: '#0f172a', trim: '#64748b' },
+  { type: 'detailedTower', pos: [-36.0, -2.6, -52], size: [6.0, 29, 6.0], rotY: 0.16, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'detailedTower', pos: [41.0, -2.6, -42], size: [5.8, 22, 5.8], rotY: -0.28, glass: '#172554', trim: '#94a3b8' },
+  { type: 'detailedTower', pos: [-41.5, -2.6, -44], size: [5.8, 23, 5.8], rotY: 0.24, glass: '#334155', trim: '#cbd5e1' },
+  { type: 'detailedTower', pos: [53.0, -2.6, -54], size: [6.6, 32, 6.6], rotY: -0.18, glass: '#0f172a', trim: '#94a3b8' },
+  { type: 'detailedTower', pos: [-53.5, -2.6, -54], size: [6.6, 31, 6.6], rotY: 0.18, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'detailedTower', pos: [68.0, -2.6, -60], size: [7.0, 26, 7.0], rotY: -0.12, glass: '#1e293b', trim: '#64748b' },
+  { type: 'detailedTower', pos: [-68.0, -2.6, -60], size: [7.0, 27, 7.0], rotY: 0.12, glass: '#172554', trim: '#94a3b8' },
 ];
 
 const TREES = [
