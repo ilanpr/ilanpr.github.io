@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { SIGN_STOPS } from '../data/portfolioData.js';
 import { computeCameraState } from './cameraRig.js';
 import { CitySkyline } from './CitySkyline.jsx';
+import { ProjectCarousel3D } from './ProjectCarousel3D.jsx';
 import { SignpostRig } from './SignpostRig.jsx';
 import { SkyDome } from './SkyDome.jsx';
 
@@ -71,11 +72,12 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
 
     if (dofRef.current && dofRef.current.target) {
       const dof = dofRef.current;
-      dof.target.copy(focusVec.current);
-      // Blur background buildings into soft bokeh at Stop 0 too, and even stronger when zoomed in
       const zoomed = scrollProgressRef.current > 0.05;
-      const targetRange = zoomed ? 1.15 : 4.2;
-      const targetBokeh = zoomed ? 11.5 : 5.8;
+      // Keep active sign (z=0..0.42) and popped front card (z=+1.18) tack-sharp while strongly blurring distant glowing city
+      focusVec.current.z = zoomed ? 0.72 : -1.2;
+      dof.target.copy(focusVec.current);
+      const targetRange = zoomed ? 4.4 : 7.8;
+      const targetBokeh = zoomed ? 10.2 : 8.8;
       const rangeUniform = dof.circleOfConfusionMaterial.uniforms.focusRange;
       rangeUniform.value = THREE.MathUtils.lerp(rangeUniform.value, targetRange, damp);
       dof.bokehScale = THREE.MathUtils.lerp(dof.bokehScale, targetBokeh, damp);
@@ -87,19 +89,19 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       <DepthOfField
         ref={dofRef}
         target={SIGN_STOPS[0].signFocus}
-        focusRange={4.2}
-        bokehScale={5.8}
-        height={720}
+        focusRange={7.8}
+        bokehScale={8.8}
+        height={1080}
       />
       <Bloom
-        intensity={0.55}
-        luminanceThreshold={0.78}
-        luminanceSmoothing={0.3}
+        intensity={0.58}
+        luminanceThreshold={0.84}
+        luminanceSmoothing={0.28}
         mipmapBlur
       />
-      <HueSaturation saturation={0.32} />
-      <BrightnessContrast brightness={-0.02} contrast={0.15} />
-      <Vignette offset={0.34} darkness={0.34} />
+      <HueSaturation saturation={0.18} />
+      <BrightnessContrast brightness={-0.01} contrast={0.12} />
+      <Vignette offset={0.34} darkness={0.26} />
     </EffectComposer>
   );
 }
@@ -134,38 +136,44 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
         <Canvas
           shadows
           style={{ width: '100%', height: '100%', display: 'block' }}
-          dpr={[1, 2]}
+          dpr={[1.5, 2.5]}
           camera={{
             position: SIGN_STOPS[0].camera.desktop.position,
             fov: SIGN_STOPS[0].camera.desktop.fov,
             near: 0.1,
-            far: 720,
+            far: 1500,
           }}
           gl={{
             antialias: true,
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.02,
+            toneMappingExposure: 1.04,
             powerPreference: 'high-performance',
+            precision: 'highp',
           }}
         >
           <Suspense fallback={null}>
-            <fogExp2 attach="fog" args={['#93d5ff', 0.0016]} />
-            <ambientLight intensity={0.65} color="#dbeafe" />
-            <hemisphereLight args={['#38bdf8', '#22c55e', 0.85]} />
+            <fogExp2 attach="fog" args={['#93d5ff', 0.0009]} />
+            <ambientLight intensity={0.68} color="#dbeafe" />
+            <hemisphereLight args={['#38bdf8', '#22c55e', 0.88]} />
             <directionalLight
               position={[14, 22, 12]}
-              intensity={2.6}
+              intensity={2.75}
               color="#fff4d6"
               castShadow
-              shadow-mapSize={[1024, 1024]}
+              shadow-mapSize={[2048, 2048]}
+              shadow-bias={-0.0003}
+              shadow-camera-left={-12}
+              shadow-camera-right={12}
+              shadow-camera-top={12}
+              shadow-camera-bottom={-12}
             />
-            <directionalLight position={[-12, 8, -10]} intensity={1.1} color="#38bdf8" />
-            <directionalLight position={[6, 4, -14]} intensity={0.9} color="#c084fc" />
+            <directionalLight position={[-12, 8, -10]} intensity={1.15} color="#fb923c" />
+            <directionalLight position={[6, 4, -14]} intensity={0.95} color="#c084fc" />
 
-            <Environment resolution={128}>
+            <Environment resolution={256}>
               <Lightformer
                 form="rect"
-                intensity={2.5}
+                intensity={2.4}
                 color="#bae6fd"
                 scale={[22, 10, 1]}
                 position={[0, 14, 0]}
@@ -173,15 +181,15 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
               />
               <Lightformer
                 form="circle"
-                intensity={3.5}
-                color="#fff3d6"
+                intensity={3.6}
+                color="#ffedd5"
                 scale={[9, 9, 1]}
                 position={[12, 12, -10]}
               />
               <Lightformer
                 form="rect"
                 intensity={1.5}
-                color="#c084fc"
+                color="#fb7185"
                 scale={[20, 10, 1]}
                 position={[-14, 4, -8]}
                 rotation={[0, Math.PI / 2, 0]}
@@ -198,6 +206,11 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
 
             <SkyDome motionEnabled={motionEnabled} />
             <CitySkyline motionEnabled={motionEnabled} />
+            <ProjectCarousel3D
+              scrollProgressRef={scrollProgressRef}
+              motionEnabled={motionEnabled}
+              onSelectStop={onSelectStop}
+            />
             <SignpostRig motionEnabled={motionEnabled} onSelectStop={onSelectStop} />
             <CameraAndEffects
               scrollProgressRef={scrollProgressRef}

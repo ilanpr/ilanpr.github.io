@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
 import {
   ArrowDown,
   Check,
@@ -80,13 +80,15 @@ export function App() {
   const activeStop = SIGN_STOPS[activeIndex];
 
   return (
-    <div ref={containerRef}>
-      <PortfolioCanvas
-        scrollProgressRef={scrollProgressRef}
-        isMobile={isMobile}
-        motionEnabled={motionEnabled}
-        onSelectStop={jumpToStop}
-      />
+    <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}>
+      <LayoutGroup>
+        <div ref={containerRef}>
+          <PortfolioCanvas
+            scrollProgressRef={scrollProgressRef}
+            isMobile={isMobile}
+            motionEnabled={motionEnabled}
+            onSelectStop={jumpToStop}
+          />
 
       {/* Minimal Top HUD */}
       <header className="hud-bar">
@@ -132,7 +134,6 @@ export function App() {
             aria-label="Portfolio Introduction"
           >
             <div className="hero-sky-title-wrap">
-              <span className="hero-sky-kicker">PORTFOLIO &amp; CV · SURABAYA &amp; MALANG</span>
               <h1 className="hero-sky-title">
                 <BlurText text="ILAN HAWWARI PRASOJO" motionEnabled={motionEnabled} />
               </h1>
@@ -141,27 +142,28 @@ export function App() {
               </p>
             </div>
 
-            <button type="button" className="hero-scroll-cue" onClick={() => jumpToStop(1)}>
-              <span>Scroll to explore signs</span>
-              <ArrowDown size={15} />
-            </button>
+            <div className="hero-sky-bottom">
+              <button type="button" className="hero-scroll-cue" onClick={() => jumpToStop(1)}>
+                <span>Scroll to explore</span>
+                <ArrowDown size={15} />
+              </button>
+            </div>
           </motion.section>
         )}
       </AnimatePresence>
 
-      {/* Stops 1-5: Floating Editorial Card */}
+      {/* Stops 1-5: Minimal Klook-simple Floating Editorial Card (zero nested cards or scrollbars) */}
       <AnimatePresence mode="wait">
         {activeIndex > 0 && (
           <div className="stage-card-layer">
             <SpotlightCard
               key={activeStop.id}
               className="stage-card"
-              initial={motionEnabled ? { opacity: 0, y: 18, scale: 0.98 } : { opacity: 1 }}
+              initial={motionEnabled ? { opacity: 0, y: 16, scale: 0.98 } : { opacity: 1 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={motionEnabled ? { opacity: 0, y: -14, scale: 0.98 } : { opacity: 0 }}
-              transition={{ duration: motionEnabled ? 0.28 : 0.01 }}
+              exit={motionEnabled ? { opacity: 0, y: -12, scale: 0.98 } : { opacity: 0 }}
+              transition={{ type: 'spring', bounce: 0, duration: motionEnabled ? 0.34 : 0.01 }}
             >
-              <p className="stage-card-kicker">{activeStop.eyebrow}</p>
               <h2 className="stage-card-title">
                 <BlurText text={activeStop.heading} motionEnabled={motionEnabled} />
               </h2>
@@ -275,7 +277,9 @@ export function App() {
 
       <MediaModal item={mediaItem} onClose={() => setMediaItem(null)} />
       <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
-    </div>
+        </div>
+      </LayoutGroup>
+    </MotionConfig>
   );
 }
 

@@ -11,20 +11,76 @@ export function BlurText({ text, className = '', motionEnabled = true, delay = 0
           style={{ display: 'inline-block', marginRight: idx === words.length - 1 ? 0 : '0.26em' }}
           initial={
             motionEnabled
-              ? { opacity: 0, filter: 'blur(10px)', y: 12 }
+              ? { opacity: 0, filter: 'blur(8px)', y: 18 }
               : { opacity: 1, filter: 'blur(0px)', y: 0 }
           }
           animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-          transition={{
-            duration: motionEnabled ? 0.45 : 0.01,
-            delay: motionEnabled ? delay + idx * 0.05 : 0,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          transition={
+            motionEnabled
+              ? { type: 'spring', bounce: 0.14, duration: 0.62, delay: delay + idx * 0.045 }
+              : { duration: 0.01 }
+          }
         >
           {word}
         </motion.span>
       ))}
     </span>
+  );
+}
+
+export function TiltedCard({
+  children,
+  className = '',
+  maxTilt = 10,
+  scaleOnHover = 1.03,
+  motionEnabled = true,
+  ...rest
+}) {
+  const cardRef = useRef(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovering: false });
+
+  const onMove = (e) => {
+    if (!cardRef.current || !motionEnabled) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * maxTilt * 2,
+      ry: (px - 0.5) * maxTilt * 2,
+      gx: px * 100,
+      gy: py * 100,
+      hovering: true,
+    });
+  };
+
+  const onLeave = () => {
+    setTilt((prev) => ({ ...prev, rx: 0, ry: 0, hovering: false }));
+  };
+
+  return (
+    <motion.div
+      ref={cardRef}
+      className={`rb-tilted-card ${className}`}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      animate={{
+        rotateX: tilt.rx,
+        rotateY: tilt.ry,
+        scale: tilt.hovering && motionEnabled ? scaleOnHover : 1,
+      }}
+      transition={{ type: 'spring', stiffness: 320, damping: 24, mass: 0.6 }}
+      style={{
+        transformPerspective: 950,
+        transformStyle: 'preserve-3d',
+        '--glare-x': `${tilt.gx}%`,
+        '--glare-y': `${tilt.gy}%`,
+        '--glare-opacity': tilt.hovering ? 1 : 0,
+      }}
+      {...rest}
+    >
+      <div className="rb-tilted-glare" aria-hidden="true" />
+      {children}
+    </motion.div>
   );
 }
 
@@ -73,11 +129,14 @@ export function DockNav({ stops, activeIndex, onSelect, motionEnabled = true }) 
       {stops.map((stop, idx) => {
         const isActive = idx === activeIndex;
         return (
-          <button
+          <motion.button
             key={stop.id}
             type="button"
             className={`hud-pill ${isActive ? 'is-active' : ''}`}
             onClick={() => onSelect(idx)}
+            whileHover={motionEnabled ? { scale: 1.07 } : undefined}
+            whileTap={motionEnabled ? { scale: 0.96 } : undefined}
+            transition={{ type: 'spring', stiffness: 460, damping: 28 }}
           >
             {isActive && (
               <motion.span
@@ -91,7 +150,7 @@ export function DockNav({ stops, activeIndex, onSelect, motionEnabled = true }) 
               />
             )}
             <span className="hud-pill-label">{stop.label}</span>
-          </button>
+          </motion.button>
         );
       })}
     </nav>

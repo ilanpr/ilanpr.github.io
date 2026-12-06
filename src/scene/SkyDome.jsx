@@ -46,33 +46,35 @@ const fragmentShader = /* glsl */ `
     vec3 dir = normalize(vWorldDirection);
     float h = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
 
-    // Rich, saturated sky palette (no pale washout)
-    vec3 zenith = vec3(0.06, 0.30, 0.90);
-    vec3 midSky = vec3(0.11, 0.58, 0.99);
-    vec3 cyanGlow = vec3(0.08, 0.82, 0.98);
-    vec3 orchid = vec3(0.62, 0.36, 0.95);
-    vec3 warmCoral = vec3(1.00, 0.52, 0.42);
-    vec3 horizon = vec3(0.84, 0.88, 0.98);
+    // Radial bright azure-sunlit center aperture framed by swirling crimson-red, tangerine-orange & violet-plum outer aura
+    vec3 centerSky = vec3(0.56, 0.85, 1.00);
+    vec3 creamSun = vec3(1.00, 0.96, 0.88);
+    vec3 vibrantRed = vec3(0.95, 0.25, 0.34);
+    vec3 warmOrange = vec3(1.00, 0.56, 0.22);
+    vec3 richPlum = vec3(0.62, 0.24, 0.84);
 
-    float flowA = sin(dir.x * 2.6 + dir.y * 2.0 + uTime * 0.36) * 0.5 + 0.5;
-    float flowB = cos(dir.z * 2.2 - dir.x * 1.8 + uTime * 0.26) * 0.5 + 0.5;
-    float swirl = fbm(dir.xy * 1.5 + vec2(uTime * 0.045, -uTime * 0.03));
+    // Distance from central aperture facing the camera (-Z slightly above horizon)
+    vec2 skyPlane = dir.xy - vec2(0.02, 0.26);
+    float radial = length(skyPlane);
+    float angle = atan(skyPlane.y, skyPlane.x);
+    float swirl = sin(angle * 2.0 + radial * 5.0 - uTime * 0.28) * 0.5 + 0.5;
+    float noiseRibbon = fbm(dir.xy * 2.1 + vec2(uTime * 0.03, -uTime * 0.02));
 
-    vec3 sky = mix(horizon, midSky, smoothstep(0.30, 0.62, h));
-    sky = mix(sky, zenith, smoothstep(0.58, 0.95, h));
+    vec3 sky = mix(creamSun, centerSky, smoothstep(0.08, 0.44, radial));
 
-    // Vibrant animated gradient bands
-    sky = mix(sky, cyanGlow, flowA * swirl * 0.36 * smoothstep(0.25, 0.85, h));
-    sky = mix(sky, orchid, flowB * (1.0 - swirl) * 0.24 * smoothstep(0.28, 0.80, h));
-    sky = mix(sky, warmCoral, (1.0 - smoothstep(0.20, 0.50, h)) * 0.42);
+    // Swirling red -> orange -> plum aurora arcs framing the outer left, right & upper sky
+    vec3 auraCol = mix(vibrantRed, warmOrange, swirl * 0.72 + noiseRibbon * 0.28);
+    auraCol = mix(auraCol, richPlum, smoothstep(0.15, 0.9, cos(angle - 0.6) * 0.5 + 0.5) * 0.72);
 
-    // Warm sun halo upper-right
-    vec3 sunDir = normalize(vec3(0.55, 0.42, -0.72));
+    float outerMask = smoothstep(0.32, 0.86, radial + (noiseRibbon - 0.5) * 0.18);
+    sky = mix(sky, auraCol, outerMask * 0.86);
+
+    // Soft bright sun halo upper-center-right
+    vec3 sunDir = normalize(vec3(0.28, 0.42, -0.86));
     float sunAmt = max(dot(dir, sunDir), 0.0);
-    sky += vec3(1.0, 0.95, 0.84) * pow(sunAmt, 14.0) * 0.42;
-    sky += vec3(0.75, 0.92, 1.0) * pow(sunAmt, 4.0) * 0.16;
+    sky += creamSun * pow(sunAmt, 10.0) * 0.44;
 
-    // Crisp bright clouds with cool cobalt undersides
+    // Paintery sunlit white clouds catching subtle peach-amber undersides
     if (dir.y > -0.14) {
       vec2 cloudUv = dir.xz / (max(dir.y, 0.06) + 0.25);
       cloudUv = cloudUv * 0.65 + vec2(uTime * 0.022, -uTime * 0.012);
@@ -80,8 +82,8 @@ const fragmentShader = /* glsl */ `
       float n2 = fbm(cloudUv * 2.2 - vec2(uTime * 0.014, 0.0));
       float cloud = smoothstep(0.42, 0.74, n1 * 0.68 + n2 * 0.32);
       float horizonFade = smoothstep(-0.10, 0.30, dir.y);
-      vec3 cloudColor = mix(vec3(0.86, 0.93, 1.0), vec3(1.0), pow(sunAmt, 2.0) * 0.5 + 0.5);
-      sky = mix(sky, cloudColor, cloud * horizonFade * 0.88);
+      vec3 cloudColor = mix(vec3(1.0, 0.89, 0.88), vec3(1.0), pow(sunAmt, 2.0) * 0.5 + 0.5);
+      sky = mix(sky, cloudColor, cloud * horizonFade * 0.84);
     }
 
     gl_FragColor = vec4(sky, 1.0);
@@ -105,7 +107,7 @@ export function SkyDome({ motionEnabled = true }) {
   });
 
   return (
-    <mesh scale={[540, 540, 540]} frustumCulled={false}>
+    <mesh scale={[1150, 1150, 1150]} frustumCulled={false}>
       <sphereGeometry args={[1, 48, 32]} />
       <shaderMaterial
         ref={materialRef}

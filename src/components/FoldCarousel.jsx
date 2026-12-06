@@ -14,6 +14,42 @@ export function FoldCarousel({ items, mode = 'engineering', motionEnabled = true
 
   return (
     <div className="fold-carousel">
+      {/* 21st.dev-style Expanding Flex Strip for visual design works */}
+      {mode === 'design' && (
+        <div className="flex-expand-strip" role="tablist" aria-label="Design previews">
+          {items.map((item, i) => {
+            const isActive = i === index;
+            const thumbSrc = item.type === 'video' ? item.poster : item.thumb || item.src;
+            return (
+              <motion.button
+                key={item.id}
+                type="button"
+                layout={motionEnabled}
+                onClick={() => {
+                  setDirection(i > index ? 1 : -1);
+                  setIndex(i);
+                }}
+                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                className={`flex-expand-item ${isActive ? 'is-expanded' : ''}`}
+                aria-selected={isActive}
+              >
+                <img src={thumbSrc} alt={item.title} className="flex-expand-img" />
+                <div className="flex-expand-scrim" aria-hidden="true" />
+                {isActive && (
+                  <motion.span
+                    initial={motionEnabled ? { opacity: 0, y: 6 } : { opacity: 1 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex-expand-label"
+                  >
+                    {item.title}
+                  </motion.span>
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="fold-stage">
         <div className="fold-fan fold-fan-left" aria-hidden="true" />
         <div className="fold-fan fold-fan-right" aria-hidden="true" />

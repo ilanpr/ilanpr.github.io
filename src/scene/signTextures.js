@@ -18,51 +18,63 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.roundRect(x, y, w, h, r);
 }
 
-export function createArrowTexture({ bg, fg, label, sublabel, align = 'left' }) {
-  return makeCanvas(1024, 256, (ctx, w, h) => {
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+export function createArrowTexture({ fg, label, sublabel, align = 'left' }) {
+  const drawRelief = (ctx, w, h, color) => {
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
 
-    // Subtle specular sheen band
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, 'rgba(255,255,255,0.28)');
-    grad.addColorStop(0.5, 'rgba(255,255,255,0)');
-    grad.addColorStop(1, 'rgba(0,0,0,0.08)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+    // Baked-in perimeter relief channel matching molded arrow chevron silhouette
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(22, 22);
+    ctx.lineTo(w - 110, 22);
+    ctx.lineTo(w - 22, h / 2);
+    ctx.lineTo(w - 110, h - 22);
+    ctx.lineTo(22, h - 22);
+    ctx.closePath();
+    ctx.stroke();
 
-    ctx.fillStyle = fg;
     ctx.textBaseline = 'middle';
     ctx.textAlign = align;
-    const xPos = align === 'left' ? 76 : align === 'right' ? w - 76 : w / 2;
+    const xPos = align === 'left' ? 70 : align === 'right' ? w - 70 : w / 2;
 
-    // 2D vector emblem badge on the arrow
     if (align === 'left') {
       ctx.save();
-      ctx.strokeStyle = fg;
-      ctx.lineWidth = 10;
+      ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.arc(w - 130, h / 2, 42, 0, Math.PI * 2);
+      ctx.arc(w - 148, h / 2, 40, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = fg;
-      ctx.font = '800 38px "JetBrains Mono", monospace';
+      ctx.font = '800 36px "Allo", "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(label.includes('AIoT') ? '</>' : '▶', w - 130, h / 2 + 2);
+      ctx.fillText(label.includes('AIoT') ? '</>' : '▶', w - 148, h / 2 + 2);
       ctx.restore();
     }
 
     if (sublabel) {
-      ctx.font = '800 54px "Plus Jakarta Sans", "Inter", sans-serif';
+      ctx.font = '800 52px "Allo", "Plus Jakarta Sans", sans-serif';
       ctx.fillText(label, xPos, h * 0.42);
-      ctx.font = '700 32px "Space Grotesk", sans-serif';
-      ctx.globalAlpha = 0.85;
+      ctx.font = '700 30px "Allo", "Space Grotesk", sans-serif';
       ctx.fillText(sublabel, xPos, h * 0.72);
-      ctx.globalAlpha = 1;
     } else {
-      ctx.font = '800 58px "Plus Jakarta Sans", "Inter", sans-serif';
-      ctx.fillText(label, xPos, h * 0.52);
+      ctx.font = '800 56px "Allo", "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(label, xPos, h * 0.51);
     }
+  };
+
+  const map = makeCanvas(1024, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    drawRelief(ctx, w, h, fg);
   });
+
+  const bumpMap = makeCanvas(1024, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, w, h);
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 4;
+    drawRelief(ctx, w, h, '#ffffff');
+  });
+
+  return { map, bumpMap };
 }
 
 export function createStreetSignTexture() {
@@ -215,43 +227,38 @@ export function createOvalCrestTexture() {
 
 export function createCvBadgeTexture() {
   return makeCanvas(1024, 640, (ctx, w, h) => {
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#c4b5fd');
-    grad.addColorStop(1, '#93c5fd');
-    ctx.fillStyle = grad;
+    // Crisp brushed ivory-cream enamel plaque (matches municipal street signage family, zero pastel AI gradients)
+    ctx.fillStyle = '#f8fafc';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 18;
-    roundRect(ctx, 28, 28, w - 56, h - 56, 72);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, 128);
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 14;
+    roundRect(ctx, 24, 24, w - 48, h - 48, 54);
     ctx.stroke();
 
-    // 2D vector 4-point sparkle accents
-    const drawSparkle = (cx, cy, r) => {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - r);
-      ctx.quadraticCurveTo(cx, cy, cx + r, cy);
-      ctx.quadraticCurveTo(cx, cy, cx, cy + r);
-      ctx.quadraticCurveTo(cx, cy, cx - r, cy);
-      ctx.quadraticCurveTo(cx, cy, cx, cy - r);
-      ctx.fill();
-    };
-    drawSparkle(128, 130, 32);
-    drawSparkle(w - 128, h - 130, 26);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 34px "JetBrains Mono", monospace';
+    ctx.fillText('CREDENTIALS', 64, 72);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#93c5fd';
+    ctx.fillText('ITS 2024', w - 64, 72);
 
     ctx.fillStyle = '#0f172a';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '800 84px "Space Grotesk", sans-serif';
-    ctx.fillText('EXPERIENCE', w / 2, h * 0.38);
-    ctx.fillStyle = '#312e81';
-    ctx.font = '800 86px "Space Grotesk", sans-serif';
-    ctx.fillText('& FULL CV', w / 2, h * 0.60);
+    ctx.font = '800 88px "Space Grotesk", sans-serif';
+    ctx.fillText('EXPERIENCE', w / 2, h * 0.48);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = '800 76px "Space Grotesk", sans-serif';
+    ctx.fillText('CURRICULUM VITAE', w / 2, h * 0.69);
 
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '700 32px "JetBrains Mono", monospace';
-    ctx.fillText('HIMATEKKOM · MAGE12 · ITS', w / 2, h * 0.80);
+    ctx.fillStyle = '#475569';
+    ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('HIMATEKKOM ITS & MAGE12 SIDECOMP', w / 2, h * 0.86);
   });
 }
 

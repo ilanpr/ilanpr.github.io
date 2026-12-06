@@ -92,6 +92,63 @@ export const SIGN_STOPS = [
   },
 ];
 
+export const SHOWCASE_CARDS = [
+  {
+    id: 'card-about',
+    stopIndex: 1,
+    title: 'Ilan Hawwari Prasojo',
+    subtitle: 'Computer Engineering · ITS',
+    image: '/assets/ilan-portrait.webp',
+    accent: '#2563eb',
+    tag: 'About',
+  },
+  {
+    id: 'card-engineering',
+    stopIndex: 2,
+    title: 'Systems & Explainer Motion',
+    subtitle: 'AEROSENSE · Spots · C++',
+    image: '/assets/laptop-explainer-poster.webp',
+    accent: '#eab308',
+    tag: 'Engineering',
+  },
+  {
+    id: 'card-anakonda',
+    stopIndex: 3,
+    title: 'Anakonda Visual Recap',
+    subtitle: 'HIMATEKKOM ITS Media',
+    image: '/assets/anakonda-recap.webp',
+    accent: '#1d4ed8',
+    tag: 'Design',
+  },
+  {
+    id: 'card-benchmark',
+    stopIndex: 3,
+    title: 'ITS Benchmark Recap',
+    subtitle: 'Editorial Grid & Print',
+    image: '/assets/benchmark-recap.webp',
+    accent: '#0284c7',
+    tag: 'Editorial',
+  },
+  {
+    id: 'card-risprof',
+    stopIndex: 4,
+    title: 'Risprof Center Visuals',
+    subtitle: 'Campaign & Publication',
+    image: '/assets/risprof-center.webp',
+    accent: '#7c3aed',
+    tag: 'Experience',
+  },
+  {
+    id: 'card-music',
+    stopIndex: 5,
+    title: 'Music Player Motion UI',
+    subtitle: 'Interactive Audio Study',
+    image: '/assets/music-player-poster.webp',
+    accent: '#10b981',
+    tag: 'Contact',
+  },
+];
+
 export const PROJECTS = {
   engineering: [
     {
