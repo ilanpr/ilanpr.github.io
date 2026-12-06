@@ -72,10 +72,10 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
     if (dofRef.current && dofRef.current.target) {
       const dof = dofRef.current;
       dof.target.copy(focusVec.current);
-      // Heavy optical background blur whenever zoomed in or moving away from Stop 0
+      // Blur background buildings into soft bokeh at Stop 0 too, and even stronger when zoomed in
       const zoomed = scrollProgressRef.current > 0.05;
-      const targetRange = zoomed ? 1.35 : 8.5;
-      const targetBokeh = zoomed ? 10.5 : 2.8;
+      const targetRange = zoomed ? 1.15 : 4.2;
+      const targetBokeh = zoomed ? 11.5 : 5.8;
       const rangeUniform = dof.circleOfConfusionMaterial.uniforms.focusRange;
       rangeUniform.value = THREE.MathUtils.lerp(rangeUniform.value, targetRange, damp);
       dof.bokehScale = THREE.MathUtils.lerp(dof.bokehScale, targetBokeh, damp);
@@ -87,8 +87,8 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       <DepthOfField
         ref={dofRef}
         target={SIGN_STOPS[0].signFocus}
-        focusRange={8.5}
-        bokehScale={2.8}
+        focusRange={4.2}
+        bokehScale={5.8}
         height={720}
       />
       <Bloom

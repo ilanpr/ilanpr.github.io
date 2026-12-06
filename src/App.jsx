@@ -19,6 +19,7 @@ import { PortfolioCanvas } from './scene/PortfolioCanvas.jsx';
 import { FoldCarousel } from './components/FoldCarousel.jsx';
 import { MediaModal } from './components/MediaModal.jsx';
 import { CvModal } from './components/CvModal.jsx';
+import { BlurText, DockNav, SpotlightCard } from './components/ReactBitsUI.jsx';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -94,18 +95,12 @@ export function App() {
           <span>Ilan Prasojo</span>
         </button>
 
-        <nav className="hud-nav" aria-label="Signpost chapters">
-          {SIGN_STOPS.map((stop, idx) => (
-            <button
-              key={stop.id}
-              type="button"
-              className={`hud-pill ${idx === activeIndex ? 'is-active' : ''}`}
-              onClick={() => jumpToStop(idx)}
-            >
-              {stop.label}
-            </button>
-          ))}
-        </nav>
+        <DockNav
+          stops={SIGN_STOPS}
+          activeIndex={activeIndex}
+          onSelect={jumpToStop}
+          motionEnabled={motionEnabled}
+        />
 
         <div className="hud-actions">
           <button
@@ -138,7 +133,9 @@ export function App() {
           >
             <div className="hero-sky-title-wrap">
               <span className="hero-sky-kicker">PORTFOLIO &amp; CV · SURABAYA &amp; MALANG</span>
-              <h1 className="hero-sky-title">ILAN HAWWARI PRASOJO</h1>
+              <h1 className="hero-sky-title">
+                <BlurText text="ILAN HAWWARI PRASOJO" motionEnabled={motionEnabled} />
+              </h1>
               <p className="hero-sky-sub">
                 Computer Engineering at ITS · Embedded Systems, Software &amp; Visual Design
               </p>
@@ -156,7 +153,7 @@ export function App() {
       <AnimatePresence mode="wait">
         {activeIndex > 0 && (
           <div className="stage-card-layer">
-            <motion.article
+            <SpotlightCard
               key={activeStop.id}
               className="stage-card"
               initial={motionEnabled ? { opacity: 0, y: 18, scale: 0.98 } : { opacity: 1 }}
@@ -165,7 +162,9 @@ export function App() {
               transition={{ duration: motionEnabled ? 0.28 : 0.01 }}
             >
               <p className="stage-card-kicker">{activeStop.eyebrow}</p>
-              <h2 className="stage-card-title">{activeStop.heading}</h2>
+              <h2 className="stage-card-title">
+                <BlurText text={activeStop.heading} motionEnabled={motionEnabled} />
+              </h2>
               <p className="stage-card-summary">{activeStop.summary}</p>
 
               {activeStop.id === 'about' && (
@@ -262,7 +261,7 @@ export function App() {
                   ))}
                 </div>
               )}
-            </motion.article>
+            </SpotlightCard>
           </div>
         )}
       </AnimatePresence>

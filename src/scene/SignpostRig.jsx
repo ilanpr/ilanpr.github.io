@@ -193,8 +193,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
   return (
     <group ref={groupRef} name="signpost-rig" position={[0, 0, 0]}>
       {/* Main brushed aluminum pole */}
-      <mesh position={[0, 3.6, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.14, 0.195, 10.6, 48]} />
+      <mesh position={[0, 3.0, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.14, 0.195, 9.4, 48]} />
         <meshStandardMaterial
           color="#d8e0ec"
           metalness={0.86}
@@ -205,11 +205,11 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </mesh>
 
       {/* Stepped architectural pole collars & cast-iron base */}
-      <mesh position={[0, -1.3, 0]}>
+      <mesh position={[0, -1.45, 0]}>
         <cylinderGeometry args={[0.26, 0.34, 0.9, 36]} />
         <meshStandardMaterial color="#475569" metalness={0.82} roughness={0.35} />
       </mesh>
-      {[8.4, 6.4, 4.5, 2.5].map((y, idx) => (
+      {[7.45, 5.95, 4.15, 2.35].map((y, idx) => (
         <mesh key={idx} position={[0, y, 0]}>
           <torusGeometry args={[0.165, 0.024, 16, 36]} />
           <meshStandardMaterial color="#64748b" metalness={0.9} roughness={0.22} />
@@ -217,11 +217,11 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       ))}
 
       {/* Pole top cap & sculpted starburst finial with tilted orbital ring */}
-      <mesh position={[0, 8.92, 0]}>
+      <mesh position={[0, 7.72, 0]}>
         <cylinderGeometry args={[0.19, 0.15, 0.14, 36]} />
         <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.2} />
       </mesh>
-      <group position={[0, 9.3, 0]}>
+      <group position={[0, 8.1, 0]}>
         <mesh rotation={[0, 0.4, 0]}>
           <octahedronGeometry args={[0.26, 0]} />
           <meshStandardMaterial
@@ -245,23 +245,23 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* Wrapped urban decals on the pole */}
-      <mesh position={[0, 6.28, 0]}>
-        <cylinderGeometry args={[0.152, 0.152, 0.18, 36]} />
+      <mesh position={[0, 5.05, 0]}>
+        <cylinderGeometry args={[0.156, 0.156, 0.16, 36]} />
         <meshStandardMaterial color="#38bdf8" roughness={0.26} />
       </mesh>
-      <mesh position={[0, 5.1, 0]}>
-        <cylinderGeometry args={[0.162, 0.162, 0.16, 36]} />
+      <mesh position={[0, 4.02, 0]}>
+        <cylinderGeometry args={[0.164, 0.164, 0.16, 36]} />
         <meshStandardMaterial color="#f472b6" roughness={0.28} />
       </mesh>
-      <mesh position={[0, 3.25, 0]}>
-        <cylinderGeometry args={[0.172, 0.172, 0.18, 36]} />
+      <mesh position={[0, 2.52, 0]}>
+        <cylinderGeometry args={[0.172, 0.172, 0.16, 36]} />
         <meshStandardMaterial color="#fde047" roughness={0.3} />
       </mesh>
 
       {/* TOP DIRECTIONAL ARROWS */}
-      <group position={[0, 8.15, 0]} rotation={[0, -0.58, 0.04]} onClick={handleClick(1)}>
-        <IronConnectionBar y={0} reach={0.36} dualRail={false} />
-        <group position={[0.16, 0, 0.28]} rotation={[0, Math.PI, 0]}>
+      <group position={[0, 7.15, 0]} rotation={[0, -0.58, 0.04]} onClick={handleClick(1)}>
+        <IronConnectionBar y={0} reach={0.28} dualRail={false} />
+        <group position={[0.14, 0, 0.22]} rotation={[0, Math.PI, 0]}>
           <mesh geometry={geometries.arrow} castShadow>
             <meshStandardMaterial color="#dfaef0" roughness={0.28} metalness={0.16} />
           </mesh>
@@ -272,9 +272,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      <group position={[0, 7.68, 0]} rotation={[0, 0.52, 0.03]} onClick={handleClick(2)}>
-        <IronConnectionBar y={0} reach={0.36} dualRail={false} />
-        <group position={[0.16, 0, 0.28]}>
+      <group position={[0, 6.75, 0]} rotation={[0, 0.52, 0.03]} onClick={handleClick(2)}>
+        <IronConnectionBar y={0} reach={0.28} dualRail={false} />
+        <group position={[0.14, 0, 0.22]}>
           <mesh geometry={geometries.arrow} castShadow>
             <meshStandardMaterial color="#2b86ff" roughness={0.28} metalness={0.16} />
           </mesh>
@@ -285,9 +285,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      <group position={[0, 7.18, 0]} rotation={[0, 1.42, -0.04]} onClick={handleClick(3)}>
-        <IronConnectionBar y={0} reach={0.36} dualRail={false} />
-        <group position={[0.16, 0, 0.28]}>
+      <group position={[0, 6.35, 0]} rotation={[0, 1.42, -0.04]} onClick={handleClick(3)}>
+        <IronConnectionBar y={0} reach={0.28} dualRail={false} />
+        <group position={[0.14, 0, 0.22]}>
           <mesh geometry={geometries.arrow} castShadow>
             <meshStandardMaterial color="#f8fbff" roughness={0.24} metalness={0.1} />
           </mesh>
@@ -299,13 +299,13 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 1: ROUNDED ENAMEL STREET SIGN + SUNBURST CREST wrapped at -44 deg */}
-      <group position={[0, 6.0, 0]} rotation={[0, -0.76, 0]} onClick={handleClick(1)}>
-        <IronConnectionBar y={0} reach={1.18} />
-        <group position={[0, 0, 1.24]} rotation={[0, 0, 0.03]}>
+      <group position={[0, 5.55, 0]} rotation={[0, -0.76, 0]} onClick={handleClick(1)}>
+        <IronConnectionBar y={0} reach={0.56} />
+        <group position={[0, 0, 0.62]} rotation={[0, 0, 0.03]}>
           <RoundedBox args={[2.22, 0.78, 0.12]} radius={0.08} smoothness={8} castShadow receiveShadow>
             <meshPhysicalMaterial color="#1e293b" roughness={0.26} metalness={0.55} clearcoat={0.7} />
           </RoundedBox>
-          <mesh position={[0, 0.42, -0.03]}>
+          <mesh position={[0, 0.37, -0.02]}>
             <cylinderGeometry args={[0.35, 0.35, 0.05, 24, 1, false, -Math.PI / 2, Math.PI]} />
             <meshStandardMaterial color="#fde047" roughness={0.3} />
           </mesh>
@@ -317,9 +317,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 2: YELLOW ROUTE-MAP BOARD wrapped at +54 deg */}
-      <group position={[0, 4.72, 0]} rotation={[0, 0.94, 0]} onClick={handleClick(2)}>
-        <IronConnectionBar y={0} reach={1.18} />
-        <group position={[0, 0, 1.24]} rotation={[0, 0, -0.03]}>
+      <group position={[0, 4.55, 0]} rotation={[0, 0.94, 0]} onClick={handleClick(2)}>
+        <IronConnectionBar y={0} reach={0.58} />
+        <group position={[0, 0, 0.64]} rotation={[0, 0, -0.03]}>
           <RoundedBox args={[2.08, 1.14, 0.12]} radius={0.11} smoothness={8} castShadow receiveShadow>
             <meshPhysicalMaterial color="#f5e68e" roughness={0.26} metalness={0.16} clearcoat={0.65} />
           </RoundedBox>
@@ -335,9 +335,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 3: BEVELED INDIGO OVAL CREST wrapped at -108 deg */}
-      <group position={[0, 3.68, 0]} rotation={[0, -1.88, 0]} onClick={handleClick(3)}>
-        <IronConnectionBar y={0} reach={1.12} />
-        <group position={[0, 0, 1.18]} rotation={[0, 0, 0.04]}>
+      <group position={[0, 3.65, 0]} rotation={[0, -1.88, 0]} onClick={handleClick(3)}>
+        <IronConnectionBar y={0} reach={0.56} />
+        <group position={[0, 0, 0.62]} rotation={[0, 0, 0.04]}>
           <mesh scale={[1.34, 0.82, 1]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.74, 0.74, 0.12, 64]} />
             <meshPhysicalMaterial color="#18213a" roughness={0.22} metalness={0.3} clearcoat={0.8} />
@@ -353,10 +353,10 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      {/* STOP 4: SCULPTED ROUNDED PILL CV BADGE wrapped at +125 deg (clean matching geometry) */}
-      <group position={[0, 2.75, 0]} rotation={[0, 2.18, 0]} onClick={handleClick(4)}>
-        <IronConnectionBar y={0} reach={1.08} />
-        <group position={[0, 0, 1.14]} rotation={[0, 0, -0.03]}>
+      {/* STOP 4: SCULPTED ROUNDED PILL CV BADGE wrapped at +125 deg */}
+      <group position={[0, 2.85, 0]} rotation={[0, 2.18, 0]} onClick={handleClick(4)}>
+        <IronConnectionBar y={0} reach={0.54} />
+        <group position={[0, 0, 0.6]} rotation={[0, 0, -0.03]}>
           <RoundedBox args={[1.68, 1.02, 0.14]} radius={0.2} smoothness={8} castShadow receiveShadow>
             <meshPhysicalMaterial
               color="#c7bdf8"
@@ -374,9 +374,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 5: HORIZONTAL SIDE-BY-SIDE 3-LIGHT TRAFFIC SIGNAL wrapped at +20 deg */}
-      <group position={[0, 1.55, 0]} rotation={[0, 0.34, 0]} onClick={handleClick(5)}>
-        <IronConnectionBar y={0} reach={1.02} />
-        <group position={[0.42, 0, 1.08]} rotation={[0, 0, -0.04]}>
+      <group position={[0, 1.78, 0]} rotation={[0, 0.34, 0]} onClick={handleClick(5)}>
+        <IronConnectionBar y={0} reach={0.52} />
+        <group position={[0.26, 0, 0.64]} rotation={[0, 0, -0.04]}>
           <RoundedBox args={[2.22, 0.86, 0.5]} radius={0.16} smoothness={8} castShadow receiveShadow>
             <meshStandardMaterial color="#1e222b" roughness={0.44} metalness={0.55} />
           </RoundedBox>
