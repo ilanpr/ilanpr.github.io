@@ -76,11 +76,11 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
 
     if (dofRef.current && dofRef.current.target) {
       const dof = dofRef.current;
-      // Keep the entire foreground signpost (z=-0.5..+0.6) tack-sharp with zero CoC ghosting while blurring distant skyline (18m-55m away) into creamy bokeh
-      focusVec.current.z = zoomed ? 0.25 : -0.4;
+      // Anchor focus evenly between foreground signs (+0.4) and spiral cards (-3.0) so BOTH stay crisp while distant city blurs richly
+      focusVec.current.z = zoomed ? -0.9 : -1.1;
       dof.target.copy(focusVec.current);
-      const targetRange = zoomed ? 7.2 : 9.2;
-      const targetBokeh = zoomed ? 5.8 : 4.8;
+      const targetRange = zoomed ? 8.2 : 10.2;
+      const targetBokeh = zoomed ? 12.0 : 8.8;
       const rangeUniform = dof.circleOfConfusionMaterial.uniforms.focusRange;
       rangeUniform.value = THREE.MathUtils.lerp(rangeUniform.value, targetRange, damp);
       dof.bokehScale = THREE.MathUtils.lerp(dof.bokehScale, targetBokeh, damp);
@@ -99,21 +99,21 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
     <EffectComposer multisampling={4}>
       <DepthOfField
         ref={dofRef}
-        target={SIGN_STOPS[0].signFocus}
-        focusRange={9.2}
-        bokehScale={4.8}
-        height={1080}
+        target={[0, 5.1, -1.1]}
+        focusRange={10.2}
+        bokehScale={8.8}
+        height={480}
       />
       <Bloom
-        intensity={0.38}
-        luminanceThreshold={1.12}
-        luminanceSmoothing={0.24}
+        intensity={0.58}
+        luminanceThreshold={0.96}
+        luminanceSmoothing={0.32}
         mipmapBlur
       />
       <FisheyeLens ref={fisheyeRef} strength={0.18} />
       <HueSaturation saturation={0.18} />
-      <BrightnessContrast brightness={-0.015} contrast={0.1} />
-      <Vignette offset={0.34} darkness={0.26} />
+      <BrightnessContrast brightness={-0.01} contrast={0.08} />
+      <Vignette offset={0.38} darkness={0.2} />
     </EffectComposer>
   );
 }
@@ -164,19 +164,20 @@ export function PortfolioCanvas({
           gl={{
             antialias: true,
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 0.9,
+            toneMappingExposure: 0.94,
             powerPreference: 'high-performance',
             precision: 'highp',
           }}
         >
           <Suspense fallback={null}>
-            <fogExp2 attach="fog" args={['#93c5fd', 0.00085]} />
-            <ambientLight intensity={0.36} color="#fff1e6" />
-            <hemisphereLight args={['#60a5fa', '#22c55e', 0.52]} />
+            {/* Ultra-light distant haze so skyline hues and bokeh orbs remain vivid */}
+            <fogExp2 attach="fog" args={['#93c5fd', 0.00055]} />
+            <ambientLight intensity={0.48} color="#eef6ff" />
+            <hemisphereLight args={['#a5d8ff', '#e2e8f0', 0.88]} />
             <directionalLight
-              position={[14, 22, 12]}
-              intensity={1.55}
-              color="#ffe8b8"
+              position={[12, 20, 14]}
+              intensity={1.35}
+              color="#fffaf0"
               castShadow
               shadow-mapSize={[2048, 2048]}
               shadow-bias={-0.0004}
@@ -185,47 +186,45 @@ export function PortfolioCanvas({
               shadow-camera-top={12}
               shadow-camera-bottom={-12}
             />
-            <directionalLight position={[-12, 8, -10]} intensity={0.9} color="#fb923c" />
-            <directionalLight position={[6, 4, -14]} intensity={0.75} color="#a855f7" />
-            {/* Front studio fill light illuminating all signpost faces & engraved lettering from camera side */}
-            <directionalLight position={[-3.5, 3.2, 16]} intensity={0.72} color="#fff7ed" />
-            <pointLight position={[2.2, 5.2, 7.5]} intensity={3.2} distance={20} decay={1.6} color="#fffbf2" />
+            <directionalLight position={[-12, 10, 8]} intensity={0.78} color="#bae6fd" />
+            <directionalLight position={[10, 3, -12]} intensity={0.62} color="#f5d0fe" />
+            <directionalLight position={[-2.5, 4.5, 16]} intensity={0.62} color="#ffffff" />
 
             <Environment resolution={256}>
               <Lightformer
                 form="rect"
-                intensity={1.15}
-                color="#fff7ed"
-                scale={[22, 14, 1]}
-                position={[0, 4, 15]}
+                intensity={1.2}
+                color="#ffffff"
+                scale={[26, 16, 1]}
+                position={[0, 6, 16]}
               />
               <Lightformer
                 form="rect"
-                intensity={1.1}
+                intensity={1.35}
                 color="#bae6fd"
-                scale={[22, 10, 1]}
-                position={[0, 14, 0]}
+                scale={[26, 14, 1]}
+                position={[0, 16, 0]}
                 rotation={[Math.PI / 2, 0, 0]}
               />
               <Lightformer
                 form="circle"
                 intensity={1.5}
-                color="#ffedd5"
-                scale={[9, 9, 1]}
-                position={[12, 12, -10]}
+                color="#fef9c3"
+                scale={[10, 10, 1]}
+                position={[-12, 14, 10]}
               />
               <Lightformer
                 form="rect"
-                intensity={0.9}
-                color="#fb7185"
+                intensity={0.95}
+                color="#e9d5ff"
                 scale={[20, 10, 1]}
-                position={[-14, 4, -8]}
-                rotation={[0, Math.PI / 2, 0]}
+                position={[14, 4, -8]}
+                rotation={[0, -Math.PI / 2, 0]}
               />
               <Lightformer
                 form="rect"
                 intensity={0.85}
-                color="#86efac"
+                color="#dcfce7"
                 scale={[24, 12, 1]}
                 position={[0, -8, 0]}
                 rotation={[-Math.PI / 2, 0, 0]}

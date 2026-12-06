@@ -124,7 +124,7 @@ export function RollingCounter({ value, className = '', motionEnabled = true }) 
   );
 }
 
-/* Concentric Reactive Pill Button (Apple concentric radii + tactile detent) */
+/* Tactile Physical Keycap Concentric Button (matched to 3D enamel/clay artstyle) */
 export function LiquidButton({
   children,
   onClick,
@@ -156,12 +156,34 @@ export function LiquidButton({
   );
 }
 
-/* Tactile Organic Cotton-Paper Frame (concentric geometry, zero synthetic crosshairs) */
-export function UnlumenFrame({ children, className = '', as = 'article', ...rest }) {
+/* Tactile Enameled Sign Plaque Frame with subtle live 3D mouse-look parallax */
+export function UnlumenFrame({ children, className = '', as = 'article', tone = 'cream', ...rest }) {
   const Comp = as === 'div' ? motion.div : motion.article;
+  const frameRef = useRef(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  const handleMove = (e) => {
+    if (!frameRef.current) return;
+    const rect = frameRef.current.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    setTilt({ rx: ny * -5.5, ry: nx * 6.5 });
+  };
+
   return (
-    <Comp className={`unlumen-frame ${className}`} {...rest}>
-      <div className="unlumen-inner">{children}</div>
+    <Comp
+      ref={frameRef}
+      onMouseMove={handleMove}
+      onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+      className={`tactile-plaque tone-${tone} ${className}`}
+      style={{
+        transformPerspective: 920,
+      }}
+      animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
+      transition={{ type: 'spring', stiffness: 260, damping: 24, mass: 0.5 }}
+      {...rest}
+    >
+      <div className="tactile-plaque-tray">{children}</div>
     </Comp>
   );
 }

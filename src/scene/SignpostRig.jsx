@@ -385,20 +385,18 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
 
   return (
     <group ref={groupRef} name="signpost-rig" position={[0, 0, 0]}>
-      {/* Main iridescent pearlescent brushed chrome pole */}
+      {/* Main satin brushed chrome pole (Octane daylight studio shader) */}
       <mesh position={[0, 3.0, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.14, 0.195, 9.4, 48]} />
         <meshPhysicalMaterial
-          color="#e2e8f0"
-          metalness={0.92}
-          roughness={0.14}
-          clearcoat={0.75}
-          iridescence={0.95}
-          iridescenceIOR={1.45}
-          iridescenceThicknessMinimum={180}
-          iridescenceThicknessMaximum={520}
+          color="#dde4ee"
+          metalness={0.86}
+          roughness={0.22}
+          clearcoat={0.45}
+          clearcoatRoughness={0.18}
+          envMapIntensity={1.15}
           bumpMap={metalBump}
-          bumpScale={0.006}
+          bumpScale={0.005}
         />
       </mesh>
 
@@ -526,12 +524,13 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
 
           <mesh geometry={geometries.capsulePlate} castShadow receiveShadow>
             <meshPhysicalMaterial
-              color="#27272a"
-              roughness={0.28}
-              metalness={0.78}
-              clearcoat={0.65}
+              color="#c8d0dc"
+              roughness={0.24}
+              metalness={0.84}
+              clearcoat={0.5}
+              clearcoatRoughness={0.16}
               bumpMap={metalBump}
-              bumpScale={0.008}
+              bumpScale={0.006}
             />
           </mesh>
           <mesh geometry={geometries.capsuleFace} position={[0, 0, 0.125]}>
@@ -557,12 +556,13 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         <group position={[1.44, 0, -0.045]}>
           <mesh geometry={geometries.archPlate} castShadow receiveShadow>
             <meshPhysicalMaterial
-              color="#9a6b21"
-              roughness={0.3}
-              metalness={0.72}
-              clearcoat={0.65}
+              color="#c8d0dc"
+              roughness={0.24}
+              metalness={0.84}
+              clearcoat={0.5}
+              clearcoatRoughness={0.16}
               bumpMap={metalBump}
-              bumpScale={0.01}
+              bumpScale={0.006}
             />
           </mesh>
           <mesh geometry={geometries.archFace} position={[0, 0, 0.125]}>
@@ -579,9 +579,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
               polygonOffsetFactor={-2}
             />
           </mesh>
-          {[[-0.65, -0.45], [0.65, -0.45]].map(([rx, ry], idx) => (
+          {[[-0.76, -0.52], [0.76, -0.52]].map(([rx, ry], idx) => (
             <mesh key={idx} position={[rx, ry, 0.122]} rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.028, 0.028, 0.02, 16]} />
+              <cylinderGeometry args={[0.024, 0.024, 0.02, 16]} />
               <meshStandardMaterial color="#18181b" metalness={0.85} roughness={0.22} />
             </mesh>
           ))}
@@ -594,12 +594,13 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         <group position={[-1.46, 0, -0.045]}>
           <mesh geometry={geometries.hexPlate} castShadow receiveShadow>
             <meshPhysicalMaterial
-              color="#111827"
+              color="#c8d0dc"
               roughness={0.24}
-              metalness={0.68}
-              clearcoat={0.8}
+              metalness={0.84}
+              clearcoat={0.5}
+              clearcoatRoughness={0.16}
               bumpMap={metalBump}
-              bumpScale={0.008}
+              bumpScale={0.006}
             />
           </mesh>
           <mesh geometry={geometries.hexFace} position={[0, 0, 0.125]}>
@@ -625,12 +626,13 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         <group position={[1.28, 0, -0.045]}>
           <mesh geometry={geometries.folderPlate} castShadow receiveShadow>
             <meshPhysicalMaterial
-              color="#27272a"
-              roughness={0.26}
-              metalness={0.76}
-              clearcoat={0.7}
+              color="#c8d0dc"
+              roughness={0.24}
+              metalness={0.84}
+              clearcoat={0.5}
+              clearcoatRoughness={0.16}
               bumpMap={metalBump}
-              bumpScale={0.008}
+              bumpScale={0.006}
             />
           </mesh>
           <mesh geometry={geometries.folderFace} position={[0, 0, 0.125]}>

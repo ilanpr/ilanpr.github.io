@@ -117,97 +117,114 @@ a {
   pointer-events: none;
 }
 
-/* Crisp High-Contrast Pill Header (100% readable across sky, clouds, and dark/light cards) */
+/* Clean Studio Hardware / Editorial Top Header (Zero thick comic borders or multi-ring bloat) */
 .studio-header {
   position: fixed;
   top: 16px;
   left: 24px;
   right: 24px;
   z-index: 40;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   pointer-events: none;
 }
 
-.studio-brand-pill,
-.studio-cv-pill {
+.studio-brand-plaque {
+  justify-self: start;
+}
+
+.studio-nav-tray {
+  justify-self: center;
+}
+
+.studio-cv-keycap {
+  justify-self: end;
+}
+
+.studio-brand-plaque,
+.studio-cv-keycap {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 14px 5px 8px;
-  min-height: 42px;
+  padding: 4px 14px 4px 4px;
+  min-height: 40px;
   border-radius: var(--radius-pill);
-  background: var(--surface-pill);
-  border: 1px solid var(--border-pill);
-  color: var(--ink);
+  background: rgba(255, 252, 246, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  color: #18181b;
   font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: -0.015em;
-  box-shadow: var(--shadow-pill), 0 0 0 3px rgba(255, 255, 255, 0.34);
+  letter-spacing: -0.018em;
+  box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   cursor: pointer;
-  transition: transform 140ms var(--ease-out), background-color 150ms ease, box-shadow 180ms ease;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, box-shadow 180ms ease;
 }
 
-.studio-brand-pill {
-  padding-left: 14px;
-}
-
-.studio-cv-pill {
-  background: var(--ink);
-  color: var(--surface-white);
-  border-color: rgba(255, 255, 255, 0.28);
-  padding: 4px 14px 4px 5px;
-}
-
-.concentric-mini-badge {
-  width: 30px;
-  height: 30px;
+.studio-brand-stamp {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
+  background: #facc15;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 180ms ease, transform 200ms var(--ease-out);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #18181b;
 }
 
-.studio-cv-pill:hover {
-  background: var(--accent);
+.studio-cv-keycap {
+  background: #18181b;
+  color: #fafaf9;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
-.studio-cv-pill:hover .concentric-mini-badge {
-  background: rgba(255, 255, 255, 0.24);
-  transform: scale(1.06);
-}
-
-.studio-brand-pill:hover {
-  transform: translateY(-1px);
-}
-
-.studio-brand-pill:active,
-.studio-cv-pill:active {
-  transform: scale(0.95);
-}
-
-.studio-brand-dot {
-  width: 8px;
-  height: 8px;
+.concentric-mini-badge {
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--accent);
+  background: #fb923c;
+  color: #18181b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 180ms var(--ease-out), background-color 180ms ease;
 }
 
-.studio-nav-pill {
+.studio-brand-plaque:hover,
+.studio-cv-keycap:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.32);
+}
+
+.studio-brand-plaque:active,
+.studio-cv-keycap:active {
+  transform: scale(0.96);
+}
+
+.studio-cv-keycap:hover .concentric-mini-badge {
+  background: #fde047;
+  transform: scale(1.04);
+}
+
+.studio-nav-tray {
   pointer-events: auto;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: var(--surface-pill);
-  border: 1px solid var(--border-pill);
-  box-shadow: var(--shadow-pill);
+  background: rgba(255, 252, 246, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Animate UI: SlidingTabs */
+/* Studio Concentric Tabs */
 .animate-sliding-tabs {
   display: inline-flex;
   align-items: center;
@@ -216,7 +233,7 @@ a {
 
 .animate-sliding-tabs.variant-underline {
   gap: 18px;
-  border-bottom: 1px solid var(--border-hair);
+  border-bottom: 1px solid rgba(24, 24, 27, 0.12);
   padding-bottom: 6px;
 }
 
@@ -228,10 +245,14 @@ a {
   border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--ink-muted);
+  letter-spacing: -0.012em;
+  color: #52525b;
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 140ms ease, transform 120ms var(--ease-out);
+}
+
+.animate-sliding-tab:active {
+  transform: scale(0.96);
 }
 
 .variant-underline .animate-sliding-tab {
@@ -240,22 +261,18 @@ a {
 }
 
 .animate-sliding-tab:hover {
-  color: var(--ink);
+  color: #18181b;
 }
 
 .animate-sliding-tab.is-active {
-  color: var(--surface-white);
-}
-
-.variant-underline .animate-sliding-tab.is-active {
-  color: var(--ink);
+  color: #fafaf9;
 }
 
 .animate-sliding-pill {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-pill);
-  background: var(--ink);
+  background: #18181b;
   z-index: 0;
 }
 
@@ -273,32 +290,24 @@ a {
   z-index: 1;
 }
 
-/* Concentric Reactive Pill Button */
+/* Designer-Standard Clean Concentric Action Button (Single sculpted surface + true nested circle) */
 .magnetic-wrap {
   display: inline-flex;
 }
 
 .concentric-btn {
   display: inline-flex;
-  padding: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(24, 24, 27, 0.14);
-  background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 20px -10px rgba(24, 24, 27, 0.22);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 130ms var(--ease-out), border-color 180ms ease, background-color 180ms ease;
-}
-
-.concentric-btn:hover {
-  border-color: rgba(234, 88, 12, 0.45);
-  background: rgba(255, 255, 255, 0.84);
+  transition: transform 140ms var(--ease-out);
 }
 
 .concentric-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .concentric-btn-shell {
@@ -307,38 +316,39 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 9px 18px;
-  min-height: 36px;
+  padding: 6px 18px;
+  min-height: 42px;
   border-radius: var(--radius-pill);
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: -0.015em;
+  box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: box-shadow 200ms var(--ease-out), background-color 180ms ease;
 }
 
 .concentric-btn-solid .concentric-btn-shell {
-  background: var(--ink);
-  color: var(--surface-white);
+  background: #18181b;
+  color: #fafaf9;
 }
 
 .concentric-btn-ghost-light .concentric-btn-shell {
-  background: var(--surface-white);
-  color: var(--ink);
+  background: #fafaf9;
+  color: #18181b;
+  border: 1px solid rgba(24, 24, 27, 0.12);
 }
 
 .concentric-btn-fill {
   position: absolute;
   inset: 0;
-  background: var(--accent);
+  background: #ea580c;
   border-radius: var(--radius-pill);
-  transform: scaleX(0.18) translateY(115%);
-  opacity: 0;
-  transition: transform 250ms var(--ease-out), opacity 180ms ease;
+  transform: translateY(105%);
+  transition: transform 240ms var(--ease-out);
   z-index: 0;
 }
 
 .concentric-btn:hover .concentric-btn-fill {
-  transform: scaleX(1) translateY(0%);
-  opacity: 1;
+  transform: translateY(0%);
 }
 
 .concentric-btn-content {
@@ -346,15 +356,16 @@ a {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .concentric-arrow-disc {
-  width: 24px;
-  height: 24px;
-  margin-right: -6px;
+  width: 34px;
+  height: 34px;
+  margin-right: -13px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: #fb923c;
+  color: #18181b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -362,8 +373,8 @@ a {
 }
 
 .concentric-btn:hover .concentric-arrow-disc {
-  transform: translateX(2px) scale(1.06);
-  background: rgba(255, 255, 255, 0.28);
+  background: #fffdf8;
+  transform: scale(1.06) translateX(1px);
 }
 
 /* Animate UI: RollingCounter */
@@ -378,24 +389,54 @@ a {
   display: inline-block;
 }
 
-/* Clean Organic Cotton-Paper Concentric Card */
-.unlumen-frame {
+/* Tactile Studio Plaque Panel (Clean warm concentric surface without comic borders) */
+.tactile-plaque {
   position: relative;
   padding: 6px;
-  background: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 252, 246, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  color: var(--ink);
+  color: #18181b;
   border: 1px solid rgba(255, 255, 255, 0.92);
-  border-radius: 28px;
-  box-shadow: var(--shadow-panel);
+  border-radius: 26px;
+  box-shadow: 0 28px 60px -20px rgba(15, 23, 42, 0.32), 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
-.unlumen-inner {
-  background: rgba(255, 253, 249, 0.96);
-  border: 1px solid rgba(24, 24, 27, 0.06);
-  border-radius: 22px;
+.tactile-plaque.tone-about {
+  background: rgba(247, 242, 232, 0.9);
+}
+
+.tactile-plaque.tone-engineering {
+  background: rgba(253, 243, 199, 0.9);
+}
+
+.tactile-plaque.tone-design {
+  background: rgba(224, 245, 254, 0.9);
+}
+
+.tactile-plaque.tone-cv {
+  background: rgba(244, 239, 231, 0.9);
+}
+
+.tactile-plaque.tone-contact {
+  background: rgba(255, 237, 213, 0.9);
+}
+
+.tactile-plaque-tray {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(24, 24, 27, 0.07);
+  border-radius: 20px;
   padding: 20px 22px;
+}
+
+.plaque-rivet {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ea580c;
+  margin-right: 7px;
+  vertical-align: middle;
 }
 
 /* Left Chapter Depth Rail */
@@ -432,37 +473,38 @@ a {
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1.5px solid rgba(24, 24, 27, 0.16);
-  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.24);
-  opacity: 0.85;
-  transition: width 220ms var(--ease-out), opacity 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.18);
+  opacity: 0.88;
+  transition: width 200ms var(--ease-out), background-color 160ms ease, transform 140ms var(--ease-out);
 }
 
 .depth-tick:hover .depth-tick-bar,
 .depth-tick.is-active .depth-tick-bar {
   opacity: 1;
   width: 24px;
-  background: var(--accent);
+  background: #ea580c;
   border-color: #ffffff;
 }
 
 .depth-tick.is-fly .depth-tick-bar {
-  background: #fde047;
+  background: #facc15;
 }
 
 .depth-tick-label {
   font-size: 12px;
   font-weight: 700;
-  color: var(--ink);
-  background: var(--surface-pill);
-  padding: 3px 9px;
+  color: #18181b;
+  background: rgba(255, 252, 246, 0.94);
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-pill);
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.24);
   opacity: 0;
   transform: translateX(-4px);
   pointer-events: none;
-  transition: opacity 150ms ease, transform 180ms var(--ease-out);
+  transition: opacity 140ms ease, transform 160ms var(--ease-out);
   white-space: nowrap;
 }
 
@@ -477,12 +519,12 @@ a {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
-  color: var(--ink);
+  color: #18181b;
   padding: 5px 10px;
   border-radius: var(--radius-pill);
-  background: var(--surface-pill);
-  border: 1px solid var(--border-pill);
-  box-shadow: var(--shadow-pill);
+  background: rgba(255, 252, 246, 0.94);
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.24);
 }
 
 /* Act I Stop 0: Top PORTFOLIO Artwork + Bottom Clean Identity Pill */
@@ -794,25 +836,24 @@ a {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--border-hair);
-  background: var(--surface-white);
-  color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.05);
+  border: 1px solid rgba(24, 24, 27, 0.12);
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.18);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, transform 130ms var(--ease-out), box-shadow 180ms ease;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms var(--ease-out);
 }
 
 .icon-frame-btn:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--surface-white);
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+  background: #18181b;
+  color: #ffffff;
 }
 
 .icon-frame-btn:active:not(:disabled) {
-  transform: scale(0.92);
+  transform: scale(0.94);
 }
 
 .icon-frame-btn:disabled {
@@ -934,9 +975,9 @@ a {
   position: absolute;
   width: min(920px, 88vw);
   border-radius: 26px;
-  border: 2px solid;
+  border: 2.5px solid #18181b;
   padding: 28px;
-  box-shadow: var(--shadow-portal);
+  box-shadow: 0 10px 0 rgba(24, 24, 27, 0.9), 0 32px 72px -18px rgba(0, 0, 0, 0.42);
   transform-style: preserve-3d;
   will-change: transform, opacity;
   opacity: 0;
@@ -947,6 +988,11 @@ a {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   align-items: center;
   gap: 28px;
+  transform-style: preserve-3d;
+}
+
+.solid-page-copy {
+  transform: translateZ(18px);
 }
 
 .solid-page-tag {
@@ -995,10 +1041,11 @@ a {
   border-radius: 18px;
   overflow: hidden;
   padding: 0;
-  border: none;
+  border: 2.5px solid #18181b;
   background: var(--ink);
   cursor: pointer;
-  box-shadow: 0 18px 42px -14px rgba(0, 0, 0, 0.35);
+  transform: translateZ(34px);
+  box-shadow: 0 6px 0 #18181b, 0 22px 44px -14px rgba(0, 0, 0, 0.42);
 }
 
 .solid-page-media img {
@@ -1037,11 +1084,11 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  padding: 6px 8px;
+  padding: 5px 7px;
   border-radius: var(--radius-pill);
-  background: var(--surface-pill);
-  border: 1px solid var(--border-pill);
-  box-shadow: var(--shadow-pill);
+  background: rgba(255, 252, 246, 0.94);
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.28);
 }
 
 .solid-flythrough-count {

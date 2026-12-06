@@ -234,12 +234,14 @@ const SHUTTLE_LANES = [
 ];
 
 const BOKEH_ORBS = [
-  { pos: [-14.5, 6.2, -32], radius: 2.0, color: '#e0f2fe', opacity: 0.2 },
-  { pos: [-22.0, 10.6, -48], radius: 2.8, color: '#e2e8f0', opacity: 0.16 },
-  { pos: [14.8, 6.4, -30], radius: 2.0, color: '#e0f2fe', opacity: 0.22 },
-  { pos: [23.0, 11.2, -52], radius: 2.9, color: '#fbcfe8', opacity: 0.16 },
-  { pos: [10.0, 3.6, -26], radius: 1.4, color: '#ffffff', opacity: 0.18 },
-  { pos: [-10.0, 3.4, -26], radius: 1.4, color: '#ffffff', opacity: 0.18 },
+  { pos: [-18.5, 8.2, -52], radius: 3.4, color: '#fde047', opacity: 0.34 },
+  { pos: [-30.0, 13.6, -78], radius: 4.8, color: '#fb923c', opacity: 0.28 },
+  { pos: [19.8, 8.6, -54], radius: 3.6, color: '#7dd3fc', opacity: 0.34 },
+  { pos: [31.0, 14.2, -82], radius: 4.8, color: '#f472b6', opacity: 0.28 },
+  { pos: [11.5, 4.8, -46], radius: 2.8, color: '#fef08a', opacity: 0.3 },
+  { pos: [-12.0, 4.6, -46], radius: 2.8, color: '#fed7aa', opacity: 0.3 },
+  { pos: [-44.0, 18.0, -96], radius: 5.5, color: '#a855f7', opacity: 0.22 },
+  { pos: [46.0, 19.0, -98], radius: 5.5, color: '#fbbf24', opacity: 0.24 },
 ];
 
 // Asymmetric 2D painterly cumulus clouds filling outer sky corners, mountains, and city horizon
@@ -519,6 +521,99 @@ function createLeafClusterTexture() {
     ctx.fill();
     ctx.restore();
   }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Smooth 2D stylized horizon meadow & pastel foliage backdrop covering raw ground seams
+function createIllustratedHorizonTexture() {
+  const w = 2048;
+  const h = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  // Soft warm sky-to-mist horizon transition band
+  const mist = ctx.createLinearGradient(0, h * 0.08, 0, h * 0.72);
+  mist.addColorStop(0, 'rgba(224, 242, 254, 0)');
+  mist.addColorStop(0.55, 'rgba(254, 240, 224, 0.36)');
+  mist.addColorStop(1, 'rgba(134, 239, 172, 0.5)');
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, 0, w, h);
+
+  // Layer 1: Far soft sage rolling hills silhouette
+  const farHill = ctx.createLinearGradient(0, h * 0.24, 0, h);
+  farHill.addColorStop(0, '#86efac');
+  farHill.addColorStop(0.55, '#4ade80');
+  farHill.addColorStop(1, '#22c55e');
+  ctx.fillStyle = farHill;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, h * 0.5);
+  ctx.bezierCurveTo(w * 0.18, h * 0.28, w * 0.34, h * 0.48, w * 0.52, h * 0.36);
+  ctx.bezierCurveTo(w * 0.72, h * 0.24, w * 0.86, h * 0.44, w, h * 0.34);
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Layer 2: Stylized mid meadow swell + smooth sculpted park hills
+  const midHill = ctx.createLinearGradient(0, h * 0.4, 0, h);
+  midHill.addColorStop(0, '#6ee7b7');
+  midHill.addColorStop(0.5, '#10b981');
+  midHill.addColorStop(1, '#047857');
+  ctx.fillStyle = midHill;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, h * 0.56);
+  ctx.bezierCurveTo(w * 0.22, h * 0.42, w * 0.44, h * 0.62, w * 0.66, h * 0.46);
+  ctx.bezierCurveTo(w * 0.82, h * 0.36, w * 0.92, h * 0.52, w, h * 0.48);
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Layer 3: Stylized 2D rounded trees & pastel floral foliage mounds tucked neatly on hilltops
+  const treeSpots = [
+    [120, 290, 56, '#34d399', '#a7f3d0'],
+    [240, 274, 46, '#22c55e', '#fde047'],
+    [430, 310, 62, '#10b981', '#bbf7d0'],
+    [610, 286, 48, '#4ade80', '#fda4af'],
+    [880, 302, 54, '#34d399', '#fef08a'],
+    [1160, 292, 58, '#22c55e', '#bbf7d0'],
+    [1380, 276, 50, '#10b981', '#fed7aa'],
+    [1640, 306, 60, '#34d399', '#fde047'],
+    [1840, 282, 52, '#22c55e', '#f9a8d4'],
+    [1970, 298, 48, '#4ade80', '#bbf7d0'],
+  ];
+  treeSpots.forEach(([tx, ty, tr, col, bloom]) => {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(tx - 5, ty, 10, 68);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(tx, ty - 10, tr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = bloom;
+    ctx.beginPath();
+    ctx.arc(tx - tr * 0.28, ty - tr * 0.34, tr * 0.36, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Layer 4: Foreground smooth deep meadow ground apron covering bottom edge cleanly
+  const fore = ctx.createLinearGradient(0, h * 0.62, 0, h);
+  fore.addColorStop(0, '#34d399');
+  fore.addColorStop(0.45, '#16a34a');
+  fore.addColorStop(1, '#14532d');
+  ctx.fillStyle = fore;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, h * 0.72);
+  ctx.bezierCurveTo(w * 0.28, h * 0.60, w * 0.62, h * 0.78, w, h * 0.66);
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -1074,7 +1169,7 @@ export function CitySkyline({ motionEnabled = true }) {
 
   const terrainGeo = useMemo(() => createTerrainGeometry(), []);
   const leafTex = useMemo(() => createLeafClusterTexture(), []);
-  const gardenTex = useMemo(() => createGardenClusterTexture(), []);
+  const horizonTex = useMemo(() => createIllustratedHorizonTexture(), []);
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
   const facadePalette = useMemo(() => createFacadePalette(), []);
   const roadTexture = useMemo(() => createRoadTexture(), []);
@@ -1151,30 +1246,15 @@ export function CitySkyline({ motionEnabled = true }) {
         />
       ))}
 
-      {/* Illustrated 2D flowering botanical shrubs & warm glowing promenade lamps spanning the visible green hillside */}
-      {HILLSIDE_GARDENS.map(([gx, gz, gs], idx) => {
-        const gy = sampleTerrainHeight(gx, gz);
-        return (
-          <group key={`hill-garden-${idx}`} position={[gx, gy - 0.5, gz]}>
-            <mesh position={[0, gs * 0.34, 0]}>
-              <planeGeometry args={[gs * 1.65, gs * 1.02]} />
-              <meshStandardMaterial map={gardenTex} alphaTest={0.32} transparent roughness={0.85} />
-            </mesh>
-            {idx % 2 === 0 && (
-              <>
-                <mesh position={[gs * 0.45, 1.8, 0.8]}>
-                  <cylinderGeometry args={[0.14, 0.18, 3.6, 10]} />
-                  <meshStandardMaterial color="#334155" metalness={0.7} roughness={0.35} />
-                </mesh>
-                <mesh position={[gs * 0.45, 3.85, 0.8]}>
-                  <sphereGeometry args={[0.52, 12, 10]} />
-                  <meshStandardMaterial color="#fff7ed" emissive="#fb923c" emissiveIntensity={1.65} />
-                </mesh>
-              </>
-            )}
-          </group>
-        );
-      })}
+      {/* Smooth 2D Illustrated Horizon Meadow & Stylized Hillside Ribbon covering lower ground transitions */}
+      <mesh position={[0, -0.4, -22]} renderOrder={1}>
+        <planeGeometry args={[108, 17.5]} />
+        <meshBasicMaterial map={horizonTex} transparent depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 1.4, -46]} renderOrder={0}>
+        <planeGeometry args={[180, 26]} />
+        <meshBasicMaterial map={horizonTex} transparent opacity={0.86} depthWrite={false} />
+      </mesh>
 
       {/* Sculpted hillside park terrace arches & stone viewing steps */}
       {HILLSIDE_PAVILIONS.map((pav, idx) => {
@@ -1205,18 +1285,7 @@ export function CitySkyline({ motionEnabled = true }) {
         );
       })}
 
-      {/* Near-pole garden accents */}
-      {GARDEN_CLUSTERS.map(([gx, gz, gs], idx) => {
-        const gy = sampleTerrainHeight(gx, gz);
-        return (
-          <group key={`garden-${idx}`} position={[gx, gy, gz]}>
-            <mesh position={[0, gs * 0.36, 0]}>
-              <planeGeometry args={[gs * 1.45, gs * 1.05]} />
-              <meshStandardMaterial map={gardenTex} alphaTest={0.35} transparent roughness={0.85} />
-            </mesh>
-          </group>
-        );
-      })}
+      {/* Clean lower roadside framing without rough pixelated shrub confetti */}
 
       {/* Grounded urban avenue road grid & multi-part moving vehicles sitting on valley & raised plateau */}
       <group position={[0, -2.56, 0]}>

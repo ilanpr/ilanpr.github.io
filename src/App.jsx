@@ -188,14 +188,14 @@ export function App() {
             />
           </Suspense>
 
-          {/* High-contrast crisp warm-pill Header readable over any sky or solid color */}
+          {/* Sculpted Physical Studio Header matched to 3D ceramic/enamel diorama */}
           <header className="studio-header">
-            <button type="button" className="studio-brand-pill" onClick={() => jumpToStop(0)}>
-              <span className="studio-brand-dot" aria-hidden="true" />
+            <button type="button" className="studio-brand-plaque" onClick={() => jumpToStop(0)}>
+              <span className="studio-brand-stamp" aria-hidden="true">IP</span>
               <strong>Ilan Prasojo</strong>
             </button>
 
-            <div className="studio-nav-pill">
+            <div className="studio-nav-tray">
               <SlidingTabs
                 tabs={[
                   { id: 'signpost', label: 'Signpost' },
@@ -212,7 +212,7 @@ export function App() {
 
             <button
               type="button"
-              className="studio-cv-pill"
+              className="studio-cv-keycap"
               onClick={() => setCvOpen(true)}
             >
               <span className="concentric-mini-badge" aria-hidden="true">
@@ -286,11 +286,6 @@ export function App() {
                 <HeroPortfolioWordmark motionEnabled={motionEnabled} />
 
                 <div className="hero-bottom-bar">
-                  <div className="hero-identity-pill">
-                    <strong>Ilan Hawwari Prasojo</strong>
-                    <span>ITS Computer Engineering</span>
-                  </div>
-
                   <MagneticAction motionEnabled={motionEnabled}>
                     <LiquidButton onClick={() => jumpToFlythrough(0.12)}>
                       <span>Explore works</span>
@@ -310,6 +305,7 @@ export function App() {
               <div className="stage-card-layer">
                 <UnlumenFrame
                   key={activeStop.id}
+                  tone={activeStop.id}
                   className="stage-card"
                   initial={motionEnabled ? { opacity: 0, y: 14, scale: 0.985 } : { opacity: 1 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -318,6 +314,7 @@ export function App() {
                 >
                   <div className="stage-card-meta">
                     <span className="stage-card-index">
+                      <span className="plaque-rivet" aria-hidden="true" />
                       {activeStop.label}
                     </span>
                     <button

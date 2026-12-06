@@ -129,6 +129,8 @@ export function FlythroughStage({
   const stageRef = useRef(null);
   const perspRef = useRef(null);
   const panelElsRef = useRef([]);
+  const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const pointerSmoothRef = useRef({ x: 0, y: 0 });
   const [nearestIdx, setNearestIdx] = useState(0);
   const nearestRef = useRef(0);
 
@@ -136,10 +138,30 @@ export function FlythroughStage({
 
   useEffect(() => {
     if (!active) return undefined;
+
+    const onPointerMove = (e) => {
+      if (!motionEnabled) return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      pointerTargetRef.current.x = Math.max(-1, Math.min(1, nx));
+      pointerTargetRef.current.y = Math.max(-1, Math.min(1, ny));
+    };
+    const onPointerLeave = () => {
+      pointerTargetRef.current.x = 0;
+      pointerTargetRef.current.y = 0;
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
     let rafId = 0;
 
     const update = () => {
       const p = flythroughProgressRef.current ?? 0;
+
+      pointerSmoothRef.current.x += (pointerTargetRef.current.x - pointerSmoothRef.current.x) * 0.12;
+      pointerSmoothRef.current.y += (pointerTargetRef.current.y - pointerSmoothRef.current.y) * 0.12;
+      const mx = motionEnabled ? pointerSmoothRef.current.x : 0;
+      const my = motionEnabled ? pointerSmoothRef.current.y : 0;
 
       // Smooth optical rise + solid color blend across Signpost -> Flythrough -> Archive
       if (stageRef.current) {
@@ -172,7 +194,7 @@ export function FlythroughStage({
         if (perspRef.current && motionEnabled) {
           const riseY = (1 - smoothEntry) * 56 - (1 - smoothExit) * 32;
           const stageScale = 0.94 + smoothEntry * 0.06 - (1 - smoothExit) * 0.04;
-          perspRef.current.style.transform = `translate3d(0px, ${riseY.toFixed(1)}px, 0px) scale(${stageScale.toFixed(3)})`;
+          perspRef.current.style.transform = `translate3d(${(mx * -10).toFixed(1)}px, ${(riseY + my * -8).toFixed(1)}px, 0px) scale(${stageScale.toFixed(3)})`;
         }
       }
 
@@ -191,8 +213,10 @@ export function FlythroughStage({
         }
 
         const tz = -rel * 2100;
-        const ty = rel * 140;
-        const rx = rel * 16;
+        const ty = rel * 140 + my * -14;
+        const tx = mx * 20;
+        const rx = rel * 16 + my * -8.5;
+        const ry = mx * 10.5;
         const scale = Math.max(0.72, 1 - absRel * 0.56);
 
         let opacity = 0;
@@ -205,7 +229,7 @@ export function FlythroughStage({
         el.style.pointerEvents = isInteractive ? 'auto' : 'none';
         el.style.zIndex = String(Math.round(500 - absRel * 1000));
         el.style.transform = motionEnabled
-          ? `translate3d(0px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+          ? `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${scale.toFixed(3)})`
           : `translate3d(0px, 0px, ${absRel < 0.09 ? 0 : -500}px)`;
       }
 
@@ -217,7 +241,11 @@ export function FlythroughStage({
     };
 
     rafId = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
+    };
   }, [active, bands, flythroughProgressRef, motionEnabled]);
 
   if (!active) return null;
@@ -242,7 +270,6 @@ export function FlythroughStage({
             style={{
               backgroundColor: band.bg,
               color: band.ink,
-              borderColor: `${band.ink}22`,
             }}
           >
             <div className="solid-page-grid">
