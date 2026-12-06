@@ -36,6 +36,21 @@ export function createArrowTexture({ bg, fg, label, sublabel, align = 'left' }) 
     ctx.textAlign = align;
     const xPos = align === 'left' ? 76 : align === 'right' ? w - 76 : w / 2;
 
+    // 2D vector emblem badge on the arrow
+    if (align === 'left') {
+      ctx.save();
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(w - 130, h / 2, 42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = fg;
+      ctx.font = '800 38px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label.includes('AIoT') ? '</>' : '▶', w - 130, h / 2 + 2);
+      ctx.restore();
+    }
+
     if (sublabel) {
       ctx.font = '800 54px "Plus Jakarta Sans", "Inter", sans-serif';
       ctx.fillText(label, xPos, h * 0.42);
@@ -201,26 +216,40 @@ export function createOvalCrestTexture() {
 export function createCvBadgeTexture() {
   return makeCanvas(1024, 640, (ctx, w, h) => {
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#d8cffc');
-    grad.addColorStop(1, '#b6ccf8');
+    grad.addColorStop(0, '#c4b5fd');
+    grad.addColorStop(1, '#93c5fd');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 16;
+    ctx.lineWidth = 18;
     roundRect(ctx, 28, 28, w - 56, h - 56, 72);
     ctx.stroke();
 
-    ctx.fillStyle = '#1e293b';
+    // 2D vector 4-point sparkle accents
+    const drawSparkle = (cx, cy, r) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+      ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+      ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+      ctx.fill();
+    };
+    drawSparkle(128, 130, 32);
+    drawSparkle(w - 128, h - 130, 26);
+
+    ctx.fillStyle = '#0f172a';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '800 84px "Space Grotesk", sans-serif';
     ctx.fillText('EXPERIENCE', w / 2, h * 0.38);
-    ctx.fillStyle = '#3730a3';
+    ctx.fillStyle = '#312e81';
     ctx.font = '800 86px "Space Grotesk", sans-serif';
     ctx.fillText('& FULL CV', w / 2, h * 0.60);
 
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = '#1e293b';
     ctx.font = '700 32px "JetBrains Mono", monospace';
     ctx.fillText('HIMATEKKOM · MAGE12 · ITS', w / 2, h * 0.80);
   });

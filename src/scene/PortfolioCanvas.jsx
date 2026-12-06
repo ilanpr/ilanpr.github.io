@@ -1,7 +1,14 @@
 import { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { Bloom, DepthOfField, EffectComposer } from '@react-three/postprocessing';
+import {
+  Bloom,
+  BrightnessContrast,
+  DepthOfField,
+  EffectComposer,
+  HueSaturation,
+  Vignette,
+} from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { SIGN_STOPS } from '../data/portfolioData.js';
 import { computeCameraState } from './cameraRig.js';
@@ -63,13 +70,15 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
     }
 
     if (dofRef.current && dofRef.current.target) {
-      dofRef.current.target.copy(focusVec.current);
-      const targetFocal = state.activeIndex === 0 ? 0.0015 : 0.004;
-      dofRef.current.circleOfConfusionMaterial.uniforms.focalLength.value = THREE.MathUtils.lerp(
-        dofRef.current.circleOfConfusionMaterial.uniforms.focalLength.value,
-        targetFocal,
-        damp
-      );
+      const dof = dofRef.current;
+      dof.target.copy(focusVec.current);
+      // Heavy optical background blur whenever zoomed in or moving away from Stop 0
+      const zoomed = scrollProgressRef.current > 0.05;
+      const targetRange = zoomed ? 1.35 : 8.5;
+      const targetBokeh = zoomed ? 10.5 : 2.8;
+      const rangeUniform = dof.circleOfConfusionMaterial.uniforms.focusRange;
+      rangeUniform.value = THREE.MathUtils.lerp(rangeUniform.value, targetRange, damp);
+      dof.bokehScale = THREE.MathUtils.lerp(dof.bokehScale, targetBokeh, damp);
     }
   });
 
@@ -78,16 +87,19 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
       <DepthOfField
         ref={dofRef}
         target={SIGN_STOPS[0].signFocus}
-        focalLength={0.0015}
-        bokehScale={2.0}
-        height={1080}
+        focusRange={8.5}
+        bokehScale={2.8}
+        height={720}
       />
       <Bloom
-        intensity={0.36}
-        luminanceThreshold={0.85}
-        luminanceSmoothing={0.28}
+        intensity={0.55}
+        luminanceThreshold={0.78}
+        luminanceSmoothing={0.3}
         mipmapBlur
       />
+      <HueSaturation saturation={0.32} />
+      <BrightnessContrast brightness={-0.02} contrast={0.15} />
+      <Vignette offset={0.34} darkness={0.34} />
     </EffectComposer>
   );
 }
@@ -127,48 +139,57 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
             position: SIGN_STOPS[0].camera.desktop.position,
             fov: SIGN_STOPS[0].camera.desktop.fov,
             near: 0.1,
-            far: 260,
+            far: 280,
           }}
           gl={{
             antialias: true,
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.08,
+            toneMappingExposure: 1.02,
             powerPreference: 'high-performance',
           }}
         >
           <Suspense fallback={null}>
-            <fogExp2 attach="fog" args={['#b8e1ff', 0.014]} />
-            <ambientLight intensity={0.78} color="#dbeafe" />
-            <hemisphereLight args={['#93c5fd', '#e0f2fe', 0.95]} />
+            <fogExp2 attach="fog" args={['#93d5ff', 0.0075]} />
+            <ambientLight intensity={0.65} color="#dbeafe" />
+            <hemisphereLight args={['#38bdf8', '#22c55e', 0.85]} />
             <directionalLight
-              position={[12, 18, 10]}
-              intensity={2.2}
-              color="#fffbeb"
+              position={[14, 22, 12]}
+              intensity={2.6}
+              color="#fff4d6"
               castShadow
               shadow-mapSize={[1024, 1024]}
             />
-            <directionalLight position={[-10, 6, -8]} intensity={0.9} color="#7dd3fc" />
+            <directionalLight position={[-12, 8, -10]} intensity={1.1} color="#38bdf8" />
+            <directionalLight position={[6, 4, -14]} intensity={0.9} color="#c084fc" />
 
             <Environment resolution={128}>
               <Lightformer
                 form="rect"
-                intensity={2.2}
-                color="#e0f2fe"
-                scale={[20, 10, 1]}
-                position={[0, 12, 0]}
+                intensity={2.5}
+                color="#bae6fd"
+                scale={[22, 10, 1]}
+                position={[0, 14, 0]}
                 rotation={[Math.PI / 2, 0, 0]}
               />
               <Lightformer
                 form="circle"
-                intensity={3}
-                color="#fff7ed"
-                scale={[8, 8, 1]}
-                position={[10, 10, -10]}
+                intensity={3.5}
+                color="#fff3d6"
+                scale={[9, 9, 1]}
+                position={[12, 12, -10]}
               />
               <Lightformer
                 form="rect"
-                intensity={1.1}
-                color="#60a5fa"
+                intensity={1.5}
+                color="#c084fc"
+                scale={[20, 10, 1]}
+                position={[-14, 4, -8]}
+                rotation={[0, Math.PI / 2, 0]}
+              />
+              <Lightformer
+                form="rect"
+                intensity={1.4}
+                color="#38bdf8"
                 scale={[24, 12, 1]}
                 position={[0, -8, 0]}
                 rotation={[-Math.PI / 2, 0, 0]}

@@ -216,21 +216,33 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </mesh>
       ))}
 
-      {/* Pole top cap & sculpted starburst finial */}
+      {/* Pole top cap & sculpted starburst finial with tilted orbital ring */}
       <mesh position={[0, 8.92, 0]}>
         <cylinderGeometry args={[0.19, 0.15, 0.14, 36]} />
         <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.2} />
       </mesh>
-      <mesh position={[0, 9.28, 0]} rotation={[0, 0.4, 0]}>
-        <octahedronGeometry args={[0.27, 0]} />
-        <meshStandardMaterial
-          color="#ffe07d"
-          emissive="#ffca4b"
-          emissiveIntensity={0.6}
-          roughness={0.18}
-          metalness={0.3}
-        />
-      </mesh>
+      <group position={[0, 9.3, 0]}>
+        <mesh rotation={[0, 0.4, 0]}>
+          <octahedronGeometry args={[0.26, 0]} />
+          <meshStandardMaterial
+            color="#ffe07d"
+            emissive="#ffca4b"
+            emissiveIntensity={0.65}
+            roughness={0.18}
+            metalness={0.3}
+          />
+        </mesh>
+        <mesh rotation={[1.15, 0.35, -0.35]}>
+          <torusGeometry args={[0.42, 0.025, 14, 48]} />
+          <meshStandardMaterial
+            color="#ffffff"
+            emissive="#7dd3fc"
+            emissiveIntensity={0.55}
+            metalness={0.6}
+            roughness={0.2}
+          />
+        </mesh>
+      </group>
 
       {/* Wrapped urban decals on the pole */}
       <mesh position={[0, 6.28, 0]}>
