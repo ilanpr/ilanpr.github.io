@@ -139,7 +139,7 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
             position: SIGN_STOPS[0].camera.desktop.position,
             fov: SIGN_STOPS[0].camera.desktop.fov,
             near: 0.1,
-            far: 420,
+            far: 720,
           }}
           gl={{
             antialias: true,
@@ -149,7 +149,7 @@ export function PortfolioCanvas({ scrollProgressRef, isMobile, motionEnabled, on
           }}
         >
           <Suspense fallback={null}>
-            <fogExp2 attach="fog" args={['#93d5ff', 0.003]} />
+            <fogExp2 attach="fog" args={['#93d5ff', 0.0016]} />
             <ambientLight intensity={0.65} color="#dbeafe" />
             <hemisphereLight args={['#38bdf8', '#22c55e', 0.85]} />
             <directionalLight

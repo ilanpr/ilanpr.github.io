@@ -46,30 +46,39 @@ function ridgedFbm(x, y, octaves = 5) {
   return v;
 }
 
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function getUrbanDistrictMask(wx, wz) {
+  const zIn = smoothstep(-76, -98, wz) * (1 - smoothstep(-225, -248, wz));
+  const xIn = 1 - smoothstep(185, 218, Math.abs(wx));
+  return zIn * xIn;
+}
+
 function sampleTerrainHeight(wx, wz) {
-  const roadCorridor = wz > -104 && wz < 16 ? Math.exp(-Math.pow(wx / 7.8, 6)) : 0;
-  const crossCorridor = Math.abs(wx) < 68 ? Math.exp(-Math.pow((wz + 56) / 6.8, 6)) : 0;
-  const plazaFlat = Math.exp(-((wx * wx + wz * wz) / 145));
-  const flatMask = Math.min(1, Math.max(roadCorridor, crossCorridor, plazaFlat));
+  const roadCorridor = wz > -240 && wz < 20 ? Math.exp(-Math.pow(wx / 9.2, 6)) : 0;
+  const plazaFlat = Math.exp(-((wx * wx + wz * wz) / 160));
+  const cityFlat = getUrbanDistrictMask(wx, wz);
+  const flatMask = Math.min(1, Math.max(roadCorridor, plazaFlat, cityFlat));
 
-  const hillNoise = fbm2(wx * 0.025 + 4.1, wz * 0.025 - 2.7, 5);
-  const distFromPark = Math.hypot(wx, wz + 22);
-  const rimMask = Math.min(1, Math.max(0, (distFromPark - 44) / 36));
-  const hills = hillNoise * 9.5 * rimMask;
+  const hillNoise = fbm2(wx * 0.02 + 4.1, wz * 0.02 - 2.7, 5);
+  const lateralHills = smoothstep(200, 260, Math.abs(wx)) * hillNoise * 16.0;
 
-  const mtnProgress = Math.min(1, Math.max(0, (-wz - 126) / 74));
-  const ridge = ridgedFbm(wx * 0.015 + 11.3, wz * 0.017 + 5.7, 5);
-  const mountain = mtnProgress * mtnProgress * (ridge * 68.0 + 12.0);
+  const mtnProgress = Math.min(1, Math.max(0, (-wz - 242) / 110));
+  const ridge = ridgedFbm(wx * 0.011 + 11.3, wz * 0.013 + 5.7, 5);
+  const mountain = mtnProgress * mtnProgress * (ridge * 105.0 + 18.0);
 
-  const raw = (hills + mountain) * (1.0 - flatMask);
+  const raw = (lateralHills + mountain) * (1.0 - flatMask);
   return -2.7 + raw;
 }
 
 function createTerrainGeometry() {
-  const width = 360;
-  const depth = 380;
-  const segX = 160;
-  const segZ = 160;
+  const width = 580;
+  const depth = 520;
+  const segX = 180;
+  const segZ = 180;
   const geo = new THREE.PlaneGeometry(width, depth, segX, segZ);
   geo.rotateX(-Math.PI / 2);
 
@@ -79,36 +88,42 @@ function createTerrainGeometry() {
 
   for (let i = 0; i < pos.count; i++) {
     const wx = pos.getX(i);
-    const wz = pos.getZ(i) - 110;
+    const wz = pos.getZ(i) - 210;
     pos.setZ(i, wz);
 
     const wy = sampleTerrainHeight(wx, wz);
     pos.setY(i, wy);
 
     const relH = wy + 2.7;
-    const micro = fbm2(wx * 0.2, wz * 0.2, 4);
-    if (relH < 3.0) {
-      c.setRGB(0.2 + micro * 0.1, 0.37 + micro * 0.12, 0.17 + micro * 0.05);
-    } else if (relH < 14.0) {
-      const t = (relH - 3.0) / 11.0;
+    const micro = fbm2(wx * 0.16, wz * 0.16, 4);
+    const urbanZone = getUrbanDistrictMask(wx, wz);
+
+    if (urbanZone > 0.25 && relH < 1.5) {
+      // Flat paved slate/concrete city floor inside the downtown basin
+      const paveTone = 0.34 + micro * 0.08;
+      c.setRGB(paveTone, paveTone + 0.02, paveTone + 0.05);
+    } else if (relH < 4.5) {
+      c.setRGB(0.21 + micro * 0.1, 0.38 + micro * 0.12, 0.17 + micro * 0.05);
+    } else if (relH < 22.0) {
+      const t = (relH - 4.5) / 17.5;
       c.setRGB(
-        THREE.MathUtils.lerp(0.21, 0.17, t) + micro * 0.07,
-        THREE.MathUtils.lerp(0.38, 0.29, t) + micro * 0.08,
-        THREE.MathUtils.lerp(0.18, 0.21, t)
+        THREE.MathUtils.lerp(0.21, 0.18, t) + micro * 0.07,
+        THREE.MathUtils.lerp(0.38, 0.3, t) + micro * 0.08,
+        THREE.MathUtils.lerp(0.18, 0.24, t)
       );
-    } else if (relH < 38.0) {
-      const t = (relH - 14.0) / 24.0;
+    } else if (relH < 64.0) {
+      const t = (relH - 22.0) / 42.0;
       c.setRGB(
-        THREE.MathUtils.lerp(0.23, 0.36, t) + micro * 0.06,
-        THREE.MathUtils.lerp(0.31, 0.42, t) + micro * 0.06,
-        THREE.MathUtils.lerp(0.36, 0.58, t)
+        THREE.MathUtils.lerp(0.25, 0.42, t) + micro * 0.06,
+        THREE.MathUtils.lerp(0.33, 0.48, t) + micro * 0.06,
+        THREE.MathUtils.lerp(0.4, 0.64, t)
       );
     } else {
-      const t = Math.min(1, (relH - 38.0) / 22.0);
+      const t = Math.min(1, (relH - 64.0) / 36.0);
       c.setRGB(
-        THREE.MathUtils.lerp(0.44, 0.9, t),
-        THREE.MathUtils.lerp(0.52, 0.94, t),
-        THREE.MathUtils.lerp(0.7, 0.99, t)
+        THREE.MathUtils.lerp(0.48, 0.92, t),
+        THREE.MathUtils.lerp(0.56, 0.95, t),
+        THREE.MathUtils.lerp(0.74, 0.99, t)
       );
     }
 
@@ -122,93 +137,95 @@ function createTerrainGeometry() {
   return geo;
 }
 
-// Distant, grand-scale panoramic city arc pushed far back (z = -62 .. -138) with 6 distinct daytime architectural styles
+// Far-distant panoramic metropolis pushed to z = -114 .. -218 sitting cleanly on paved urban blocks
+// Flanking wings rise taller (framing left & right like a canyon into open sky/mountains)
 const BUILDING_SPECS = [
-  // Left distant skyline wing
-  { type: 'slantedRoof', mat: 'curtainSilver', pos: [-38, -2.7, -64], w: 9.0, h: 42, d: 9.0, rotY: 0.36, glass: '#e2e8f0', trim: '#cbd5e1' },
-  { type: 'curvedRotunda', mat: 'ribbonLimestone', pos: [-56, -2.7, -68], r: 6.8, h: 32, glass: '#e5ddd0', trim: '#cbd5e1' },
-  { type: 'cantileverBox', mat: 'bronzeTower', pos: [-26, -2.7, -76], w: 8.2, h: 48, rotY: 0.2, glass: '#d2c2b2', trim: '#94a3b8' },
-  { type: 'taperedSpire', mat: 'diagridCharcoal', pos: [-48, -2.7, -86], w: 10.2, h: 66, rotY: 0.14, glass: '#94a3b8', trim: '#e2e8f0' },
-  { type: 'hexPrism', mat: 'sageCurtain', pos: [-72, -2.7, -82], r: 6.2, h: 52, glass: '#b8c9c2', trim: '#cbd5e1' },
-  { type: 'twinBridge', mat: 'sandstoneLoft', pos: [-88, -2.7, -96], w: 6.5, h: 56, rotY: 0.28, glass: '#d8c9b8', trim: '#cbd5e1' },
-  { type: 'cantileverBox', mat: 'curtainSilver', pos: [-106, -2.7, -108], w: 9.5, h: 48, rotY: 0.34, glass: '#cbd5e1', trim: '#e2e8f0' },
+  // Left distant skyline wing (tall dramatic canyon flanking left side)
+  { type: 'slantedRoof', mat: 'curtainSilver', pos: [-54, -2.7, -116], w: 13.0, h: 74, d: 13.0, rotY: 0.32, glass: '#e2e8f0', trim: '#cbd5e1' },
+  { type: 'curvedRotunda', mat: 'ribbonLimestone', pos: [-82, -2.7, -122], r: 9.8, h: 56, glass: '#e5ddd0', trim: '#cbd5e1' },
+  { type: 'cantileverBox', mat: 'bronzeTower', pos: [-40, -2.7, -138], w: 12.0, h: 82, rotY: 0.2, glass: '#d2c2b2', trim: '#94a3b8' },
+  { type: 'taperedSpire', mat: 'diagridCharcoal', pos: [-72, -2.7, -150], w: 14.8, h: 108, rotY: 0.14, glass: '#94a3b8', trim: '#e2e8f0' },
+  { type: 'hexPrism', mat: 'sageCurtain', pos: [-110, -2.7, -142], r: 9.2, h: 86, glass: '#b8c9c2', trim: '#cbd5e1' },
+  { type: 'twinBridge', mat: 'sandstoneLoft', pos: [-136, -2.7, -166], w: 9.2, h: 92, rotY: 0.26, glass: '#d8c9b8', trim: '#cbd5e1' },
+  { type: 'cantileverBox', mat: 'curtainSilver', pos: [-166, -2.7, -184], w: 13.5, h: 78, rotY: 0.32, glass: '#cbd5e1', trim: '#e2e8f0' },
 
-  // Right distant skyline wing
-  { type: 'slantedRoof', mat: 'sandstoneLoft', pos: [40, -2.7, -66], w: 9.2, h: 44, d: 9.2, rotY: -0.36, glass: '#d8c7b6', trim: '#e2e8f0' },
-  { type: 'curvedRotunda', mat: 'curtainSilver', pos: [58, -2.7, -70], r: 6.8, h: 34, glass: '#dbe2ea', trim: '#cbd5e1' },
-  { type: 'twinBridge', mat: 'sageCurtain', pos: [28, -2.7, -80], w: 6.0, h: 52, rotY: -0.2, glass: '#b5c7c0', trim: '#e2e8f0' },
-  { type: 'taperedSpire', mat: 'ribbonLimestone', pos: [50, -2.7, -88], w: 10.6, h: 68, rotY: -0.16, glass: '#e6dfd3', trim: '#cbd5e1' },
-  { type: 'hexPrism', mat: 'bronzeTower', pos: [74, -2.7, -84], r: 6.4, h: 54, glass: '#cbb7a3', trim: '#cbd5e1' },
-  { type: 'cantileverBox', mat: 'diagridCharcoal', pos: [92, -2.7, -98], w: 9.2, h: 56, rotY: -0.28, glass: '#a1adb8', trim: '#cbd5e1' },
-  { type: 'slantedRoof', mat: 'ribbonLimestone', pos: [110, -2.7, -110], w: 9.6, h: 46, d: 9.6, rotY: -0.32, glass: '#e0d6c6', trim: '#cbd5e1' },
+  // Right distant skyline wing (tall dramatic canyon flanking right side)
+  { type: 'slantedRoof', mat: 'sandstoneLoft', pos: [56, -2.7, -118], w: 13.2, h: 76, d: 13.2, rotY: -0.32, glass: '#d8c7b6', trim: '#e2e8f0' },
+  { type: 'curvedRotunda', mat: 'curtainSilver', pos: [84, -2.7, -124], r: 9.8, h: 58, glass: '#dbe2ea', trim: '#cbd5e1' },
+  { type: 'twinBridge', mat: 'sageCurtain', pos: [42, -2.7, -140], w: 8.8, h: 84, rotY: -0.2, glass: '#b5c7c0', trim: '#e2e8f0' },
+  { type: 'taperedSpire', mat: 'ribbonLimestone', pos: [74, -2.7, -152], w: 15.0, h: 112, rotY: -0.16, glass: '#e6dfd3', trim: '#cbd5e1' },
+  { type: 'hexPrism', mat: 'bronzeTower', pos: [112, -2.7, -146], r: 9.2, h: 88, glass: '#cbb7a3', trim: '#cbd5e1' },
+  { type: 'cantileverBox', mat: 'diagridCharcoal', pos: [140, -2.7, -168], w: 13.0, h: 90, rotY: -0.26, glass: '#a1adb8', trim: '#cbd5e1' },
+  { type: 'slantedRoof', mat: 'ribbonLimestone', pos: [168, -2.7, -186], w: 13.6, h: 74, d: 13.6, rotY: -0.3, glass: '#e0d6c6', trim: '#cbd5e1' },
 
-  // Center distant downtown core & valley transition into the alpine ridges
-  { type: 'hexPrism', mat: 'ribbonLimestone', pos: [-16, -2.7, -94], r: 5.8, h: 54, glass: '#dfd6c7', trim: '#cbd5e1' },
-  { type: 'cantileverBox', mat: 'curtainSilver', pos: [17, -2.7, -96], w: 8.4, h: 52, rotY: 0.14, glass: '#d1d9e2', trim: '#e2e8f0' },
-  { type: 'taperedSpire', mat: 'curtainSilver', pos: [1.0, -2.7, -114], w: 11.4, h: 76, rotY: 0.05, glass: '#cbd5e1', trim: '#f1f5f9' },
-  { type: 'slantedRoof', mat: 'bronzeTower', pos: [-14, -2.7, -116], w: 8.6, h: 58, d: 8.6, rotY: 0.22, glass: '#c9b7a5', trim: '#cbd5e1' },
-  { type: 'twinBridge', mat: 'diagridCharcoal', pos: [15, -2.7, -118], w: 5.8, h: 60, rotY: -0.18, glass: '#9aa6b2', trim: '#cbd5e1' },
-  { type: 'curvedRotunda', mat: 'sageCurtain', pos: [-32, -2.7, -112], r: 7.2, h: 42, glass: '#b8cac3', trim: '#e2e8f0' },
-  { type: 'curvedRotunda', mat: 'sandstoneLoft', pos: [33, -2.7, -114], r: 7.4, h: 44, glass: '#d7c6b5', trim: '#cbd5e1' },
-  { type: 'hexPrism', mat: 'diagridCharcoal', pos: [-5, -2.7, -130], r: 6.2, h: 48, glass: '#8d99a6', trim: '#cbd5e1' },
-  { type: 'cantileverBox', mat: 'ribbonLimestone', pos: [-24, -2.7, -132], w: 8.4, h: 46, rotY: 0.26, glass: '#e2d9cb', trim: '#cbd5e1' },
-  { type: 'slantedRoof', mat: 'sageCurtain', pos: [24, -2.7, -134], w: 8.8, h: 50, d: 8.8, rotY: -0.22, glass: '#b4c6be', trim: '#cbd5e1' },
-  { type: 'taperedSpire', mat: 'bronzeTower', pos: [-44, -2.7, -130], w: 9.2, h: 52, rotY: 0.12, glass: '#ccb8a6', trim: '#e2e8f0' },
-  { type: 'twinBridge', mat: 'curtainSilver', pos: [45, -2.7, -132], w: 5.6, h: 52, rotY: -0.14, glass: '#cbd5e1', trim: '#e2e8f0' },
+  // Deeper central skyline corridor leaving clean air behind the central signpost
+  { type: 'hexPrism', mat: 'ribbonLimestone', pos: [-26, -2.7, -168], r: 8.2, h: 68, glass: '#dfd6c7', trim: '#cbd5e1' },
+  { type: 'cantileverBox', mat: 'curtainSilver', pos: [28, -2.7, -170], w: 11.4, h: 66, rotY: 0.14, glass: '#d1d9e2', trim: '#e2e8f0' },
+  { type: 'taperedSpire', mat: 'curtainSilver', pos: [1.5, -2.7, -198], w: 15.0, h: 94, rotY: 0.05, glass: '#cbd5e1', trim: '#f1f5f9' },
+  { type: 'slantedRoof', mat: 'bronzeTower', pos: [-24, -2.7, -200], w: 12.0, h: 74, d: 12.0, rotY: 0.22, glass: '#c9b7a5', trim: '#cbd5e1' },
+  { type: 'twinBridge', mat: 'diagridCharcoal', pos: [26, -2.7, -202], w: 8.2, h: 78, rotY: -0.18, glass: '#9aa6b2', trim: '#cbd5e1' },
+  { type: 'curvedRotunda', mat: 'sageCurtain', pos: [-50, -2.7, -186], r: 10.2, h: 66, glass: '#b8cac3', trim: '#e2e8f0' },
+  { type: 'curvedRotunda', mat: 'sandstoneLoft', pos: [52, -2.7, -188], r: 10.4, h: 68, glass: '#d7c6b5', trim: '#cbd5e1' },
+  { type: 'hexPrism', mat: 'diagridCharcoal', pos: [-9, -2.7, -218], r: 8.6, h: 68, glass: '#8d99a6', trim: '#cbd5e1' },
+  { type: 'cantileverBox', mat: 'ribbonLimestone', pos: [-38, -2.7, -216], w: 11.6, h: 70, rotY: 0.24, glass: '#e2d9cb', trim: '#cbd5e1' },
+  { type: 'slantedRoof', mat: 'sageCurtain', pos: [38, -2.7, -218], w: 12.0, h: 72, d: 12.0, rotY: -0.22, glass: '#b4c6be', trim: '#cbd5e1' },
+  { type: 'taperedSpire', mat: 'bronzeTower', pos: [-68, -2.7, -214], w: 12.6, h: 82, rotY: 0.12, glass: '#ccb8a6', trim: '#e2e8f0' },
+  { type: 'twinBridge', mat: 'curtainSilver', pos: [68, -2.7, -216], w: 8.0, h: 82, rotY: -0.14, glass: '#cbd5e1', trim: '#e2e8f0' },
 ];
 
 const TREES = [
-  [-8.0, -11, 1.15],
-  [8.0, -11, 1.2],
-  [-11.0, -20, 1.35],
-  [11.0, -20, 1.3],
-  [-15.0, -30, 1.5],
-  [15.0, -30, 1.45],
-  [-21.0, -40, 1.65],
-  [21.0, -40, 1.6],
-  [-10.5, -46, 1.35],
-  [10.5, -46, 1.35],
-  [-13.5, 9, 1.25],
-  [13.5, 9, 1.3],
+  [-9.5, -14, 1.25],
+  [9.5, -14, 1.25],
+  [-14.5, -28, 1.45],
+  [14.5, -28, 1.45],
+  [-21.0, -44, 1.6],
+  [21.0, -44, 1.55],
+  [-28.0, -60, 1.75],
+  [28.0, -60, 1.75],
+  [-15.5, -72, 1.5],
+  [15.5, -72, 1.5],
+  [-14.5, 8, 1.25],
+  [14.5, 8, 1.3],
 ];
 
+// Realistic real-world automotive paint palette (pearl white, silver, graphite, slate navy, burgundy)
 const SHUTTLE_LANES = [
-  { x: -2.0, zStart: -90, zEnd: -7, speed: 9.0, offset: 0, color: '#e2e8f0' },
-  { x: -2.0, zStart: -90, zEnd: -7, speed: 9.0, offset: 38, color: '#cbd5e1' },
-  { x: -3.5, zStart: -90, zEnd: -7, speed: 11.2, offset: 18, color: '#ffffff' },
-  { x: 2.0, zStart: -7, zEnd: -90, speed: 9.5, offset: 10, color: '#fb7185' },
-  { x: 2.0, zStart: -7, zEnd: -90, speed: 9.5, offset: 48, color: '#34d399' },
-  { x: 3.5, zStart: -7, zEnd: -90, speed: 11.5, offset: 28, color: '#a78bfa' },
+  { x: -2.0, zStart: -155, zEnd: -7, speed: 12.0, offset: 0, color: '#f8fafc' },
+  { x: -2.0, zStart: -155, zEnd: -7, speed: 12.0, offset: 60, color: '#334155' },
+  { x: -3.5, zStart: -155, zEnd: -7, speed: 14.5, offset: 28, color: '#cbd5e1' },
+  { x: 2.0, zStart: -7, zEnd: -155, speed: 12.5, offset: 14, color: '#1e3a5f' },
+  { x: 2.0, zStart: -7, zEnd: -155, speed: 12.5, offset: 76, color: '#991b1b' },
+  { x: 3.5, zStart: -7, zEnd: -155, speed: 15.0, offset: 42, color: '#64748b' },
 ];
 
 const BOKEH_ORBS = [
-  { pos: [-12.5, 5.2, -26], radius: 1.8, color: '#e0f2fe', opacity: 0.22 },
-  { pos: [-18.2, 8.6, -34], radius: 2.4, color: '#e2e8f0', opacity: 0.18 },
-  { pos: [12.8, 5.4, -24], radius: 1.9, color: '#e0f2fe', opacity: 0.24 },
-  { pos: [18.5, 9.2, -36], radius: 2.6, color: '#fbcfe8', opacity: 0.18 },
-  { pos: [9.0, 2.8, -22], radius: 1.3, color: '#ffffff', opacity: 0.2 },
-  { pos: [-9.0, 2.6, -22], radius: 1.3, color: '#ffffff', opacity: 0.2 },
+  { pos: [-14.5, 6.2, -32], radius: 2.0, color: '#e0f2fe', opacity: 0.2 },
+  { pos: [-22.0, 10.6, -48], radius: 2.8, color: '#e2e8f0', opacity: 0.16 },
+  { pos: [14.8, 6.4, -30], radius: 2.0, color: '#e0f2fe', opacity: 0.22 },
+  { pos: [23.0, 11.2, -52], radius: 2.9, color: '#fbcfe8', opacity: 0.16 },
+  { pos: [10.0, 3.6, -26], radius: 1.4, color: '#ffffff', opacity: 0.18 },
+  { pos: [-10.0, 3.4, -26], radius: 1.4, color: '#ffffff', opacity: 0.18 },
 ];
 
 const VECTOR_CLOUDS = [
-  { pos: [-32.0, 18.0, -56], scale: [34.0, 15.0, 1], flip: false, opacity: 0.86, rot: 0.05 },
-  { pos: [-11.5, 7.6, -46], scale: [23.0, 9.8, 1], flip: true, opacity: 0.72, rot: -0.04 },
-  { pos: [28.0, 21.0, -64], scale: [38.0, 16.5, 1], flip: true, opacity: 0.88, rot: -0.05 },
-  { pos: [14.5, 11.2, -44], scale: [22.0, 9.6, 1], flip: false, opacity: 0.72, rot: 0.03 },
-  { pos: [-46.0, 6.4, -76], scale: [32.0, 13.5, 1], flip: false, opacity: 0.78, rot: 0.02 },
-  { pos: [45.0, 7.2, -78], scale: [30.0, 12.6, 1], flip: true, opacity: 0.74, rot: -0.03 },
-  { pos: [-2.0, 4.8, -62], scale: [34.0, 10.5, 1], flip: false, opacity: 0.56, rot: 0.01 },
-  { pos: [36.0, 15.6, -92], scale: [42.0, 17.6, 1], flip: false, opacity: 0.78, rot: 0.04 },
-  { pos: [-24.0, 24.4, -88], scale: [32.0, 13.8, 1], flip: true, opacity: 0.74, rot: -0.04 },
-  { pos: [7.0, 25.8, -104], scale: [36.0, 14.8, 1], flip: false, opacity: 0.68, rot: 0.02 },
+  { pos: [-56.0, 28.0, -96], scale: [54.0, 23.0, 1], flip: false, opacity: 0.86, rot: 0.05 },
+  { pos: [-19.5, 13.5, -78], scale: [36.0, 15.5, 1], flip: true, opacity: 0.72, rot: -0.04 },
+  { pos: [48.0, 33.0, -108], scale: [60.0, 26.0, 1], flip: true, opacity: 0.88, rot: -0.05 },
+  { pos: [24.5, 18.0, -76], scale: [34.0, 14.5, 1], flip: false, opacity: 0.72, rot: 0.03 },
+  { pos: [-82.0, 14.4, -128], scale: [50.0, 21.0, 1], flip: false, opacity: 0.78, rot: 0.02 },
+  { pos: [80.0, 15.2, -132], scale: [48.0, 20.0, 1], flip: true, opacity: 0.74, rot: -0.03 },
+  { pos: [-4.0, 11.8, -105], scale: [52.0, 16.0, 1], flip: false, opacity: 0.56, rot: 0.01 },
+  { pos: [62.0, 26.6, -158], scale: [66.0, 27.6, 1], flip: false, opacity: 0.78, rot: 0.04 },
+  { pos: [-42.0, 38.4, -148], scale: [52.0, 22.0, 1], flip: true, opacity: 0.74, rot: -0.04 },
+  { pos: [12.0, 42.8, -172], scale: [58.0, 24.0, 1], flip: false, opacity: 0.68, rot: 0.02 },
 ];
 
 const SKY_BIRDS = [
-  { pos: [8.8, 12.6, -34], speed: 0.7, scale: 0.24 },
-  { pos: [10.1, 13.3, -36], speed: 0.65, scale: 0.2 },
-  { pos: [7.5, 12.0, -33], speed: 0.75, scale: 0.22 },
-  { pos: [-9.4, 13.6, -38], speed: 0.6, scale: 0.21 },
-  { pos: [-8.1, 14.2, -40], speed: 0.62, scale: 0.18 },
+  { pos: [11.8, 16.6, -48], speed: 0.7, scale: 0.28 },
+  { pos: [13.5, 17.4, -52], speed: 0.65, scale: 0.23 },
+  { pos: [10.0, 15.8, -46], speed: 0.75, scale: 0.25 },
+  { pos: [-12.4, 17.6, -54], speed: 0.6, scale: 0.24 },
+  { pos: [-10.5, 18.4, -56], speed: 0.62, scale: 0.21 },
 ];
 
 function createSoftRadialTexture(innerColor) {
@@ -581,6 +598,28 @@ function RealisticTree({ position, scale = 1, leafTex }) {
   );
 }
 
+function ArchitecturalPodium({ width, depth, rotY = 0, pos }) {
+  return (
+    <group position={pos} rotation={[0, rotY, 0]}>
+      {/* Concrete sidewalk block */}
+      <mesh position={[0, 0.12, 0]} receiveShadow>
+        <boxGeometry args={[width + 7.5, 0.24, depth + 7.5]} />
+        <meshStandardMaterial color="#cbd5e1" roughness={0.82} metalness={0.05} />
+      </mesh>
+      {/* Stepped granite plinth */}
+      <mesh position={[0, 0.52, 0]} receiveShadow>
+        <boxGeometry args={[width + 3.2, 0.56, depth + 3.2]} />
+        <meshStandardMaterial color="#64748b" roughness={0.62} metalness={0.22} />
+      </mesh>
+      {/* Glazed street-level lobby */}
+      <mesh position={[0, 1.9, 0]}>
+        <boxGeometry args={[width + 0.8, 2.2, depth + 0.8]} />
+        <meshPhysicalMaterial color="#334155" roughness={0.18} metalness={0.55} clearcoat={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
 function ArchitecturalBuilding({ spec, facadePalette }) {
   const texSet = facadePalette[spec.mat] || facadePalette.curtainSilver;
   const isStone = spec.mat === 'ribbonLimestone' || spec.mat === 'sandstoneLoft';
@@ -595,23 +634,36 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
     clearcoat: isStone ? 0.15 : 0.78,
   };
 
+  const baseW = spec.w || (spec.r ? spec.r * 2 : 10);
+  const baseD = spec.d || (spec.r ? spec.r * 2 : 10);
+  const basePodium = (
+    <ArchitecturalPodium
+      width={spec.type === 'twinBridge' ? baseW * 2.5 : baseW}
+      depth={baseD}
+      rotY={spec.rotY || 0}
+      pos={spec.pos}
+    />
+  );
+
   if (spec.type === 'slantedRoof') {
     const { pos, w, h, d, rotY, trim } = spec;
     return (
-      <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
-        <mesh>
-          <boxGeometry args={[w, h, d]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        {/* Diagonal sliced architectural crown */}
-        <mesh position={[0, h / 2 + 1.6, 0]} rotation={[0.35, 0, 0]}>
-          <boxGeometry args={[w * 0.96, 4.2, d * 0.96]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[0, h / 2 + 3.6, -d * 0.1]} rotation={[0.35, 0, 0]}>
-          <boxGeometry args={[w * 1.02, 0.45, d * 1.02]} />
-          <meshStandardMaterial color={trim} roughness={0.28} metalness={0.6} />
-        </mesh>
+      <group>
+        {basePodium}
+        <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
+          <mesh>
+            <boxGeometry args={[w, h, d]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, h / 2 + 2.0, 0]} rotation={[0.35, 0, 0]}>
+            <boxGeometry args={[w * 0.96, 5.2, d * 0.96]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, h / 2 + 4.4, -d * 0.1]} rotation={[0.35, 0, 0]}>
+            <boxGeometry args={[w * 1.02, 0.55, d * 1.02]} />
+            <meshStandardMaterial color={trim} roughness={0.28} metalness={0.6} />
+          </mesh>
+        </group>
       </group>
     );
   }
@@ -619,23 +671,26 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   if (spec.type === 'taperedSpire') {
     const { pos, w, h, rotY, trim } = spec;
     return (
-      <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
-        <mesh position={[0, h * 0.25, 0]}>
-          <boxGeometry args={[w, h * 0.5, w]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[0, h * 0.62, 0]}>
-          <boxGeometry args={[w * 0.76, h * 0.28, w * 0.76]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[0, h * 0.84, 0]}>
-          <boxGeometry args={[w * 0.5, h * 0.18, w * 0.5]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[0, h + 4.4, 0]}>
-          <cylinderGeometry args={[0.07, 0.22, 8.8, 12]} />
-          <meshStandardMaterial color={trim} metalness={0.75} roughness={0.25} />
-        </mesh>
+      <group>
+        {basePodium}
+        <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
+          <mesh position={[0, h * 0.25, 0]}>
+            <boxGeometry args={[w, h * 0.5, w]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, h * 0.62, 0]}>
+            <boxGeometry args={[w * 0.76, h * 0.28, w * 0.76]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, h * 0.84, 0]}>
+            <boxGeometry args={[w * 0.5, h * 0.18, w * 0.5]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, h + 5.5, 0]}>
+            <cylinderGeometry args={[0.08, 0.28, 11.0, 12]} />
+            <meshStandardMaterial color={trim} metalness={0.75} roughness={0.25} />
+          </mesh>
+        </group>
       </group>
     );
   }
@@ -643,20 +698,22 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   if (spec.type === 'twinBridge') {
     const { pos, w, h, rotY, trim } = spec;
     return (
-      <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
-        <mesh position={[-w * 0.72, 0, 0]}>
-          <boxGeometry args={[w, h, w]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[w * 0.72, -h * 0.06, 0]}>
-          <boxGeometry args={[w, h * 0.88, w]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        {/* Architectural glass skybridge connecting twin towers */}
-        <mesh position={[0, h * 0.16, 0]}>
-          <boxGeometry args={[w * 1.4, 2.0, w * 0.65]} />
-          <meshStandardMaterial color={trim} metalness={0.65} roughness={0.25} />
-        </mesh>
+      <group>
+        {basePodium}
+        <group position={[pos[0], pos[1] + h / 2, pos[2]]} rotation={[0, rotY, 0]}>
+          <mesh position={[-w * 0.72, 0, 0]}>
+            <boxGeometry args={[w, h, w]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[w * 0.72, -h * 0.06, 0]}>
+            <boxGeometry args={[w, h * 0.88, w]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, h * 0.16, 0]}>
+            <boxGeometry args={[w * 1.4, 2.4, w * 0.65]} />
+            <meshStandardMaterial color={trim} metalness={0.65} roughness={0.25} />
+          </mesh>
+        </group>
       </group>
     );
   }
@@ -664,19 +721,22 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   if (spec.type === 'curvedRotunda') {
     const { pos, r, h, trim } = spec;
     return (
-      <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
-        <mesh>
-          <cylinderGeometry args={[r, r * 1.08, h, 36]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[0, h / 2 + 0.5, 0]}>
-          <cylinderGeometry args={[r * 0.88, r * 1.02, 1.0, 36]} />
-          <meshStandardMaterial color={trim} metalness={0.65} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, h / 2 + 1.5, 0]}>
-          <sphereGeometry args={[r * 0.72, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshPhysicalMaterial color="#cbd5e1" roughness={0.14} metalness={0.55} clearcoat={1} />
-        </mesh>
+      <group>
+        {basePodium}
+        <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
+          <mesh>
+            <cylinderGeometry args={[r, r * 1.08, h, 36]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, h / 2 + 0.6, 0]}>
+            <cylinderGeometry args={[r * 0.88, r * 1.02, 1.2, 36]} />
+            <meshStandardMaterial color={trim} metalness={0.65} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, h / 2 + 2.0, 0]}>
+            <sphereGeometry args={[r * 0.72, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshPhysicalMaterial color="#cbd5e1" roughness={0.14} metalness={0.55} clearcoat={1} />
+          </mesh>
+        </group>
       </group>
     );
   }
@@ -684,23 +744,26 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   if (spec.type === 'cantileverBox') {
     const { pos, w, h, rotY, trim } = spec;
     return (
-      <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
-        <mesh position={[0, h * 0.22, 0]}>
-          <boxGeometry args={[w, h * 0.44, w]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[w * 0.18, h * 0.58, 0]}>
-          <boxGeometry args={[w * 1.06, h * 0.3, w * 0.88]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[-w * 0.12, h * 0.86, 0]}>
-          <boxGeometry args={[w * 0.74, h * 0.28, w * 0.74]} />
-          <meshPhysicalMaterial {...matProps} />
-        </mesh>
-        <mesh position={[w * 0.18, h * 0.43, 0]}>
-          <boxGeometry args={[w * 1.08, 0.32, w * 0.9]} />
-          <meshStandardMaterial color={trim} metalness={0.6} roughness={0.3} />
-        </mesh>
+      <group>
+        {basePodium}
+        <group position={[pos[0], pos[1], pos[2]]} rotation={[0, rotY, 0]}>
+          <mesh position={[0, h * 0.22, 0]}>
+            <boxGeometry args={[w, h * 0.44, w]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[w * 0.18, h * 0.58, 0]}>
+            <boxGeometry args={[w * 1.06, h * 0.3, w * 0.88]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[-w * 0.12, h * 0.86, 0]}>
+            <boxGeometry args={[w * 0.74, h * 0.28, w * 0.74]} />
+            <meshPhysicalMaterial {...matProps} />
+          </mesh>
+          <mesh position={[w * 0.18, h * 0.43, 0]}>
+            <boxGeometry args={[w * 1.08, 0.38, w * 0.9]} />
+            <meshStandardMaterial color={trim} metalness={0.6} roughness={0.3} />
+          </mesh>
+        </group>
       </group>
     );
   }
@@ -708,15 +771,18 @@ function ArchitecturalBuilding({ spec, facadePalette }) {
   // hexPrism
   const { pos, r, h, trim } = spec;
   return (
-    <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
-      <mesh>
-        <cylinderGeometry args={[r * 0.92, r, h, 6]} />
-        <meshPhysicalMaterial {...matProps} />
-      </mesh>
-      <mesh position={[0, h / 2 + 0.9, 0]}>
-        <cylinderGeometry args={[r * 0.45, r * 0.9, 1.8, 6]} />
-        <meshStandardMaterial color={trim} roughness={0.3} metalness={0.5} />
-      </mesh>
+    <group>
+      {basePodium}
+      <group position={[pos[0], pos[1] + h / 2, pos[2]]}>
+        <mesh>
+          <cylinderGeometry args={[r * 0.92, r, h, 6]} />
+          <meshPhysicalMaterial {...matProps} />
+        </mesh>
+        <mesh position={[0, h / 2 + 1.1, 0]}>
+          <cylinderGeometry args={[r * 0.45, r * 0.9, 2.2, 6]} />
+          <meshStandardMaterial color={trim} roughness={0.3} metalness={0.5} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -798,28 +864,47 @@ export function CitySkyline({ motionEnabled = true }) {
         />
       ))}
 
-      {/* Grounded urban avenue road with raised sidewalk curbs & multi-part moving vehicles */}
+      {/* Grounded urban avenue road grid, paved city sidewalks & multi-part moving vehicles */}
       <group position={[0, -2.56, 0]}>
+        {/* Paved concrete downtown apron */}
+        <mesh position={[0, -0.02, -160]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[380, 148]} />
+          <meshStandardMaterial color="#64748b" roughness={0.84} metalness={0.08} />
+        </mesh>
+
         {/* Main north-south boulevard */}
-        <mesh position={[0, 0.03, -46]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[10.2, 118]} />
+        <mesh position={[0, 0.03, -108]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[10.4, 240]} />
           <meshStandardMaterial map={roadTexture} roughness={0.52} metalness={0.12} />
         </mesh>
         {/* Raised concrete curbs flanking the main avenue */}
-        <mesh position={[-5.35, 0.04, -46]} receiveShadow>
-          <boxGeometry args={[0.55, 0.14, 118]} />
+        <mesh position={[-5.45, 0.04, -108]} receiveShadow>
+          <boxGeometry args={[0.6, 0.14, 240]} />
           <meshStandardMaterial color="#cbd5e1" roughness={0.75} />
         </mesh>
-        <mesh position={[5.35, 0.04, -46]} receiveShadow>
-          <boxGeometry args={[0.55, 0.14, 118]} />
+        <mesh position={[5.45, 0.04, -108]} receiveShadow>
+          <boxGeometry args={[0.6, 0.14, 240]} />
           <meshStandardMaterial color="#cbd5e1" roughness={0.75} />
         </mesh>
 
-        {/* Cross boulevard cleanly along flat valley floor at z = -56 */}
-        <mesh position={[0, 0.015, -56]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} receiveShadow>
-          <planeGeometry args={[8.4, 132]} />
-          <meshStandardMaterial map={roadTexture} roughness={0.52} metalness={0.12} />
-        </mesh>
+        {/* Urban cross boulevards cleanly along flat downtown concrete grid */}
+        {[-108, -148, -196].map((cz) => (
+          <group key={cz}>
+            <mesh position={[0, 0.02, cz]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} receiveShadow>
+              <planeGeometry args={[9.2, 360]} />
+              <meshStandardMaterial map={roadTexture} roughness={0.52} metalness={0.12} />
+            </mesh>
+            <mesh position={[0, 0.03, cz - 4.9]} receiveShadow>
+              <boxGeometry args={[360, 0.12, 0.6]} />
+              <meshStandardMaterial color="#cbd5e1" roughness={0.75} />
+            </mesh>
+            <mesh position={[0, 0.03, cz + 4.9]} receiveShadow>
+              <boxGeometry args={[360, 0.12, 0.6]} />
+              <meshStandardMaterial color="#cbd5e1" roughness={0.75} />
+            </mesh>
+          </group>
+        ))}
+
         <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[4.4, 48]} />
           <meshStandardMaterial color="#e2e8f0" roughness={0.55} />
@@ -833,16 +918,24 @@ export function CitySkyline({ motionEnabled = true }) {
           {SHUTTLE_LANES.map((lane, idx) => (
             <group key={idx} position={[lane.x, 0.25, lane.zStart]}>
               <mesh>
-                <boxGeometry args={[0.72, 0.34, 1.55]} />
-                <meshPhysicalMaterial color={lane.color} roughness={0.2} metalness={0.35} clearcoat={0.8} />
+                <boxGeometry args={[0.74, 0.3, 1.6]} />
+                <meshPhysicalMaterial color={lane.color} roughness={0.18} metalness={0.45} clearcoat={0.85} />
               </mesh>
-              <mesh position={[0, 0.24, -0.05]}>
-                <boxGeometry args={[0.58, 0.24, 0.85]} />
-                <meshPhysicalMaterial color="#0f172a" roughness={0.1} metalness={0.6} clearcoat={1} />
+              <mesh position={[0, 0.22, -0.05]}>
+                <boxGeometry args={[0.6, 0.22, 0.88]} />
+                <meshPhysicalMaterial color="#1e293b" roughness={0.08} metalness={0.7} clearcoat={1} />
               </mesh>
-              <mesh position={[0, 0.02, lane.zEnd > lane.zStart ? 0.78 : -0.78]}>
-                <boxGeometry args={[0.56, 0.1, 0.04]} />
-                <meshBasicMaterial color={lane.zEnd > lane.zStart ? '#fef08a' : '#fb7185'} />
+              {[-0.36, 0.36].map((wx) =>
+                [-0.48, 0.48].map((wz) => (
+                  <mesh key={`${wx}-${wz}`} position={[wx, -0.14, wz]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[0.13, 0.13, 0.08, 12]} />
+                    <meshStandardMaterial color="#0f172a" roughness={0.85} />
+                  </mesh>
+                ))
+              )}
+              <mesh position={[0, 0.02, lane.zEnd > lane.zStart ? 0.81 : -0.81]}>
+                <boxGeometry args={[0.56, 0.09, 0.04]} />
+                <meshBasicMaterial color={lane.zEnd > lane.zStart ? '#fef08a' : '#ef4444'} />
               </mesh>
             </group>
           ))}
@@ -854,8 +947,12 @@ export function CitySkyline({ motionEnabled = true }) {
         <ArchitecturalBuilding key={idx} spec={spec} facadePalette={facadePalette} />
       ))}
 
-      {/* Geodesic glass pavilion dome in midground park */}
-      <group position={[-18.0, -2.65, -56]} scale={1.35}>
+      {/* Geodesic glass pavilion dome on paved park plaza */}
+      <group position={[-28.0, -2.65, -96]} scale={1.9}>
+        <mesh position={[0, 0.12, 0]}>
+          <cylinderGeometry args={[4.2, 4.4, 0.25, 32]} />
+          <meshStandardMaterial color="#cbd5e1" roughness={0.78} />
+        </mesh>
         <mesh>
           <sphereGeometry args={[3.4, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshPhysicalMaterial
@@ -868,8 +965,8 @@ export function CitySkyline({ motionEnabled = true }) {
         </mesh>
       </group>
 
-      {/* Detailed Ferris wheel in distant waterfront park */}
-      <group position={[23.0, 6.4, -72]} scale={1.45}>
+      {/* Detailed Ferris wheel in distant city plaza */}
+      <group position={[34.0, 9.6, -112]} scale={2.1}>
         <mesh position={[-2.2, -3.5, -0.6]} rotation={[0, 0, -0.28]}>
           <cylinderGeometry args={[0.14, 0.24, 8.2, 12]} />
           <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.25} />
