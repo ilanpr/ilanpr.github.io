@@ -233,6 +233,16 @@ const SHUTTLE_LANES = [
   { x: 3.5, zStart: -7, zEnd: -195, speed: 15.0, offset: 42, color: '#64748b' },
 ];
 
+// Visible hillside promenade traffic gliding cleanly across the left & right scene wings
+const CROSS_CARS = [
+  { z: -138.8, xStart: -120, xEnd: 120, speed: 15.0, offset: 0, color: '#ef4444' },
+  { z: -138.8, xStart: -120, xEnd: 120, speed: 15.0, offset: 78, color: '#f8fafc' },
+  { z: -138.8, xStart: -120, xEnd: 120, speed: 15.0, offset: 156, color: '#facc15' },
+  { z: -144.2, xStart: 120, xEnd: -120, speed: 16.5, offset: 25, color: '#38bdf8' },
+  { z: -144.2, xStart: 120, xEnd: -120, speed: 16.5, offset: 105, color: '#1e293b' },
+  { z: -144.2, xStart: 120, xEnd: -120, speed: 16.5, offset: 185, color: '#fb923c' },
+];
+
 const BOKEH_ORBS = [
   { pos: [-18.5, 8.2, -52], radius: 3.4, color: '#fde047', opacity: 0.34 },
   { pos: [-30.0, 13.6, -78], radius: 4.8, color: '#fb923c', opacity: 0.28 },
@@ -260,6 +270,13 @@ const VECTOR_CLOUDS = [
   { pos: [-18.0, 34.0, -140], scale: [72.0, 26.0, 1], flip: false, opacity: 0.56, rot: 0.01 },
   { pos: [26.0, 42.0, -145], scale: [68.0, 25.0, 1], flip: true, opacity: 0.58, rot: -0.02 },
   { pos: [-135.0, 170.0, -340], scale: [185.0, 72.0, 1], flip: true, opacity: 0.76, rot: -0.03 },
+  // Left & right wing mid-sky 2D cloud clusters balancing outer viewport frame
+  { pos: [-66.0, 38.0, -136], scale: [78.0, 32.0, 1], flip: false, opacity: 0.78, rot: -0.02 },
+  { pos: [-104.0, 48.0, -158], scale: [96.0, 38.0, 1], flip: true, opacity: 0.82, rot: 0.03 },
+  { pos: [68.0, 40.0, -138], scale: [82.0, 33.0, 1], flip: true, opacity: 0.78, rot: 0.02 },
+  { pos: [108.0, 50.0, -162], scale: [98.0, 40.0, 1], flip: false, opacity: 0.84, rot: -0.03 },
+  { pos: [-48.0, 24.0, -116], scale: [64.0, 25.0, 1], flip: true, opacity: 0.68, rot: 0.01 },
+  { pos: [52.0, 26.0, -118], scale: [66.0, 26.0, 1], flip: false, opacity: 0.68, rot: -0.02 },
 ];
 
 const SKY_BIRDS = [
@@ -614,6 +631,152 @@ function createIllustratedHorizonTexture() {
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Crisp visible foreground 2D stylized botanical clump + wildflower sticker cutout covering bare bottom grass corners
+function createForegroundGardenCutoutTexture(variant = 0) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 384;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 512, 384);
+
+  // Grounded soft emerald bushes & wildflowers without floating white cutout bottom border
+  const paintMounds = () => {
+    const blobs =
+      variant === 0
+        ? [
+            [115, 290, 88, 68, '#15803d'],
+            [248, 254, 112, 86, '#16a34a'],
+            [388, 286, 94, 70, '#22c55e'],
+            [185, 310, 74, 54, '#34d399'],
+            [325, 312, 78, 56, '#4ade80'],
+          ]
+        : [
+            [128, 286, 96, 72, '#047857'],
+            [262, 248, 110, 88, '#10b981'],
+            [396, 292, 88, 66, '#22c55e'],
+            [200, 312, 80, 54, '#34d399'],
+            [342, 316, 72, 52, '#86efac'],
+          ];
+
+    // Grounded contact shadow anchoring bush cleanly into hill meadow
+    ctx.fillStyle = 'rgba(20, 83, 45, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(256, 356, 206, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    blobs.forEach(([cx, cy, rx, ry, col]) => {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+    });
+  };
+
+  paintMounds();
+
+  // Stylized warm 2D blossoms + grass blades over the bushes
+  const blooms =
+    variant === 0
+      ? [
+          [165, 232, '#fde047', '#ea580c'],
+          [268, 204, '#fb7185', '#fef08a'],
+          [372, 246, '#ffffff', '#facc15'],
+          [222, 282, '#fb923c', '#fffdf8'],
+        ]
+      : [
+          [148, 240, '#f472b6', '#fef08a'],
+          [258, 198, '#fde047', '#ea580c'],
+          [358, 238, '#7dd3fc', '#1d4ed8'],
+          [298, 280, '#fb7185', '#ffffff'],
+        ];
+
+  blooms.forEach(([bx, by, petalCol, coreCol]) => {
+    for (let a = 0; a < 5; a++) {
+      const ang = (a / 5) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(bx + Math.cos(ang) * 14, by + Math.sin(ang) * 14, 11, 8, ang, 0, Math.PI * 2);
+      ctx.fillStyle = petalCol;
+      ctx.fill();
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+    ctx.fillStyle = coreCol;
+    ctx.fill();
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Stylized 2D park tree & flowering canopy cutout grounded cleanly for hillside depth layering
+function createIllustratedTreeCutoutTexture(variant = 0) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 640;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 512, 640);
+
+  // Ground contact shadow + moss base
+  ctx.fillStyle = 'rgba(20, 83, 45, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(256, 608, 128, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Warm sculpted trunk & forks
+  ctx.fillStyle = '#475569';
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(234, 604);
+  ctx.lineTo(244, 330);
+  ctx.lineTo(268, 330);
+  ctx.lineTo(278, 604);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  const canopy =
+    variant === 0
+      ? [
+          [176, 290, 92, '#16a34a'],
+          [332, 296, 86, '#15803d'],
+          [256, 210, 118, '#22c55e'],
+          [210, 232, 74, '#4ade80'],
+          [308, 240, 68, '#86efac'],
+        ]
+      : [
+          [184, 296, 86, '#fb7185'],
+          [330, 290, 92, '#f43f5e'],
+          [256, 206, 114, '#fda4af'],
+          [208, 230, 72, '#fecdd3'],
+          [306, 236, 70, '#fde047'],
+        ];
+
+  canopy.forEach(([cx, cy, r, col]) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.strokeStyle = variant === 0 ? '#14532d' : '#881337';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  });
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -1164,12 +1327,17 @@ export function CitySkyline({ motionEnabled = true }) {
   const bokehGroupRef = useRef(null);
   const cloudsRef = useRef(null);
   const shuttlesRef = useRef(null);
+  const crossCarsRef = useRef(null);
   const ferrisRef = useRef(null);
   const birdsRef = useRef(null);
 
   const terrainGeo = useMemo(() => createTerrainGeometry(), []);
   const leafTex = useMemo(() => createLeafClusterTexture(), []);
   const horizonTex = useMemo(() => createIllustratedHorizonTexture(), []);
+  const foreShrubLeftTex = useMemo(() => createForegroundGardenCutoutTexture(0), []);
+  const foreShrubRightTex = useMemo(() => createForegroundGardenCutoutTexture(1), []);
+  const greenTree2DTex = useMemo(() => createIllustratedTreeCutoutTexture(0), []);
+  const blossomTree2DTex = useMemo(() => createIllustratedTreeCutoutTexture(1), []);
   const bokehTexture = useMemo(() => createSoftRadialTexture('rgba(255,255,255,0.85)'), []);
   const facadePalette = useMemo(() => createFacadePalette(), []);
   const roadTexture = useMemo(() => createRoadTexture(), []);
@@ -1202,7 +1370,19 @@ export function CitySkyline({ motionEnabled = true }) {
         const span = Math.abs(lane.zEnd - lane.zStart);
         const dir = lane.zEnd > lane.zStart ? 1 : -1;
         const dist = (t * lane.speed + lane.offset) % span;
-        shuttle.position.z = lane.zStart + dir * dist;
+        const curZ = lane.zStart + dir * dist;
+        shuttle.position.z = curZ;
+        shuttle.position.y = Math.max(0.25, sampleTerrainHeight(lane.x, curZ) + 2.86);
+      });
+    }
+    if (crossCarsRef.current) {
+      crossCarsRef.current.children.forEach((car, idx) => {
+        const lane = CROSS_CARS[idx];
+        if (!lane) return;
+        const span = Math.abs(lane.xEnd - lane.xStart);
+        const dir = lane.xEnd > lane.xStart ? 1 : -1;
+        const dist = (t * lane.speed + lane.offset) % span;
+        car.position.x = lane.xStart + dir * dist;
       });
     }
     if (ferrisRef.current) {
@@ -1255,6 +1435,33 @@ export function CitySkyline({ motionEnabled = true }) {
         <planeGeometry args={[180, 26]} />
         <meshBasicMaterial map={horizonTex} transparent opacity={0.86} depthWrite={false} />
       </mesh>
+
+      {/* Rich multi-depth asymmetric 2D botanical bushes & stylized park trees planted firmly onto left & right hillsides */}
+      {[
+        { x: -16, z: -102, scale: [13.5, 10.1], tex: foreShrubRightTex, rotZ: -0.05 },
+        { x: -34, z: -116, scale: [18, 13.5], tex: foreShrubLeftTex, rotZ: 0.04 },
+        { x: -52, z: -138, scale: [21, 15.8], tex: foreShrubLeftTex, rotZ: 0.02 },
+        { x: -72, z: -158, scale: [24, 18.0], tex: foreShrubRightTex, rotZ: 0.03 },
+        { x: 18, z: -104, scale: [14, 10.5], tex: foreShrubRightTex, rotZ: -0.04 },
+        { x: 35, z: -124, scale: [18.5, 13.9], tex: foreShrubLeftTex, rotZ: 0.03 },
+        { x: 54, z: -144, scale: [22, 16.5], tex: foreShrubRightTex, rotZ: -0.03 },
+        { x: 74, z: -162, scale: [24, 18.0], tex: foreShrubLeftTex, rotZ: 0.02 },
+        // Taller 2D stylized trees creating multi-layered park depth across left & right outer wings
+        { x: -25, z: -122, scale: [15.5, 19.4], tex: greenTree2DTex, rotZ: -0.02 },
+        { x: -44, z: -142, scale: [18.5, 23.0], tex: blossomTree2DTex, rotZ: 0.03 },
+        { x: -64, z: -164, scale: [22.0, 27.5], tex: greenTree2DTex, rotZ: -0.02 },
+        { x: 24, z: -126, scale: [16.0, 20.0], tex: blossomTree2DTex, rotZ: 0.02 },
+        { x: 60, z: -150, scale: [20.5, 25.5], tex: greenTree2DTex, rotZ: -0.03 },
+        { x: 78, z: -168, scale: [22.5, 28.0], tex: blossomTree2DTex, rotZ: 0.02 },
+      ].map((prop, idx) => {
+        const groundY = sampleTerrainHeight(prop.x, prop.z) + prop.scale[1] * 0.4;
+        return (
+          <mesh key={`fg-prop-${idx}`} position={[prop.x, groundY, prop.z]} rotation={[0, 0, prop.rotZ]} renderOrder={2}>
+            <planeGeometry args={prop.scale} />
+            <meshBasicMaterial map={prop.tex} transparent alphaTest={0.08} depthWrite={false} />
+          </mesh>
+        );
+      })}
 
       {/* Sculpted hillside park terrace arches & stone viewing steps */}
       {HILLSIDE_PAVILIONS.map((pav, idx) => {
@@ -1337,9 +1544,65 @@ export function CitySkyline({ motionEnabled = true }) {
           <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={0.65} />
         </mesh>
 
+        {/* Visible Hillside Scenic Promenade Road & Moving Stylized Cars */}
+        <group position={[0, 15.2, 0]}>
+          <mesh position={[0, 0.04, -141.5]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} receiveShadow>
+            <planeGeometry args={[11.0, 270]} />
+            <meshStandardMaterial map={roadTexture} roughness={0.48} metalness={0.14} />
+          </mesh>
+          <mesh position={[0, 0.06, -147.3]} receiveShadow>
+            <boxGeometry args={[270, 0.25, 0.7]} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 0.06, -135.7]} receiveShadow>
+            <boxGeometry args={[270, 0.25, 0.7]} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 0.08, -135.7]}>
+            <boxGeometry args={[270, 0.12, 0.18]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={0.85} />
+          </mesh>
+        </group>
+
+        <group ref={crossCarsRef} position={[0, 15.72, 0]}>
+          {CROSS_CARS.map((lane, idx) => (
+            <group
+              key={`cc-${idx}`}
+              position={[lane.xStart, 0, lane.z]}
+              rotation={[0, lane.xEnd > lane.xStart ? Math.PI / 2 : -Math.PI / 2, 0]}
+              scale={1.85}
+            >
+              <mesh>
+                <boxGeometry args={[0.85, 0.34, 1.75]} />
+                <meshPhysicalMaterial color={lane.color} roughness={0.2} metalness={0.45} clearcoat={0.8} />
+              </mesh>
+              <mesh position={[0, 0.25, -0.06]}>
+                <boxGeometry args={[0.68, 0.24, 0.96]} />
+                <meshPhysicalMaterial color="#1e293b" roughness={0.1} metalness={0.7} clearcoat={1} />
+              </mesh>
+              {[-0.4, 0.4].map((wx) =>
+                [-0.52, 0.52].map((wz) => (
+                  <mesh key={`${wx}-${wz}`} position={[wx, -0.15, wz]} rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[0.14, 0.14, 0.09, 12]} />
+                    <meshStandardMaterial color="#0f172a" roughness={0.85} />
+                  </mesh>
+                ))
+              )}
+              <mesh position={[0, 0.02, 0.9]}>
+                <boxGeometry args={[0.64, 0.11, 0.05]} />
+                <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={1.6} />
+              </mesh>
+              <mesh position={[0, 0.02, -0.9]}>
+                <boxGeometry args={[0.64, 0.11, 0.05]} />
+                <meshStandardMaterial color="#ef4444" emissive="#f43f5e" emissiveIntensity={1.4} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+
         <group ref={shuttlesRef}>
           {SHUTTLE_LANES.map((lane, idx) => (
-            <group key={idx} position={[lane.x, 0.25, lane.zStart]}>
+            <group key={idx} position={[lane.x, 0.25, lane.zStart]} scale={1.45}>
               <mesh>
                 <boxGeometry args={[0.74, 0.3, 1.6]} />
                 <meshPhysicalMaterial color={lane.color} roughness={0.18} metalness={0.45} clearcoat={0.85} />
@@ -1391,22 +1654,31 @@ export function CitySkyline({ motionEnabled = true }) {
         </mesh>
       </group>
 
-      {/* Detailed Ferris wheel in distant city plaza */}
-      <group position={[34.0, 9.6, -112]} scale={2.1}>
-        <mesh position={[-2.2, -3.5, -0.6]} rotation={[0, 0, -0.28]}>
-          <cylinderGeometry args={[0.14, 0.24, 8.2, 12]} />
+      {/* Elevated Hilltop Limestone Plaza & Raised Ferris Wheel grounded cleanly onto the terrain */}
+      <group position={[40.0, 29.8, -134]} scale={2.35}>
+        {/* Grounded terraced plinth pier extending cleanly down into hill ground */}
+        <mesh position={[0, -9.2, 0]} receiveShadow>
+          <cylinderGeometry args={[4.4, 5.2, 3.6, 24]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.76} />
+        </mesh>
+        <mesh position={[0, -7.35, 0]}>
+          <cylinderGeometry args={[4.6, 4.6, 0.35, 24]} />
+          <meshStandardMaterial color="#38bdf8" emissive="#0284c7" emissiveIntensity={0.45} />
+        </mesh>
+        <mesh position={[-2.4, -3.7, -0.6]} rotation={[0, 0, -0.26]}>
+          <cylinderGeometry args={[0.16, 0.28, 8.6, 12]} />
           <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.25} />
         </mesh>
-        <mesh position={[2.2, -3.5, -0.6]} rotation={[0, 0, 0.28]}>
-          <cylinderGeometry args={[0.14, 0.24, 8.2, 12]} />
+        <mesh position={[2.4, -3.7, -0.6]} rotation={[0, 0, 0.26]}>
+          <cylinderGeometry args={[0.16, 0.28, 8.6, 12]} />
           <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.25} />
         </mesh>
-        <mesh position={[-2.2, -3.5, 0.6]} rotation={[0, 0, -0.28]}>
-          <cylinderGeometry args={[0.14, 0.24, 8.2, 12]} />
+        <mesh position={[-2.4, -3.7, 0.6]} rotation={[0, 0, -0.26]}>
+          <cylinderGeometry args={[0.16, 0.28, 8.6, 12]} />
           <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.25} />
         </mesh>
-        <mesh position={[2.2, -3.5, 0.6]} rotation={[0, 0, 0.28]}>
-          <cylinderGeometry args={[0.14, 0.24, 8.2, 12]} />
+        <mesh position={[2.4, -3.7, 0.6]} rotation={[0, 0, 0.26]}>
+          <cylinderGeometry args={[0.16, 0.28, 8.6, 12]} />
           <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.25} />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>

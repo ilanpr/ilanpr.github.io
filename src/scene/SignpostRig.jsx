@@ -6,6 +6,7 @@ import {
   createArrowTexture,
   createCvBadgeTexture,
   createOvalCrestTexture,
+  createPoleStickerTexture,
   createRouteBoardTexture,
   createStreetSignTexture,
 } from './signTextures.js';
@@ -307,6 +308,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       redLens: createSignalLensTexture('#e11d48', '#fb7185', 'stop'),
       yellowLens: createSignalLensTexture('#ea580c', '#fbbf24', 'ring'),
       greenLens: createSignalLensTexture('#059669', '#34d399', 'go'),
+      poleHeart: createPoleStickerTexture('heart'),
+      poleSmiley: createPoleStickerTexture('smiley'),
+      poleStar: createPoleStickerTexture('star'),
     };
   }, []);
 
@@ -431,6 +435,20 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       <TaperedPoleBand y={5.02} height={0.12} color="#38bdf8" />
       <TaperedPoleBand y={4.06} height={0.12} color="#f472b6" />
       <TaperedPoleBand y={2.28} height={0.12} color="#fde047" />
+
+      {/* Street-bombed vinyl sticker decals hugging the chrome pole barrel */}
+      <mesh position={[0, 5.82, 0.165]} rotation={[0, 0.12, -0.14]}>
+        <planeGeometry args={[0.28, 0.28]} />
+        <meshStandardMaterial map={textures.poleHeart} transparent alphaTest={0.08} roughness={0.25} />
+      </mesh>
+      <mesh position={[-0.08, 3.24, 0.175]} rotation={[0, -0.35, 0.18]}>
+        <planeGeometry args={[0.26, 0.26]} />
+        <meshStandardMaterial map={textures.poleSmiley} transparent alphaTest={0.08} roughness={0.25} />
+      </mesh>
+      <mesh position={[0.09, 1.15, 0.185]} rotation={[0, 0.42, -0.1]}>
+        <planeGeometry args={[0.28, 0.28]} />
+        <meshStandardMaterial map={textures.poleStar} transparent alphaTest={0.08} roughness={0.25} />
+      </mesh>
 
       {/* TOP DIRECTIONAL ARROWS — clean section labels only */}
       <group position={[0, 7.18, 0]} rotation={[0, 0.28, 0.04]} onClick={handleClick(1)}>
