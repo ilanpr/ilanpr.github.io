@@ -40,11 +40,8 @@ function buildSolidPageBands(driveItems = []) {
       zPos: 0.12,
       bg: '#fff7ed',
       ink: '#18181b',
-      accent: '#ea580c',
-      tag: 'Engineering',
       title: PROJECTS.engineering[0].title,
-      blurb: 'Air quality sensor dashboard with live metrics and helper assistant.',
-      tags: ['JavaScript', 'AIoT', 'Dashboard'],
+      blurb: 'Air-quality sensor dashboard tracking live metrics and alerts.',
       image: '/assets/laptop-explainer-poster.webp',
       repoUrl: PROJECTS.engineering[0].repoUrl,
     },
@@ -53,11 +50,8 @@ function buildSolidPageBands(driveItems = []) {
       zPos: 0.27,
       bg: '#ea580c',
       ink: '#fffbf5',
-      accent: '#fde047',
-      tag: 'Visual Design',
       title: PROJECTS.design[0].title,
-      blurb: 'Editorial sports recap layouts for HIMATEKKOM ITS.',
-      tags: ['Figma', 'Art Direction'],
+      blurb: 'Event recap layouts designed for HIMATEKKOM ITS.',
       image: PROJECTS.design[0].thumb || PROJECTS.design[0].src,
       mediaItem: PROJECTS.design[0],
     },
@@ -66,11 +60,8 @@ function buildSolidPageBands(driveItems = []) {
       zPos: 0.42,
       bg: '#2563eb',
       ink: '#ffffff',
-      accent: '#fde68a',
-      tag: 'Drive Series',
       title: 'Budapest Posters',
-      blurb: 'Expressive type and color poster series synced from Drive.',
-      tags: ['Typography', 'Poster'],
+      blurb: 'Poster series stored in Portfolio Drive.',
       image: budapest?.src || PROJECTS.design[1].thumb,
       mediaItem: budapest || PROJECTS.design[1],
     },
@@ -78,12 +69,9 @@ function buildSolidPageBands(driveItems = []) {
       id: 'page-spots',
       zPos: 0.57,
       bg: '#10b981',
-      ink: '#091812',
-      accent: '#ffffff',
-      tag: 'Mobile App',
+      ink: '#071c14',
       title: PROJECTS.engineering[1].title,
-      blurb: 'Cross-platform Flutter location client backed by Supabase.',
-      tags: ['Flutter', 'Dart', 'Supabase'],
+      blurb: 'Flutter location client backed by Supabase.',
       image: hima?.src || PROJECTS.design[2].thumb,
       repoUrl: PROJECTS.engineering[1].repoUrl,
     },
@@ -92,11 +80,8 @@ function buildSolidPageBands(driveItems = []) {
       zPos: 0.72,
       bg: '#fde047',
       ink: '#18181b',
-      accent: '#dc2626',
-      tag: 'Vision & C++',
       title: 'Car Detection & Physics',
-      blurb: 'Real-time frame detection and rigid body C++ simulation.',
-      tags: ['Python', 'C++', 'OpenCV'],
+      blurb: 'Python vehicle detection paired with C++ rigid-body physics.',
       image: impact?.src || PROJECTS.design[3].poster,
       repoUrl: PROJECTS.engineering[2].repoUrl,
     },
@@ -105,11 +90,8 @@ function buildSolidPageBands(driveItems = []) {
       zPos: 0.87,
       bg: '#18181b',
       ink: '#fafaf9',
-      accent: '#fb923c',
-      tag: 'Motion Reel',
       title: PROJECTS.design[4].title,
-      blurb: 'Rhythmic audio interface animation study.',
-      tags: ['UI Motion', 'After Effects'],
+      blurb: 'Audio player UI motion study.',
       image: PROJECTS.design[4].poster,
       mediaItem: PROJECTS.design[4],
       isVideo: true,
@@ -274,33 +256,18 @@ export function FlythroughStage({
           >
             <div className="solid-page-grid">
               <div className="solid-page-copy">
-                <span className="solid-page-tag" style={{ color: band.accent }}>
-                  {band.tag}
-                </span>
                 <h2 className="solid-page-title">{band.title}</h2>
                 <p className="solid-page-blurb">{band.blurb}</p>
-
-                <div className="solid-page-tags">
-                  {band.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="solid-page-chip"
-                      style={{ borderColor: `${band.ink}33` }}
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
 
                 <div className="solid-page-actions">
                   {band.mediaItem ? (
                     <LiquidButton onClick={() => onOpenMedia(band.mediaItem)}>
-                      <span>View project</span>
+                      <span>Open</span>
                       <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
                     </LiquidButton>
                   ) : (
                     <LiquidButton href={band.repoUrl} target="_blank" rel="noreferrer">
-                      <span>Open GitHub</span>
+                      <span>GitHub</span>
                       <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
                     </LiquidButton>
                   )}

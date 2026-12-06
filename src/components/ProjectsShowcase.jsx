@@ -60,10 +60,7 @@ export function ProjectsShowcase({
       <div className="projects-container">
         <header className="projects-header">
           <div>
-            <span className="projects-index-label">
-              {driveLiveSynced ? 'Live synced from Drive' : 'Selected works & Drive gallery'}
-            </span>
-            <h2 className="projects-headline">Projects &amp; Archive</h2>
+            <h2 className="projects-headline">Archive</h2>
           </div>
 
           <div className="projects-header-right">
@@ -121,7 +118,6 @@ export function ProjectsShowcase({
                     </div>
                     <div className="design-tile-caption">
                       <strong className="design-tile-title">{item.title}</strong>
-                      <span className="design-tile-cat">{item.category}</span>
                     </div>
                   </motion.button>
                 );
@@ -145,16 +141,8 @@ export function ProjectsShowcase({
                   <div className="eng-archive-main">
                     <div className="eng-archive-title-row">
                       <h3>{project.title}</h3>
-                      <span className="eng-archive-status">{project.category}</span>
                     </div>
                     <p className="eng-archive-summary">{project.summary}</p>
-                    <div className="eng-archive-stack-list">
-                      {project.stack.map((token) => (
-                        <span key={token} className="inline-meta-token">
-                          {token}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
                   <div className="eng-archive-links">
@@ -172,7 +160,7 @@ export function ProjectsShowcase({
         <footer className="projects-footer">
           <div className="projects-footer-left">
             <strong>{CV_DATA.name}</strong>
-            <span>Computer Engineering · ITS Surabaya</span>
+            <span>Computer Engineering, ITS Surabaya</span>
             <div className="projects-footer-links">
               <button type="button" className="footer-link-btn" onClick={copyEmail}>
                 {copiedEmail ? (

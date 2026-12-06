@@ -4,11 +4,11 @@ export const SIGN_STOPS = [
     label: 'Overview',
     signTitle: 'Portfolio & CV',
     camera: {
-      desktop: { position: [0.0, 0.25, 10.6], target: [0.0, 5.1, 0.0], fov: 44 },
-      mobile: { position: [0.0, 0.15, 11.8], target: [0.0, 5.0, 0.0], fov: 48 },
+      desktop: { position: [0.0, 0.34, 11.4], target: [0.0, 5.75, 0.0], fov: 44 },
+      mobile: { position: [0.0, 0.25, 12.6], target: [0.0, 5.65, 0.0], fov: 48 },
     },
     signFocus: [0.0, 4.4, 0.2],
-    focusDistance: 9.2,
+    focusDistance: 9.8,
   },
   {
     id: 'about',
@@ -22,8 +22,7 @@ export const SIGN_STOPS = [
     focusDistance: 4.5,
     eyebrow: 'Computer Engineering · ITS',
     heading: 'About Me',
-    summary:
-      'Computer Engineering at ITS (GPA 3.39). Embedded hardware, apps, and visual media.',
+    summary: 'Builds embedded systems, software, and visual media at ITS.',
     highlights: [
       'Embedded Systems & AIoT',
       'C, C++, Python, Flutter',
@@ -42,7 +41,7 @@ export const SIGN_STOPS = [
     focusDistance: 4.5,
     eyebrow: 'Software, Mobile & AIoT',
     heading: 'Projects',
-    summary: 'AIoT dashboards, Flutter apps, computer vision, and C++ tools.',
+    summary: 'Air sensors, Flutter apps, vision tools, and C++ physics.',
   },
   {
     id: 'design',
@@ -56,7 +55,7 @@ export const SIGN_STOPS = [
     focusDistance: 4.5,
     eyebrow: 'Visual Media',
     heading: 'Design & Motion',
-    summary: 'Editorial posters, event recaps, and UI motion.',
+    summary: 'Posters, publication layouts, and UI motion.',
   },
   {
     id: 'cv',
@@ -70,7 +69,7 @@ export const SIGN_STOPS = [
     focusDistance: 4.5,
     eyebrow: 'Credentials',
     heading: 'Experience & CV',
-    summary: 'Technical and creative leadership across ITS campus teams.',
+    summary: 'Student media and campus competition roles.',
   },
   {
     id: 'contact',
@@ -84,7 +83,7 @@ export const SIGN_STOPS = [
     focusDistance: 4.2,
     eyebrow: 'Reach Out',
     heading: 'Contact',
-    summary: 'Open for internships, projects, and design collaborations.',
+    summary: 'Email or find me on GitHub, LinkedIn, and Instagram.',
   },
 ];
 
@@ -152,9 +151,8 @@ export const PROJECTS = {
       title: 'AEROSENSE',
       category: 'AIoT & Web Dashboard',
       status: 'Prototype · Sample Data',
-      summary:
-        'Indonesian air-quality monitoring dashboard prototype featuring live sensor visualization, threshold alerts, ESG reporting, and an integrated AERO-BOT assistant.',
-      stack: ['JavaScript', 'HTML/CSS', 'Sensor Visualization', 'ESG'],
+      summary: 'Air-quality sensor dashboard tracking live readings and threshold alerts.',
+      stack: ['JavaScript', 'HTML/CSS'],
       repoUrl: 'https://github.com/ilanpr/Aerosense-Website',
       secondaryUrl: 'https://github.com/ilanpr/AEROSENSE-dashboard',
       secondaryLabel: 'Dashboard Fork',
@@ -163,9 +161,8 @@ export const PROJECTS = {
       id: 'spots',
       title: 'Spots Application',
       category: 'Mobile App',
-      status: 'In Development · Flutter & Supabase',
-      summary:
-        'Cross-platform mobile application moving from an earlier web interface into a native-feeling Flutter client backed by Supabase.',
+      status: 'Flutter & Supabase',
+      summary: 'Flutter location app backed by a live Supabase database.',
       stack: ['Dart', 'Flutter', 'Supabase'],
       repoUrl: 'https://github.com/ilanpr/Spots-Application',
     },
@@ -173,19 +170,17 @@ export const PROJECTS = {
       id: 'car-detection',
       title: 'Car Detection',
       category: 'Computer Vision',
-      status: 'Public Repo',
-      summary:
-        'Vehicle detection pipeline exploring real-time object recognition and frame inference in Python.',
-      stack: ['Python', 'Computer Vision'],
+      status: 'Python',
+      summary: 'Python vehicle detection running inference across video frames.',
+      stack: ['Python', 'OpenCV'],
       repoUrl: 'https://github.com/ilanpr/Car-Detection',
     },
     {
       id: 'image-restoration',
       title: 'Image Restoration',
       category: 'Image Processing',
-      status: 'Public Repo',
-      summary:
-        'Image enhancement and restoration experiments comparing classical and learned reconstruction quality.',
+      status: 'Python',
+      summary: 'Classical and learned photo denoising benchmarks in Python.',
       stack: ['Python', 'Image Processing'],
       repoUrl: 'https://github.com/ilanpr/Image-Restoration',
     },
@@ -193,19 +188,17 @@ export const PROJECTS = {
       id: 'collision-project',
       title: 'Collision Project',
       category: 'C++ Physics',
-      status: 'Public Repo',
-      summary:
-        'C++ simulation implementing 2D/rigid-body physics collision response and frame-accurate motion updates.',
-      stack: ['C++', 'Physics Simulation'],
+      status: 'C++',
+      summary: '2D rigid-body collision physics built in C++.',
+      stack: ['C++', 'Physics'],
       repoUrl: 'https://github.com/ilanpr/Collision-Project',
     },
     {
       id: 'sword-slash-hunter',
       title: 'Sword Slash Hunter',
       category: 'Interactive Game',
-      status: 'Public Repo',
-      summary:
-        'Python game project focused on responsive player input, combat states, and interactive gameplay loops.',
+      status: 'Python',
+      summary: '2D sword combat game loop built in Python.',
       stack: ['Python', 'Game Loop'],
       repoUrl: 'https://github.com/ilanpr/Sword-Slash-Hunter',
     },
@@ -218,8 +211,8 @@ export const PROJECTS = {
       type: 'image',
       src: '/assets/anakonda-recap.webp',
       thumb: '/assets/anakonda-recap-thumb.webp',
-      summary: 'Event visual recap and editorial layout for HIMATEKKOM ITS.',
-      tools: ['Figma', 'Visual Direction'],
+      summary: 'Event recap poster for HIMATEKKOM ITS.',
+      tools: ['Figma'],
     },
     {
       id: 'himatekkom-benchmark',
@@ -228,8 +221,8 @@ export const PROJECTS = {
       type: 'image',
       src: '/assets/benchmark-recap.webp',
       thumb: '/assets/benchmark-recap-thumb.webp',
-      summary: 'Comparative visit recap design balancing typography and photography.',
-      tools: ['Figma', 'Editorial Grid'],
+      summary: 'Study visit photo spread for HIMATEKKOM ITS.',
+      tools: ['Figma'],
     },
     {
       id: 'himatekkom-risprof',
@@ -238,8 +231,8 @@ export const PROJECTS = {
       type: 'image',
       src: '/assets/risprof-center.webp',
       thumb: '/assets/risprof-center-thumb.webp',
-      summary: 'Information graphic and social campaign piece for Risprof Center.',
-      tools: ['Figma', 'Social Media'],
+      summary: 'Campus resource campaign poster for ITS.',
+      tools: ['Figma'],
     },
     {
       id: 'motion-laptop',
@@ -248,8 +241,8 @@ export const PROJECTS = {
       type: 'video',
       src: '/assets/laptop-explainer.mp4',
       poster: '/assets/laptop-explainer-poster.webp',
-      summary: 'Paced product explainer sequence with clean UI transitions.',
-      tools: ['Motion Graphics', 'Compositing'],
+      summary: 'Short hardware product explainer animation.',
+      tools: ['Motion'],
     },
     {
       id: 'motion-music',
@@ -258,20 +251,20 @@ export const PROJECTS = {
       type: 'video',
       src: '/assets/music-player-motion.mp4',
       poster: '/assets/music-player-poster.webp',
-      summary: 'Interactive audio interface animation study with rhythmic timing.',
-      tools: ['UI Motion', 'After Effects'],
+      summary: 'Audio player UI transition study.',
+      tools: ['After Effects'],
     },
   ],
 };
 
 export const CV_DATA = {
   name: 'Ilan Hawwari Prasojo',
-  roleLine: 'Computer Engineering Student · Embedded, Software & Visual Design',
+  roleLine: 'Computer Engineering, ITS Surabaya',
   location: 'Surabaya & Malang, Indonesia',
   email: 'ilanprasojo1@gmail.com',
   portrait: '/assets/ilan-portrait.webp',
   summary:
-    'Computer Engineering undergraduate at Institut Teknologi Sepuluh Nopember (2024 intake) focused on building systems where hardware meets software, paired with practical experience in UI/UX, publication design, and video editing.',
+    'Computer Engineering undergraduate at ITS Surabaya (2024 intake) working across embedded systems, software tools, UI design, and publication layout.',
   education: [
     {
       institution: 'Institut Teknologi Sepuluh Nopember (ITS)',

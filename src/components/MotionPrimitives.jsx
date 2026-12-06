@@ -183,7 +183,7 @@ export function UnlumenFrame({ children, className = '', as = 'article', tone = 
       transition={{ type: 'spring', stiffness: 260, damping: 24, mass: 0.5 }}
       {...rest}
     >
-      <div className="tactile-plaque-tray">{children}</div>
+      {children}
     </Comp>
   );
 }

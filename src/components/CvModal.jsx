@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { PrinterIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { CV_DATA, PROJECTS } from '../data/portfolioData.js';
+import { LiquidButton } from './MotionPrimitives.jsx';
 
 export function CvModal({ open, onClose }) {
   useEffect(() => {
@@ -21,18 +22,15 @@ export function CvModal({ open, onClose }) {
           <div>
             <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>{CV_DATA.name}</h2>
             <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--ink-muted)' }}>{CV_DATA.roleLine}</p>
-            <p style={{ margin: '4px 0 0', fontSize: 13, fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)' }}>
-              {CV_DATA.location} · {CV_DATA.email}
+            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ink-muted)' }}>
+              {CV_DATA.location} — {CV_DATA.email}
             </p>
           </div>
           <div className="no-print" style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="liquid-btn liquid-btn-solid" onClick={() => window.print()}>
-              <span className="liquid-btn-fill" aria-hidden="true" />
-              <span className="liquid-btn-content">
-                <PrinterIcon className="hi-xs" aria-hidden="true" />
-                <span>Print PDF</span>
-              </span>
-            </button>
+            <LiquidButton onClick={() => window.print()}>
+              <PrinterIcon className="hi-xs" aria-hidden="true" />
+              <span>Print PDF</span>
+            </LiquidButton>
             <button type="button" className="icon-frame-btn" onClick={onClose} aria-label="Close CV">
               <XMarkIcon className="hi-md" aria-hidden="true" />
             </button>
@@ -50,7 +48,7 @@ export function CvModal({ open, onClose }) {
                 <span>{edu.period}</span>
               </div>
               <div className="cv-entry-sub">
-                {edu.program} · {edu.location}
+                {edu.program.replace(' · ', ', ')} — {edu.location}
               </div>
             </div>
           ))}

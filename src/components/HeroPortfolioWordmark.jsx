@@ -52,22 +52,22 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
     'M162,48 h50 v-12 h58 v12 h56 v-14 h70 v14 h42 v14 h20 v52 h-22 v12 h-52 v-8 h-54 v10 h-70 v-10 h-56 v8 h-48 v-16 h-12 v-44 h18 z';
 
   return (
-    <motion.div
-      className="hero-portfolio-art"
-      aria-label="PORTFOLIO"
-      style={{ transformPerspective: 920, transformStyle: 'preserve-3d' }}
-      animate={
-        motionEnabled
-          ? {
-              rotateX: cursor.y * -9.5,
-              rotateY: cursor.x * 12,
-              x: cursor.x * 10,
-              y: cursor.y * 7,
-            }
-          : undefined
-      }
-      transition={{ type: 'spring', stiffness: 180, damping: 22, mass: 0.55 }}
-    >
+    <div className="hero-portfolio-art" aria-label="PORTFOLIO">
+      <motion.div
+        className="hero-portfolio-tilt"
+        style={{ transformPerspective: 920, transformStyle: 'preserve-3d' }}
+        animate={
+          motionEnabled
+            ? {
+                rotateX: cursor.y * -9.5,
+                rotateY: cursor.x * 12,
+                x: cursor.x * 10,
+                y: cursor.y * 7,
+              }
+            : undefined
+        }
+        transition={{ type: 'spring', stiffness: 180, damping: 22, mass: 0.55 }}
+      >
       <svg
         viewBox="42 -8 516 170"
         className="hero-portfolio-svg"
@@ -282,7 +282,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             <circle cx="468" cy="86" r="38" fill="#ffffff" />
             <circle cx="402" cy="116" r="19" fill="#ffffff" />
             <path
-              d="M335,44 l6,-13 l8,8 l7,-10 l6,11 l9,-6 l-4,13 z"
+              d="M335,62 l5,-11 l7,6 l6,-9 l6,9 l7,-6 l4,11 z"
               fill="#ffffff"
               stroke="#ffffff"
               strokeWidth="12"
@@ -392,7 +392,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <rect x="328" y="10" width="28" height="10" rx="2" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="2" />
               <text
                 x="296"
-                y="36"
+                y="34"
                 fontFamily="'Caveat', cursive"
                 fontSize="16"
                 fontWeight="700"
@@ -400,7 +400,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               >
                 Visual / Eng
               </text>
-              <line x1="297" y1="41" x2="368" y2="41" stroke="#93c5fd" strokeWidth="1.5" />
+              <line x1="297" y1="39" x2="368" y2="39" stroke="#93c5fd" strokeWidth="1.5" />
             </g>
           </motion.g>
 
@@ -619,7 +619,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <path d="M-5.5,2.5 q5.5,5.5 11,0" fill="none" stroke="#18181b" strokeWidth="2" strokeLinecap="round" />
             </g>
             <path
-              d="M335,48 l5,-12 l7,7 l6,-10 l6,10 l7,-7 l4,12 z"
+              d="M335,63 l5,-11 l7,6 l6,-9 l6,9 l7,-6 l4,11 z"
               transform={`translate(${cursor.x * 3} ${cursor.y * 2})`}
               fill="url(#brushedGoldFoil)"
               stroke="#18181b"
@@ -726,6 +726,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
           </g>
         </g>
       </svg>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }
