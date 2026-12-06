@@ -76,11 +76,13 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
 
     if (dofRef.current && dofRef.current.target) {
       const dof = dofRef.current;
-      // Anchor focus evenly between foreground signs (+0.4) and spiral cards (-3.0) so BOTH stay crisp while distant city blurs richly
-      focusVec.current.z = zoomed ? -0.9 : -1.1;
+      // On Overview focus slightly behind the pole (-1.1) so both signs & spiral cards stay crisp; when zoomed lock directly onto state.signFocus
+      if (!zoomed) {
+        focusVec.current.z = -1.1;
+      }
       dof.target.copy(focusVec.current);
-      const targetRange = zoomed ? 8.2 : 10.2;
-      const targetBokeh = zoomed ? 12.0 : 8.8;
+      const targetRange = zoomed ? 3.8 : 10.2;
+      const targetBokeh = zoomed ? 7.4 : 8.8;
       const rangeUniform = dof.circleOfConfusionMaterial.uniforms.focusRange;
       rangeUniform.value = THREE.MathUtils.lerp(rangeUniform.value, targetRange, damp);
       dof.bokehScale = THREE.MathUtils.lerp(dof.bokehScale, targetBokeh, damp);

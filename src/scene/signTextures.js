@@ -590,11 +590,11 @@ export function createStreetSignTexture() {
       if (pass === 'color') {
         drawSprayTag(ctx, 1775, 210, 2.35, 'rgba(56, 189, 248, 0.72)', { angleDeg: -22, drips: 5 });
         drawSprayTag(ctx, 395, 575, 0.95, 'rgba(244, 114, 182, 0.52)', { angleDeg: 18, drips: 2 });
-        drawMarkerUnderline(ctx, 560, 1460, h * 0.77, '#2563eb', 12, -18);
+        drawMarkerUnderline(ctx, 560, 1460, h * 0.795, '#2563eb', 12, -16);
         drawGraffitiDoodle(ctx, 1635, 580, -8, 'slashes', '#18181b', { scale: 0.65 });
       }
 
-      drawOrganicType(ctx, 'ABOUT ME', w / 2, h * 0.34, 170, ink, { strokePad: 11, jitter: 1.15 });
+      drawOrganicType(ctx, 'ABOUT ME', w / 2, h * 0.385, 170, ink, { strokePad: 11, jitter: 1.15 });
 
       ctx.save();
       ctx.font = '700 184px "Caveat", cursive, sans-serif';
@@ -602,8 +602,8 @@ export function createStreetSignTexture() {
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      ctx.translate(w * 0.51, h * 0.495);
-      ctx.rotate(-0.055);
+      ctx.translate(w * 0.505, h * 0.565);
+      ctx.rotate(-0.048);
       if (pass === 'color') {
         ctx.strokeStyle = 'rgba(236, 229, 216, 0.92)';
         ctx.lineWidth = 22;
@@ -616,10 +616,10 @@ export function createStreetSignTexture() {
       ctx.fillText('Ilan Hawwari Prasojo', 0, 0);
       ctx.restore();
 
-      // Asymmetric varied-scale stickerbomb clusters (bottom-left heavy cluster + right bend accents)
-      drawTagLabelSticker(ctx, 305, 500, -18, 290, 138, '#ef4444', 'ITS · ENG', pass);
-      drawStarSticker(ctx, 445, 558, 28, 25, '#facc15', pass);
-      drawLightningSticker(ctx, 196, 430, -24, 0.65, '#38bdf8', pass);
+      // Asymmetric varied-scale stickerbomb clusters (left curve clear of "Ilan" + right bend cluster)
+      drawTagLabelSticker(ctx, 228, 505, -21, 245, 118, '#ef4444', 'ITS · ENG', pass);
+      drawStarSticker(ctx, 355, 578, 28, 24, '#facc15', pass);
+      drawLightningSticker(ctx, 152, 412, -26, 0.58, '#38bdf8', pass);
       drawSmileySticker(ctx, 1785, 442, -11, 62, '#fde047', pass);
       drawHeartSticker(ctx, 1715, 510, 19, 0.58, '#fb7185', pass);
     },
