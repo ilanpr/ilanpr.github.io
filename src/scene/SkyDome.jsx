@@ -105,7 +105,7 @@ export function SkyDome({ motionEnabled = true }) {
   });
 
   return (
-    <mesh scale={[210, 210, 210]} frustumCulled={false}>
+    <mesh scale={[340, 340, 340]} frustumCulled={false}>
       <sphereGeometry args={[1, 48, 32]} />
       <shaderMaterial
         ref={materialRef}

@@ -73,6 +73,31 @@ function createSignalLensTexture(colorHex, glowHex) {
   return tex;
 }
 
+function poleRadiusAt(y) {
+  return 0.14 + ((7.7 - y) / 9.4) * (0.195 - 0.14);
+}
+
+function TaperedPoleBand({ y, height = 0.14, color }) {
+  const rTop = poleRadiusAt(y + height / 2) + 0.008;
+  const rBot = poleRadiusAt(y - height / 2) + 0.008;
+  return (
+    <group position={[0, y, 0]}>
+      <mesh>
+        <cylinderGeometry args={[rTop, rBot, height, 48]} />
+        <meshStandardMaterial color={color} roughness={0.28} metalness={0.2} />
+      </mesh>
+      <mesh position={[0, height / 2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[rTop, 0.006, 12, 48]} />
+        <meshStandardMaterial color="#334155" metalness={0.85} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, -height / 2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[rBot, 0.006, 12, 48]} />
+        <meshStandardMaterial color="#334155" metalness={0.85} roughness={0.25} />
+      </mesh>
+    </group>
+  );
+}
+
 // Closed dual-rail horizontal iron bracket connecting pole clamp rings cleanly to each sign's side edge
 function SideIronBracket({ side = 1, reach = 0.42 }) {
   const endX = side * reach;
@@ -199,9 +224,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         <cylinderGeometry args={[0.26, 0.34, 0.9, 36]} />
         <meshStandardMaterial color="#475569" metalness={0.82} roughness={0.35} />
       </mesh>
-      {[7.45, 5.95, 4.15, 2.35].map((y, idx) => (
-        <mesh key={idx} position={[0, y, 0]}>
-          <torusGeometry args={[0.165, 0.024, 16, 36]} />
+      {[7.45, 5.95, 4.18, 2.25].map((y, idx) => (
+        <mesh key={idx} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[poleRadiusAt(y) + 0.012, 0.018, 16, 48]} />
           <meshStandardMaterial color="#64748b" metalness={0.9} roughness={0.22} />
         </mesh>
       ))}
@@ -234,19 +259,10 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </mesh>
       </group>
 
-      {/* Wrapped urban decals on the pole */}
-      <mesh position={[0, 5.05, 0]}>
-        <cylinderGeometry args={[0.156, 0.156, 0.16, 36]} />
-        <meshStandardMaterial color="#38bdf8" roughness={0.26} />
-      </mesh>
-      <mesh position={[0, 4.02, 0]}>
-        <cylinderGeometry args={[0.164, 0.164, 0.16, 36]} />
-        <meshStandardMaterial color="#f472b6" roughness={0.28} />
-      </mesh>
-      <mesh position={[0, 2.52, 0]}>
-        <cylinderGeometry args={[0.172, 0.172, 0.16, 36]} />
-        <meshStandardMaterial color="#fde047" roughness={0.3} />
-      </mesh>
+      {/* Precision taper-matched anodized color bands on the pole */}
+      <TaperedPoleBand y={5.05} height={0.13} color="#38bdf8" />
+      <TaperedPoleBand y={3.98} height={0.13} color="#f472b6" />
+      <TaperedPoleBand y={2.48} height={0.13} color="#fde047" />
 
       {/* TOP DIRECTIONAL ARROWS */}
       <group position={[0, 7.15, 0]} rotation={[0, 0.28, 0.04]} onClick={handleClick(1)}>
