@@ -140,10 +140,19 @@ const BUILDING_SPECS = [
   { type: 'hexPrism', pos: [35.0, -2.6, -30], r: 3.9, h: 29, glass: '#1e3a5f', trim: '#cbd5e1' },
   { type: 'cantileverBox', pos: [41.5, -2.6, -44], w: 6.0, h: 32, rotY: -0.32, glass: '#0f172a', trim: '#94a3b8' },
 
-  // Mid-back skyline arc
+  // Mid-back skyline arc + stepped valley transition into the foothills & mountains
   { type: 'hexPrism', pos: [-9.5, -2.6, -54], r: 3.4, h: 32, glass: '#1e3a5f', trim: '#94a3b8' },
   { type: 'cantileverBox', pos: [9.8, -2.6, -56], w: 5.2, h: 30, rotY: 0.14, glass: '#164e63', trim: '#cbd5e1' },
   { type: 'taperedSpire', pos: [0.5, -2.6, -66], w: 6.2, h: 37, rotY: 0.05, glass: '#0f2942', trim: '#cbd5e1' },
+  { type: 'slantedRoof', pos: [-6.5, -2.6, -68], w: 5.0, h: 24, d: 5.0, rotY: 0.25, glass: '#172554', trim: '#94a3b8' },
+  { type: 'twinBridge', pos: [7.2, -2.6, -70], w: 3.4, h: 26, rotY: -0.18, glass: '#1e293b', trim: '#cbd5e1' },
+  { type: 'curvedRotunda', pos: [-16.0, -2.6, -66], r: 4.4, h: 18, glass: '#1e3a5f', trim: '#94a3b8' },
+  { type: 'curvedRotunda', pos: [16.5, -2.6, -68], r: 4.6, h: 19, glass: '#0f2942', trim: '#cbd5e1' },
+  { type: 'hexPrism', pos: [-2.0, -2.6, -76], r: 3.6, h: 21, glass: '#164e63', trim: '#94a3b8' },
+  { type: 'cantileverBox', pos: [-12.0, -2.6, -74], w: 4.8, h: 20, rotY: 0.3, glass: '#1e3a5f', trim: '#cbd5e1' },
+  { type: 'slantedRoof', pos: [12.5, -2.6, -75], w: 5.2, h: 22, d: 5.2, rotY: -0.22, glass: '#172554', trim: '#94a3b8' },
+  { type: 'taperedSpire', pos: [-22.0, -2.6, -74], w: 5.6, h: 25, rotY: 0.1, glass: '#1e293b', trim: '#cbd5e1' },
+  { type: 'twinBridge', pos: [23.0, -2.6, -74], w: 3.6, h: 24, rotY: -0.14, glass: '#0f2942', trim: '#94a3b8' },
 
   // Rear ring (visible when camera orbits 360 around Design & CV stops)
   { type: 'slantedRoof', pos: [-26.0, -2.6, 18], w: 6.0, h: 24, d: 6.0, rotY: 2.3, glass: '#1e3a5f', trim: '#cbd5e1' },
