@@ -298,8 +298,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      {/* STOP 1: ROUNDED ENAMEL STREET SIGN + SUNBURST CREST wrapped at -39 deg */}
-      <group position={[0, 5.55, 0]} rotation={[0, -0.68, 0]} onClick={handleClick(1)}>
+      {/* STOP 1: ROUNDED ENAMEL STREET SIGN + SUNBURST CREST at -24 deg left-front */}
+      <group position={[0, 5.55, 0]} rotation={[0, -0.42, 0]} onClick={handleClick(1)}>
         <IronConnectionBar y={0} reach={0.56} />
         <group position={[0, 0, 0.62]} rotation={[0, 0, 0.03]}>
           <RoundedBox args={[2.22, 0.78, 0.12]} radius={0.08} smoothness={8} castShadow receiveShadow>
@@ -316,8 +316,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      {/* STOP 2: YELLOW ROUTE-MAP BOARD wrapped at +48 deg */}
-      <group position={[0, 4.55, 0]} rotation={[0, 0.84, 0]} onClick={handleClick(2)}>
+      {/* STOP 2: YELLOW ROUTE-MAP BOARD at +28 deg right-front */}
+      <group position={[0, 4.55, 0]} rotation={[0, 0.49, 0]} onClick={handleClick(2)}>
         <IronConnectionBar y={0} reach={0.58} />
         <group position={[0, 0, 0.64]} rotation={[0, 0, -0.03]}>
           <RoundedBox args={[2.08, 1.14, 0.12]} radius={0.11} smoothness={8} castShadow receiveShadow>
@@ -334,8 +334,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      {/* STOP 3: BEVELED INDIGO OVAL CREST wrapped at -53 deg (angled around pole while keeping city behind) */}
-      <group position={[0, 3.65, 0]} rotation={[0, -0.92, 0]} onClick={handleClick(3)}>
+      {/* STOP 3: BEVELED INDIGO OVAL CREST at -34 deg left-front */}
+      <group position={[0, 3.65, 0]} rotation={[0, -0.59, 0]} onClick={handleClick(3)}>
         <IronConnectionBar y={0} reach={0.56} />
         <group position={[0, 0, 0.62]} rotation={[0, 0, 0.04]}>
           <mesh scale={[1.34, 0.82, 1]} rotation={[Math.PI / 2, 0, 0]} castShadow>
@@ -353,8 +353,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      {/* STOP 4: SCULPTED ROUNDED PILL CV BADGE wrapped at +44 deg (angled around pole while keeping city behind) */}
-      <group position={[0, 2.85, 0]} rotation={[0, 0.76, 0]} onClick={handleClick(4)}>
+      {/* STOP 4: SCULPTED ROUNDED PILL CV BADGE at +26 deg right-front */}
+      <group position={[0, 2.85, 0]} rotation={[0, 0.45, 0]} onClick={handleClick(4)}>
         <IronConnectionBar y={0} reach={0.54} />
         <group position={[0, 0, 0.6]} rotation={[0, 0, -0.03]}>
           <RoundedBox args={[1.68, 1.02, 0.14]} radius={0.2} smoothness={8} castShadow receiveShadow>
@@ -373,8 +373,8 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </group>
       </group>
 
-      {/* STOP 5: HORIZONTAL SIDE-BY-SIDE 3-LIGHT TRAFFIC SIGNAL wrapped at +17 deg */}
-      <group position={[0, 1.78, 0]} rotation={[0, 0.3, 0]} onClick={handleClick(5)}>
+      {/* STOP 5: HORIZONTAL SIDE-BY-SIDE 3-LIGHT TRAFFIC SIGNAL at +14 deg front */}
+      <group position={[0, 1.78, 0]} rotation={[0, 0.24, 0]} onClick={handleClick(5)}>
         <IronConnectionBar y={0} reach={0.52} />
         <group position={[0.26, 0, 0.64]} rotation={[0, 0, -0.04]}>
           <RoundedBox args={[2.22, 0.86, 0.5]} radius={0.16} smoothness={8} castShadow receiveShadow>
