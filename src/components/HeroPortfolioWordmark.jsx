@@ -157,7 +157,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 x={l.x}
                 y={l.y}
                 transform={`rotate(${l.rot} ${l.x} ${l.y})`}
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', 'Space Grotesk', sans-serif"
                 fontWeight="900"
                 fontSize={l.size}
                 textAnchor="middle"
@@ -191,7 +191,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 x={l.x}
                 y={l.y}
                 transform={`rotate(${l.rot} ${l.x} ${l.y})`}
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', 'Space Grotesk', sans-serif"
                 fontWeight="900"
                 fontSize={l.size}
                 textAnchor="middle"
@@ -269,7 +269,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 x={l.x}
                 y={l.y}
                 transform={`rotate(${l.rot} ${l.x} ${l.y})`}
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', 'Space Grotesk', sans-serif"
                 fontWeight="900"
                 fontSize={l.size}
                 textAnchor="middle"
@@ -368,7 +368,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="296"
                 y="34"
-                fontFamily="'Holiday', 'Anton', sans-serif"
+                fontFamily="'Caveat', cursive"
                 fontSize="16"
                 fontWeight="700"
                 fill="#1d4ed8"
@@ -396,9 +396,9 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="134.5"
                 y="95.5"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="80"
+                fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="#0f172a"
@@ -408,14 +408,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="132"
                 y="92"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="80"
+                fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="url(#resinUnified)"
                 stroke="#18181b"
-                strokeWidth="8"
+                strokeWidth="6"
                 paintOrder="stroke fill"
                 strokeLinejoin="round"
               >
@@ -424,9 +424,9 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="132"
                 y="92"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="80"
+                fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="url(#halftoneDots)"
@@ -451,13 +451,13 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* R — Unified Enamel + Bounding Box */}
           <motion.g {...springIn(4)}>
-            <g transform={`translate(${cursor.x * 2 - 3} ${cursor.y * 1.5}) rotate(-3 222 88)`}>
+            <g transform={`translate(${cursor.x * 2} ${cursor.y * 1.5}) rotate(-3 222 88)`}>
               <text
                 x="224.5"
                 y="91.5"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="78"
+                fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="#090d16"
@@ -467,14 +467,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="222"
                 y="88"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="78"
+                fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="url(#resinUnified)"
                 stroke="#18181b"
-                strokeWidth="8"
+                strokeWidth="6"
                 paintOrder="stroke fill"
                 strokeLinejoin="round"
               >
@@ -510,13 +510,13 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* T — Unified Enamel Block */}
           <motion.g {...springIn(5)}>
-            <g transform={`translate(${cursor.x * 1.5 - 6} ${cursor.y * 1.5}) rotate(4 264 87)`}>
+            <g transform={`translate(${cursor.x * 1.5} ${cursor.y * 1.5}) rotate(4 264 87)`}>
               <text
                 x="266.5"
                 y="90.5"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="80"
+                fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="#090d16"
@@ -526,14 +526,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="264"
                 y="87"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="80"
+                fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="url(#resinUnified)"
                 stroke="#18181b"
-                strokeWidth="8"
+                strokeWidth="6"
                 paintOrder="stroke fill"
                 strokeLinejoin="round"
               >
@@ -551,13 +551,13 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* F — Unified Enamel */}
           <motion.g {...springIn(6)}>
-            <g transform={`translate(${cursor.x * 2 - 9} ${cursor.y * 1.5}) rotate(-4 306 89)`}>
+            <g transform={`translate(${cursor.x * 2} ${cursor.y * 1.5}) rotate(-4 306 89)`}>
               <text
                 x="308.5"
                 y="92.5"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="80"
+                fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="#090d16"
@@ -567,14 +567,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="306"
                 y="89"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="80"
+                fontSize="78"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="url(#resinUnified)"
                 stroke="#18181b"
-                strokeWidth="8"
+                strokeWidth="6"
                 paintOrder="stroke fill"
                 strokeLinejoin="round"
               >
@@ -585,7 +585,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* O (2nd) — Unified Enamel Ring & Crown */}
           <motion.g {...springIn(7)}>
-            <g transform={`translate(${338 + cursor.x * 2.5} ${89 + cursor.y * 1.8})`}>
+            <g transform={`translate(${350 + cursor.x * 2.5} ${89 + cursor.y * 1.8})`}>
               <circle cx="2" cy="4" r="27" fill="#090d16" />
               <circle r="27" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <circle r="13.5" fill="#fffdf8" stroke="#18181b" strokeWidth="2.6" />
@@ -605,13 +605,13 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* L — Unified Enamel */}
           <motion.g {...springIn(8)}>
-            <g transform={`translate(${cursor.x * 2 - 15} ${cursor.y * 1.5}) rotate(-3 394 88)`}>
+            <g transform={`translate(${cursor.x * 2} ${cursor.y * 1.5}) rotate(-3 394 88)`}>
               <text
                 x="396.5"
                 y="91.5"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="78"
+                fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="#090d16"
@@ -621,14 +621,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="394"
                 y="88"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="78"
+                fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="url(#resinUnified)"
                 stroke="#18181b"
-                strokeWidth="8"
+                strokeWidth="6"
                 paintOrder="stroke fill"
                 strokeLinejoin="round"
               >
@@ -637,9 +637,9 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <text
                 x="394"
                 y="88"
-                fontFamily="'Anton', sans-serif"
+                fontFamily="'Plus Jakarta Sans', sans-serif"
                 fontWeight="900"
-                fontSize="78"
+                fontSize="76"
                 textAnchor="middle"
                 dominantBaseline="central"
                 fill="url(#halftoneDots)"
@@ -647,14 +647,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 L
               </text>
             </g>
-            <g transform={`translate(${402 + cursor.x * 3.2} ${98 + cursor.y * 2.2}) rotate(12)`}>
+            <g transform={`translate(${402 + cursor.x * 3.2} ${116 + cursor.y * 2.2}) rotate(12)`}>
               {[0, 72, 144, 216, 288].map((deg) => (
                 <ellipse
                   key={deg}
                   cx="0"
                   cy="-7.5"
-                  rx="5.2"
-                  ry="7.4"
+                  rx="4.6"
+                  ry="6.8"
                   transform={`rotate(${deg})`}
                   fill="url(#resinOrange)"
                   stroke="#18181b"
@@ -667,7 +667,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* i — Unified Enamel Pill & Sparkle */}
           <motion.g {...springIn(9)}>
-            <g transform={`translate(${408 + cursor.x * 2.2} ${90 + cursor.y * 1.6}) rotate(3)`}>
+            <g transform={`translate(${426 + cursor.x * 2.2} ${90 + cursor.y * 1.6}) rotate(3)`}>
               <rect x="-6.5" y="-9" width="17" height="40" rx="8.5" fill="#090d16" />
               <rect x="-8.5" y="-12" width="17" height="40" rx="8.5" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <path
@@ -683,7 +683,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* O (Final) — Unified Enamel Disc */}
           <motion.g {...springIn(10)}>
-            <g transform={`translate(${447 + cursor.x * 2.8} ${86 + cursor.y * 1.8}) rotate(${-8 + vinylAngle})`}>
+            <g transform={`translate(${468 + cursor.x * 2.8} ${86 + cursor.y * 1.8}) rotate(${-8 + vinylAngle})`}>
               <circle cx="2" cy="4" r="30" fill="#090d16" />
               <circle r="30" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <circle r="23" fill="none" stroke="rgba(24,24,27,0.18)" strokeWidth="1.2" />

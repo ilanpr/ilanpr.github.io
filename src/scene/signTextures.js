@@ -12,7 +12,7 @@ function makeCanvas(width, height, drawFn, isColor = true) {
   texture.needsUpdate = true;
   if (typeof document !== 'undefined' && document.fonts?.load) {
     Promise.all([
-      document.fonts.load('400 184px Holiday'),
+      document.fonts.load('400 184px "Lilita One"'),
       document.fonts.load('400 160px Anton'),
     ]).then(() => {
       ctx.clearRect(0, 0, width, height);
@@ -190,7 +190,7 @@ function drawGraffitiDoodle(ctx, x, y, rotDeg, kind, color, { scale = 1, text = 
       ctx.stroke();
     }
   } else if (kind === 'word') {
-    ctx.font = '400 56px Holiday, Anton, sans-serif';
+    ctx.font = '400 56px "Lilita One", Anton, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 3.5;
@@ -282,7 +282,7 @@ function drawTagLabelSticker(ctx, x, y, rotDeg, w, h, topHex, titleText, pass) {
     c.roundRect(-w / 2 + 2, -h / 2 + 2, w - 4, h * 0.38, [8, 8, 0, 0]);
     c.fill();
     c.fillStyle = '#18181b';
-    c.font = `900 ${Math.round(h * 0.32)}px "Holiday", Anton, sans-serif`;
+    c.font = `900 ${Math.round(h * 0.32)}px "Lilita One", Anton, sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(titleText, 0, h * 0.2);
@@ -597,7 +597,7 @@ export function createStreetSignTexture() {
       drawOrganicType(ctx, 'ABOUT ME', w / 2, h * 0.385, 170, ink, { strokePad: 11, jitter: 1.15 });
 
       ctx.save();
-      ctx.font = '400 184px Holiday, Anton, sans-serif';
+      ctx.font = '400 184px "Lilita One", Anton, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';

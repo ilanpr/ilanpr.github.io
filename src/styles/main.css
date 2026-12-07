@@ -1547,11 +1547,12 @@ a {
   }
 }
 
-/* Typography-first portfolio controls. Holiday is local-only because the supplied
-   personal-use font license does not allow redistribution or web embedding. */
+/* Lilita One is bundled under the SIL Open Font License for consistent web rendering. */
 @font-face {
-  font-family: 'Holiday';
-  src: local('HolidayFree'), local('Holiday Free'), local('Holiday');
+  font-family: 'Lilita One';
+  src: url('/assets/LilitaOne-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -1709,7 +1710,7 @@ a {
 }
 
 .hero-text-action {
-  font-family: 'Holiday', var(--font-display);
+  font-family: 'Lilita One', var(--font-display);
   font-size: 23px;
   letter-spacing: 0;
   text-transform: none;
@@ -1748,17 +1749,13 @@ a {
 .stage-copy-heading {
   margin: 0;
   max-width: 100%;
-  font-family: 'Holiday', var(--font-display);
+  font-family: 'Lilita One', var(--font-display);
   font-size: clamp(36px, 4vw, 54px);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: 0;
   text-transform: none;
   overflow-wrap: anywhere;
-}
-
-.stage-copy-heading.is-holiday {
-  font-family: 'Holiday', var(--font-display);
 }
 
 .stage-copy-summary,
