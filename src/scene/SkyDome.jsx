@@ -13,6 +13,7 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform float uTime;
+  uniform vec2 uPointer;
   varying vec3 vWorldDirection;
 
   float hash(vec2 p) {
@@ -53,7 +54,7 @@ const fragmentShader = /* glsl */ `
     vec3 richOrange = vec3(0.98, 0.54, 0.18);
     vec3 irisPlum = vec3(0.56, 0.22, 0.84);
 
-    vec2 skyPlane = dir.xy - vec2(0.0, 0.24);
+    vec2 skyPlane = dir.xy - vec2(uPointer.x * 0.14, 0.24 - uPointer.y * 0.10);
     float radial = length(skyPlane);
     float angle = atan(skyPlane.y, skyPlane.x);
     float swirl = sin(angle * 2.0 + radial * 5.0 - uTime * 0.32) * 0.5 + 0.5;
@@ -93,13 +94,27 @@ export function SkyDome({ motionEnabled = true }) {
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uPointer: { value: new THREE.Vector2(0, 0) },
     }),
     []
   );
 
-  useFrame((_, delta) => {
-    if (materialRef.current && motionEnabled) {
-      materialRef.current.uniforms.uTime.value += delta;
+  useFrame(({ pointer }, delta) => {
+    if (materialRef.current) {
+      const shaderUniforms = materialRef.current.uniforms;
+      if (motionEnabled) shaderUniforms.uTime.value += delta;
+      shaderUniforms.uPointer.value.x = THREE.MathUtils.damp(
+        shaderUniforms.uPointer.value.x,
+        pointer.x,
+        3.2,
+        delta
+      );
+      shaderUniforms.uPointer.value.y = THREE.MathUtils.damp(
+        shaderUniforms.uPointer.value.y,
+        pointer.y,
+        3.2,
+        delta
+      );
     }
   });
 

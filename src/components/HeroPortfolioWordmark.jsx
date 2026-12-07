@@ -433,7 +433,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               >
                 P
               </text>
-              <circle cx="136" cy="77" r="6" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="2" />
+              <circle cx="136" cy="61" r="6" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="2" />
             </g>
           </motion.g>
 
@@ -588,7 +588,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             <g transform={`translate(${350 + cursor.x * 2.5} ${89 + cursor.y * 1.8})`}>
               <circle cx="2" cy="4" r="27" fill="#090d16" />
               <circle r="27" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
-              <circle r="13.5" fill="#fffdf8" stroke="#18181b" strokeWidth="2.6" />
+              <circle r="13.5" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="2.6" />
               <circle cx="-4" cy="-2" r="1.7" fill="#18181b" />
               <circle cx="4" cy="-2" r="1.7" fill="#18181b" />
               <path d="M-5.5,2.5 q5.5,5.5 11,0" fill="none" stroke="#18181b" strokeWidth="2" strokeLinecap="round" />
@@ -596,7 +596,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
             <path
               d="M335,55 l5,-11 l7,6 l6,-9 l6,9 l7,-6 l4,11 z"
               transform={`translate(${cursor.x * 3} ${cursor.y * 2})`}
-              fill="url(#brushedGoldFoil)"
+              fill="#facc15"
               stroke="#18181b"
               strokeWidth="2.2"
               strokeLinejoin="round"
@@ -683,7 +683,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
 
           {/* O (Final) — Unified Enamel Disc */}
           <motion.g {...springIn(10)}>
-            <g transform={`translate(${468 + cursor.x * 2.8} ${86 + cursor.y * 1.8}) rotate(${-8 + vinylAngle})`}>
+            <g transform={`translate(${460 + cursor.x * 2.8} ${86 + cursor.y * 1.8}) rotate(${-8 + vinylAngle})`}>
               <circle cx="2" cy="4" r="30" fill="#090d16" />
               <circle r="30" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <circle r="23" fill="none" stroke="rgba(24,24,27,0.18)" strokeWidth="1.2" />
