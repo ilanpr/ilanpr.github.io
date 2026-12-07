@@ -13,6 +13,7 @@ function makeCanvas(width, height, drawFn, isColor = true) {
   if (typeof document !== 'undefined' && document.fonts?.load) {
     Promise.all([
       document.fonts.load('400 184px "Lilita One"'),
+      document.fonts.load('700 184px "Caveat"'),
       document.fonts.load('400 160px Anton'),
     ]).then(() => {
       ctx.clearRect(0, 0, width, height);
@@ -588,40 +589,42 @@ export function createStreetSignTexture() {
 
       // Asymmetric oversized spray burst + tilted ink scribbles (varied sizes)
       if (pass === 'color') {
-        drawSprayTag(ctx, 1775, 210, 2.35, 'rgba(56, 189, 248, 0.72)', { angleDeg: -22, drips: 5 });
+        drawSprayTag(ctx, 1880, 145, 1.35, 'rgba(56, 189, 248, 0.62)', { angleDeg: -22, drips: 3 });
         drawSprayTag(ctx, 395, 575, 0.95, 'rgba(244, 114, 182, 0.52)', { angleDeg: 18, drips: 2 });
-        drawMarkerUnderline(ctx, 560, 1460, h * 0.795, '#2563eb', 12, -16);
-        drawGraffitiDoodle(ctx, 1635, 580, -8, 'slashes', '#18181b', { scale: 0.65 });
+        drawMarkerUnderline(ctx, 560, 1460, h * 0.84, '#2563eb', 12, -16);
+        drawGraffitiDoodle(ctx, 1635, 620, -8, 'slashes', '#18181b', { scale: 0.55 });
       }
 
       drawOrganicType(ctx, 'ABOUT ME', w / 2, h * 0.385, 170, ink, { strokePad: 11, jitter: 1.15 });
 
+      // Keep small enamel stickers below the name so the lettering stays clear.
+      drawTagLabelSticker(ctx, 228, 545, -21, 220, 104, '#ef4444', 'ITS · ENG', pass);
+      drawStarSticker(ctx, 355, 608, 28, 24, '#facc15', pass);
+      drawLightningSticker(ctx, 152, 412, -26, 0.58, '#38bdf8', pass);
+      drawSmileySticker(ctx, 1830, 500, -11, 56, '#fde047', pass);
+      drawHeartSticker(ctx, 1740, 560, 19, 0.5, '#fb7185', pass);
+
       ctx.save();
-      ctx.font = '400 184px "Lilita One", Anton, sans-serif';
+      ctx.font = '700 220px "Caveat", cursive';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.translate(w * 0.505, h * 0.565);
-      ctx.rotate(-0.048);
+      ctx.rotate(-0.028);
+      const nameWidth = ctx.measureText('Ilan Hawwari Prasojo').width;
+      if (nameWidth > w * 0.78) ctx.scale((w * 0.78) / nameWidth, 1);
       if (pass === 'color') {
         ctx.strokeStyle = 'rgba(236, 229, 216, 0.92)';
-        ctx.lineWidth = 22;
+        ctx.lineWidth = 14;
         ctx.strokeText('Ilan Hawwari Prasojo', 0, 0);
       }
       ctx.strokeStyle = accent;
-      ctx.lineWidth = pass === 'bumpCarve' ? 8 : 10.5;
+      ctx.lineWidth = pass === 'bumpCarve' ? 5 : 7;
       ctx.strokeText('Ilan Hawwari Prasojo', 0, 0);
       ctx.fillStyle = accent;
       ctx.fillText('Ilan Hawwari Prasojo', 0, 0);
       ctx.restore();
-
-      // Asymmetric varied-scale stickerbomb clusters (left curve clear of "Ilan" + right bend cluster)
-      drawTagLabelSticker(ctx, 228, 505, -21, 245, 118, '#ef4444', 'ITS · ENG', pass);
-      drawStarSticker(ctx, 355, 578, 28, 24, '#facc15', pass);
-      drawLightningSticker(ctx, 152, 412, -26, 0.58, '#38bdf8', pass);
-      drawSmileySticker(ctx, 1785, 442, -11, 62, '#fde047', pass);
-      drawHeartSticker(ctx, 1715, 510, 19, 0.58, '#fb7185', pass);
     },
   });
 }

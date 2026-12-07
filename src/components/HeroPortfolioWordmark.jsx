@@ -647,7 +647,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 L
               </text>
             </g>
-            <g transform={`translate(${402 + cursor.x * 3.2} ${116 + cursor.y * 2.2}) rotate(12)`}>
+            <g transform={`translate(${402 + cursor.x * 3.2} ${121 + cursor.y * 2.2}) rotate(12)`}>
               {[0, 72, 144, 216, 288].map((deg) => (
                 <ellipse
                   key={deg}

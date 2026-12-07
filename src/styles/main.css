@@ -1547,12 +1547,20 @@ a {
   }
 }
 
-/* Lilita One is bundled under the SIL Open Font License for consistent web rendering. */
+/* Open fonts are bundled so signage and handwritten accents render consistently. */
 @font-face {
   font-family: 'Lilita One';
   src: url('/assets/LilitaOne-Regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Caveat';
+  src: url('/assets/Caveat-Variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -1732,9 +1740,18 @@ a {
   max-height: 46vh;
   overflow-y: auto;
   pointer-events: auto;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
   color: #fffaf0;
-  text-shadow: 0 2px 18px rgba(7, 5, 12, 0.9), 0 0 30px rgba(7, 5, 12, 0.45);
+  text-shadow: 0 2px 12px rgba(7, 5, 12, 0.82);
 }
+
+.stage-copy::before,
+.stage-copy::after { content: none; }
 
 .stage-copy-eyebrow {
   margin: 0 0 9px;
@@ -1758,6 +1775,13 @@ a {
   overflow-wrap: anywhere;
 }
 
+.stage-copy-heading.is-handwritten {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(48px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 0.92;
+}
+
 .stage-copy-summary,
 .stage-copy-detail {
   max-width: 35ch;
@@ -1769,7 +1793,12 @@ a {
   letter-spacing: 0.012em;
 }
 
-.stage-copy-detail { color: rgba(255, 250, 240, 0.78); }
+.stage-copy-detail {
+  color: rgba(255, 250, 240, 0.88);
+  font-family: 'Caveat', cursive;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.1;
+}
 
 .stage-copy-list {
   display: grid;

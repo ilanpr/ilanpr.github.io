@@ -15,8 +15,8 @@ export const SIGN_STOPS = [
     label: 'About',
     signTitle: 'About Me',
     camera: {
-      desktop: { position: [0.35, 5.55, 5.97], target: [-1.45, 5.4, 0.56], fov: 42 },
-      mobile: { position: [0.47, 5.55, 6.35], target: [-1.45, 5.4, 0.56], fov: 46 },
+      desktop: { position: [0.35, 5.55, 5.97], target: [-1.45, 5.95, 0.56], fov: 42 },
+      mobile: { position: [0.47, 5.55, 6.35], target: [-1.45, 5.95, 0.56], fov: 46 },
     },
     signFocus: [-1.45, 5.4, 0.56],
     focusDistance: 4.5,
@@ -34,8 +34,8 @@ export const SIGN_STOPS = [
     label: 'Projects',
     signTitle: 'Projects',
     camera: {
-      desktop: { position: [-0.62, 4.7, 5.92], target: [1.33, 4.56, 0.57], fov: 42 },
-      mobile: { position: [-0.73, 4.7, 6.2], target: [1.33, 4.56, 0.57], fov: 46 },
+      desktop: { position: [-0.62, 4.7, 5.92], target: [1.33, 5.11, 0.57], fov: 42 },
+      mobile: { position: [-0.73, 4.7, 6.2], target: [1.33, 5.11, 0.57], fov: 46 },
     },
     signFocus: [1.33, 4.56, 0.57],
     focusDistance: 4.5,
@@ -48,8 +48,8 @@ export const SIGN_STOPS = [
     label: 'Design & Motion',
     signTitle: 'Design & Motion',
     camera: {
-      desktop: { position: [1.03, 3.72, 5.88], target: [-1.29, 3.6, 0.67], fov: 42 },
-      mobile: { position: [1.15, 3.72, 6.15], target: [-1.29, 3.6, 0.67], fov: 46 },
+      desktop: { position: [1.03, 3.72, 5.88], target: [-1.29, 4.15, 0.67], fov: 42 },
+      mobile: { position: [1.15, 3.72, 6.15], target: [-1.29, 4.15, 0.67], fov: 46 },
     },
     signFocus: [-1.29, 3.6, 0.67],
     focusDistance: 4.5,
@@ -62,8 +62,8 @@ export const SIGN_STOPS = [
     label: 'Experience & CV',
     signTitle: 'Experience & CV',
     camera: {
-      desktop: { position: [-0.36, 2.96, 5.91], target: [1.21, 2.84, 0.43], fov: 42 },
-      mobile: { position: [-0.45, 2.96, 6.2], target: [1.21, 2.84, 0.43], fov: 46 },
+      desktop: { position: [-0.36, 2.96, 5.91], target: [1.21, 3.39, 0.43], fov: 42 },
+      mobile: { position: [-0.45, 2.96, 6.2], target: [1.21, 3.39, 0.43], fov: 46 },
     },
     signFocus: [1.21, 2.84, 0.43],
     focusDistance: 4.5,
