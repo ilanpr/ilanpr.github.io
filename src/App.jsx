@@ -221,6 +221,7 @@ export function App() {
     <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}>
       <LayoutGroup>
         <div ref={containerRef}>
+          <div className="scene-loading-backdrop" aria-hidden="true" />
           <Suspense fallback={null}>
             <PortfolioCanvas
               scrollProgressRef={scrollProgressRef}
