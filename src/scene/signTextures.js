@@ -35,13 +35,13 @@ function drawOrganicType(
   { align = 'center', strokePad = 6, jitter = 1.0, letterGap = 1.02 } = {}
 ) {
   ctx.save();
-  ctx.font = `900 ${pxSize}px Anton, sans-serif`;
+  ctx.font = `400 ${pxSize}px Anton, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
-  ctx.lineWidth = strokePad;
+  ctx.lineWidth = Math.min(strokePad, Math.max(1.5, pxSize * 0.014));
 
   const chars = [...text];
   const widths = chars.map((ch) => ctx.measureText(ch).width * letterGap);
@@ -70,13 +70,13 @@ function drawOrganicType(
 // Crisp uniform type fallback for directional icons & small tags
 function drawHeavyType(ctx, text, x, y, pxSize, color, { align = 'center', strokePad = 6 } = {}) {
   ctx.save();
-  ctx.font = `900 ${pxSize}px Anton, sans-serif`;
+  ctx.font = `400 ${pxSize}px Anton, sans-serif`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
-  ctx.lineWidth = strokePad;
+  ctx.lineWidth = Math.min(strokePad, Math.max(1.5, pxSize * 0.014));
   ctx.strokeText(text, x, y);
   ctx.fillText(text, x, y);
   ctx.restore();
