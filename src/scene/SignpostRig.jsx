@@ -393,12 +393,12 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       <mesh position={[0, 3.0, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.14, 0.195, 9.4, 48]} />
         <meshPhysicalMaterial
-          color="#dde4ee"
-          metalness={0.86}
-          roughness={0.22}
+          color="#ded6c5"
+          metalness={0.72}
+          roughness={0.28}
           clearcoat={0.45}
           clearcoatRoughness={0.18}
-          envMapIntensity={1.15}
+          envMapIntensity={0.85}
           bumpMap={metalBump}
           bumpScale={0.005}
         />
@@ -432,9 +432,9 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         </mesh>
       </group>
 
-      <TaperedPoleBand y={5.02} height={0.12} color="#38bdf8" />
-      <TaperedPoleBand y={4.06} height={0.12} color="#f472b6" />
-      <TaperedPoleBand y={2.28} height={0.12} color="#fde047" />
+      <TaperedPoleBand y={5.02} height={0.12} color="#c6a76b" />
+      <TaperedPoleBand y={4.06} height={0.12} color="#b87963" />
+      <TaperedPoleBand y={2.28} height={0.12} color="#d3b75e" />
 
       {/* Street-bombed vinyl sticker decals hugging the chrome pole barrel */}
       <mesh position={[0, 5.82, 0.165]} rotation={[0, 0.12, -0.14]}>

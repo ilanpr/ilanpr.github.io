@@ -15,3 +15,4 @@
 - Chapter copy now uses a hand-lettered Caveat heading with a clear system-font description; its background stays fully transparent. The portfolio wordmark fades out as the signpost camera leaves the opening view. The original pixel-grid backing and contour on the wordmark are retained.
 - Verification: production build succeeds after the chapter typography and wordmark visibility updates.
 - Main navigation labels now read Overview, Featured, and Archive.
+- Signpost pole accents use muted brass and terracotta instead of saturated cyan and pink; chrome reflections are softened.
