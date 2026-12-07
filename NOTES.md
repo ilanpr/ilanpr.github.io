@@ -17,3 +17,4 @@
 - Main navigation labels now read Overview, Featured, and Archive.
 - Signpost pole accents use muted brass and terracotta instead of saturated cyan and pink; chrome reflections are softened.
 - Signboards sit closer together vertically; Projects, Experience & CV, and the contact signal are raised, with focused camera targets shifted to keep each selected sign centered.
+- Featured uses React Bits Circular Carousel with six portfolio projects, a continuous orbit, drag momentum, click-to-open, and a rotating orange-purple-red background. Overview navigation moves the whole scene, background and carousel together, up from below the viewport; the transition can be interrupted and respects reduced-motion settings. Its project previews use compressed repository screenshots, with AEROSENSE clearly marked as sample data. The adapted component source and its license are in `src/components/reactbits/`.

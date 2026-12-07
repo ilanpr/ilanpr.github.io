@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -34,6 +34,8 @@ export function App() {
   const flythroughTrackRef = useRef(null);
   const showcaseRef = useRef(null);
   const archiveLoadRef = useRef(null);
+  const scrollTweenRef = useRef(null);
+  const transitionRequestIdRef = useRef(0);
   const scrollProgressRef = useRef(0);
   const flythroughProgressRef = useRef(0);
 
@@ -49,12 +51,54 @@ export function App() {
   const [cvOpen, setCvOpen] = useState(false);
   const [mediaItem, setMediaItem] = useState(null);
   const [archiveReady, setArchiveReady] = useState(false);
+  const [featuredTransitionRequest, setFeaturedTransitionRequest] = useState(null);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  useEffect(() => {
+    const cancelProgrammaticScroll = () => {
+      scrollTweenRef.current?.kill();
+      scrollTweenRef.current = null;
+      setFeaturedTransitionRequest(null);
+    };
+    const onKeyDown = (event) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        cancelProgrammaticScroll();
+      }
+    };
+    window.addEventListener('wheel', cancelProgrammaticScroll, { passive: true });
+    window.addEventListener('touchstart', cancelProgrammaticScroll, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('wheel', cancelProgrammaticScroll);
+      window.removeEventListener('touchstart', cancelProgrammaticScroll);
+      window.removeEventListener('keydown', onKeyDown);
+      cancelProgrammaticScroll();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!featuredTransitionRequest) return undefined;
+    const scrollPosition = { y: window.scrollY };
+    const timeline = gsap.timeline({
+      onComplete: () => {
+        scrollTweenRef.current = null;
+        setFeaturedTransitionRequest(null);
+      },
+    });
+    timeline.to(scrollPosition, {
+      y: featuredTransitionRequest.targetY,
+      duration: 1.5,
+      ease: 'power2.inOut',
+      onUpdate: () => window.scrollTo(0, scrollPosition.y),
+    });
+    scrollTweenRef.current = timeline;
+    return () => timeline.kill();
+  }, [featuredTransitionRequest]);
 
   useEffect(() => {
     const target = archiveLoadRef.current;
@@ -176,6 +220,9 @@ export function App() {
   );
 
   const jumpToStop = (index) => {
+    scrollTweenRef.current?.kill();
+    scrollTweenRef.current = null;
+    setFeaturedTransitionRequest(null);
     const trackEl = heroTrackRef.current;
     const trackSpan = trackEl ? Math.max(0, trackEl.offsetHeight - window.innerHeight) : 0;
     const targetY = (index / (SIGN_STOPS.length - 1)) * trackSpan;
@@ -190,19 +237,22 @@ export function App() {
     if (!flyEl) return;
     const startY = flyEl.offsetTop - window.innerHeight;
     const span = flyEl.offsetHeight;
-    window.scrollTo({
-      top: Math.max(0, startY + span * fraction),
-      behavior: motionEnabled ? 'smooth' : 'auto',
-    });
-  };
-
-  const stepFlythroughStation = (stationIdx, bands) => {
-    const target = bands[stationIdx];
-    if (!target) return;
-    jumpToFlythrough(target.zPos);
+    const targetY = Math.max(0, startY + span * fraction);
+    scrollTweenRef.current?.kill();
+    scrollTweenRef.current = null;
+    setAct('flythrough');
+    if (!motionEnabled) {
+      setFeaturedTransitionRequest(null);
+      window.scrollTo(0, targetY);
+      return;
+    }
+    setFeaturedTransitionRequest({ id: ++transitionRequestIdRef.current, targetY });
   };
 
   const jumpToArchive = () => {
+    scrollTweenRef.current?.kill();
+    scrollTweenRef.current = null;
+    setFeaturedTransitionRequest(null);
     setArchiveReady(true);
     archiveLoadRef.current?.scrollIntoView({
       behavior: motionEnabled ? 'smooth' : 'auto',
@@ -342,19 +392,19 @@ export function App() {
             )}
           </AnimatePresence>
 
-          {/* Act II: Solid-Color 3D Page Flythrough wrapped in AnimatePresence for smooth transitions */}
+          {/* Act II: Featured project carousel */}
           <Suspense fallback={null}>
             <AnimatePresence>
               {act === 'flythrough' && (
                 <FlythroughStage
                   key="flythrough-stage"
                   active
+                  entering={Boolean(featuredTransitionRequest)}
+                  isMobile={isMobile}
                   flythroughProgressRef={flythroughProgressRef}
                   driveItems={driveItems}
                   motionEnabled={motionEnabled}
                   onOpenMedia={setMediaItem}
-                  onStepStation={stepFlythroughStation}
-                  onJumpArchive={jumpToArchive}
                 />
               )}
             </AnimatePresence>
