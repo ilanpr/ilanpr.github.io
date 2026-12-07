@@ -12,3 +12,5 @@
 - Lint: no lint script is defined in `package.json`.
 - Follow-up: the Three.js vendor chunk remains about 1.1 MB minified; profile the 3D module split if network load time remains the main bottleneck.
 - Publication: cursor-reactive sky and wordmark refinements are published on `main` at `d344378`; GitHub Pages deployment succeeded.
+- Chapter copy now uses a hand-lettered Caveat heading with a clear system-font description; its background stays fully transparent. The portfolio wordmark fades out as the signpost camera leaves the opening view. The original pixel-grid backing and contour on the wordmark are retained.
+- Verification: production build succeeds after the chapter typography and wordmark visibility updates.

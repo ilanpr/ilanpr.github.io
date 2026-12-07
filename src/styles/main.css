@@ -1,7 +1,7 @@
 /* Warm Studio Diorama & Clean Readability Tokens */
 :root {
-  --font-display: 'Anton', sans-serif;
-  --font-body: 'Anton', sans-serif;
+  --font-display: 'Lilita One', sans-serif;
+  --font-body: 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Anton', sans-serif;
 
   --sky-crimson: #dc2626;
@@ -1754,7 +1754,8 @@ a {
   padding: 0;
   border: 0;
   outline: 0;
-  background: transparent;
+  background-color: transparent;
+  background-image: none;
   box-shadow: none;
   backdrop-filter: none;
   color: #fffaf0;
@@ -1777,31 +1778,31 @@ a {
 .stage-copy-heading {
   margin: 0;
   max-width: 100%;
-  font-family: 'Lilita One', var(--font-display);
-  font-size: clamp(36px, 4vw, 54px);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: 0;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(52px, 4.8vw, 66px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.015em;
   text-transform: none;
   overflow-wrap: anywhere;
 }
 
 .stage-copy-heading.is-handwritten {
   font-family: 'Caveat', cursive;
-  font-size: clamp(48px, 5vw, 64px);
+  font-size: clamp(56px, 5.4vw, 72px);
   font-weight: 700;
-  line-height: 0.92;
+  line-height: 0.88;
 }
 
 .stage-copy-summary,
 .stage-copy-detail {
   max-width: 35ch;
   margin: 10px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(16px, 1.45vw, 19px);
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.35vw, 18px);
   font-weight: 400;
-  line-height: 1.32;
-  letter-spacing: 0.012em;
+  line-height: 1.48;
+  letter-spacing: 0.005em;
 }
 
 .stage-copy-detail {
@@ -1872,7 +1873,8 @@ a {
     max-height: 34vh;
   }
 
-  .stage-copy-heading { font-size: clamp(32px, 8vw, 42px); }
+  .stage-copy-heading { font-size: clamp(48px, 11vw, 62px); }
+  .stage-copy-heading.is-handwritten { font-size: clamp(54px, 12vw, 68px); }
   .stage-copy-summary { font-size: 16px; }
 }
 

@@ -38,6 +38,7 @@ export function App() {
   const flythroughProgressRef = useRef(0);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [portfolioVisible, setPortfolioVisible] = useState(true);
   const [act, setAct] = useState('signpost'); // 'signpost' | 'flythrough' | 'archive'
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
   const [motionEnabled] = useState(
@@ -97,6 +98,7 @@ export function App() {
         scrub: true,
         onUpdate: (self) => {
           scrollProgressRef.current = self.progress;
+          setPortfolioVisible(self.progress < 0.003);
           const idx = Math.round(self.progress * (SIGN_STOPS.length - 1));
           setActiveIndex(idx);
           if (self.progress < 0.995 && flythroughProgressRef.current <= 0.002) {
@@ -216,6 +218,7 @@ export function App() {
 
   const activeStop = SIGN_STOPS[activeIndex];
   const stopCode = String(activeIndex).padStart(2, '0');
+  const showPortfolioWordmark = act === 'signpost' && portfolioVisible;
 
   return (
     <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}>
@@ -265,15 +268,15 @@ export function App() {
           </header>
 
           {/* Act I Stop 0: Kept mounted so GSAP ScrollTrigger remains bound across Signpost/3D Pages/Archive jumps */}
-          <section
+          <motion.section
             ref={heroTopRef}
             className="hero-top-stage"
             aria-label="Portfolio Hero"
-            aria-hidden={act !== 'signpost' || activeIndex > 0}
-            style={{
-              visibility:
-                act === 'signpost' && (motionEnabled || activeIndex === 0) ? 'visible' : 'hidden',
-            }}
+            aria-hidden={!showPortfolioWordmark}
+            initial={false}
+            animate={{ opacity: showPortfolioWordmark ? 1 : 0 }}
+            transition={{ duration: motionEnabled ? 0.22 : 0.01, ease: [0.23, 1, 0.32, 1] }}
+            style={{ pointerEvents: showPortfolioWordmark ? 'auto' : 'none' }}
           >
             <HeroPortfolioWordmark motionEnabled={motionEnabled} />
 
@@ -282,7 +285,7 @@ export function App() {
                 Explore works <span aria-hidden="true">↘</span>
               </button>
             </div>
-          </section>
+          </motion.section>
 
           {/* Text-only chapter copy leaves the animated 3D scene unobstructed. */}
           <AnimatePresence mode="wait">
