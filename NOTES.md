@@ -7,4 +7,4 @@
 - Verification: production build succeeds; local preview confirms the upward sign framing and readable handwriting.
 - Lint: no lint script is defined in `package.json`.
 - Follow-up: review the 1.1 MB minified Three.js vendor chunk and consider splitting it if initial-load performance needs improvement.
-- Publication: road-free sign framing and the raised About finial are pending publication.
+- Publication: road-free sign framing and the raised About finial are published on `main` at `db91321`; GitHub Pages deployment succeeded.
