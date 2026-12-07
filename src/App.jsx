@@ -272,7 +272,7 @@ export function App() {
                 transition={{ duration: motionEnabled ? 0.22 : 0.01, ease: [0.23, 1, 0.32, 1] }}
               >
                 <p className="stage-copy-eyebrow">{stopCode} / {activeStop.eyebrow || activeStop.label}</p>
-                <h2 className={activeStop.id === 'about' ? 'stage-copy-heading is-holiday' : 'stage-copy-heading'}>
+                <h2 className="stage-copy-heading is-holiday">
                   {activeStop.id === 'about' ? CV_DATA.name : activeStop.heading || activeStop.label}
                 </h2>
                 <p className="stage-copy-summary">{activeStop.summary}</p>

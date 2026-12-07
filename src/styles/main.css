@@ -1708,6 +1708,13 @@ a {
   transition: color 150ms ease, border-color 150ms ease;
 }
 
+.hero-text-action {
+  font-family: 'Holiday', var(--font-display);
+  font-size: 23px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .hero-text-action:hover,
 .stage-copy-links button:hover,
 .stage-copy-links a:hover {
@@ -1741,21 +1748,17 @@ a {
 .stage-copy-heading {
   margin: 0;
   max-width: 100%;
-  font-family: var(--font-display);
-  font-size: clamp(32px, 4vw, 58px);
+  font-family: 'Holiday', var(--font-display);
+  font-size: clamp(36px, 4vw, 54px);
   font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
+  line-height: 1.08;
+  letter-spacing: 0;
+  text-transform: none;
   overflow-wrap: anywhere;
 }
 
 .stage-copy-heading.is-holiday {
   font-family: 'Holiday', var(--font-display);
-  font-size: clamp(30px, 3.5vw, 48px);
-  line-height: 1.08;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .stage-copy-summary,
@@ -1832,8 +1835,7 @@ a {
     max-height: 34vh;
   }
 
-  .stage-copy-heading { font-size: clamp(30px, 8vw, 44px); }
-  .stage-copy-heading.is-holiday { font-size: clamp(28px, 7vw, 38px); }
+  .stage-copy-heading { font-size: clamp(32px, 8vw, 42px); }
   .stage-copy-summary { font-size: 16px; }
 }
 
