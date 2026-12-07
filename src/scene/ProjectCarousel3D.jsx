@@ -112,7 +112,7 @@ function createEditorialTileTexture(card, index, loadedImg = null) {
   ctx.roundRect(24, 24, 56, 34, 17);
   ctx.fill();
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = '700 17px "JetBrains Mono", monospace';
+  ctx.font = '700 17px Anton, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(idxText, 52, 42);
@@ -120,11 +120,11 @@ function createEditorialTileTexture(card, index, loadedImg = null) {
   // Crisp editorial caption directly on lower scrim
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f1f5f9';
-  ctx.font = '800 28px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '400 28px Anton, sans-serif';
   ctx.fillText(card.title, 28, h - 64);
 
   ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
-  ctx.font = '600 17px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font = '400 17px Anton, sans-serif';
   ctx.fillText(card.subtitle, 28, h - 32);
 
   // Hairline glass edge bevel

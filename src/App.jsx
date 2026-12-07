@@ -3,26 +3,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  CheckIcon,
-  ClipboardDocumentIcon,
-  DocumentTextIcon,
-  EnvelopeIcon,
-} from '@heroicons/react/24/outline';
-import { CV_DATA, PROJECTS, SIGN_STOPS } from './data/portfolioData.js';
+import { CV_DATA, SIGN_STOPS } from './data/portfolioData.js';
 import { SEEDED_DRIVE_ITEMS } from './data/drivePortfolio.js';
 import { syncPortfolioDrive } from './services/googleDriveSync.js';
-import { FoldCarousel } from './components/FoldCarousel.jsx';
 import { HeroPortfolioWordmark } from './components/HeroPortfolioWordmark.jsx';
-import {
-  LiquidButton,
-  MagneticAction,
-  RollingCounter,
-  SlidingTabs,
-  UnlumenFrame,
-} from './components/MotionPrimitives.jsx';
 
 const PortfolioCanvas = lazy(() =>
   import('./scene/PortfolioCanvas.jsx').then((m) => ({ default: m.PortfolioCanvas }))
@@ -62,7 +46,6 @@ export function App() {
   const [driveLiveSynced, setDriveLiveSynced] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const [mediaItem, setMediaItem] = useState(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
@@ -207,18 +190,8 @@ export function App() {
     else if (id === 'archive') jumpToArchive();
   };
 
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(CV_DATA.email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
-    } catch {
-      window.location.href = `mailto:${CV_DATA.email}`;
-    }
-  };
-
   const activeStop = SIGN_STOPS[activeIndex];
-  const stopCode = String(activeIndex + 1).padStart(2, '0');
+  const stopCode = String(activeIndex).padStart(2, '0');
 
   return (
     <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}>
@@ -233,88 +206,38 @@ export function App() {
             />
           </Suspense>
 
-          {/* Sculpted Physical Studio Header matched to 3D ceramic/enamel diorama */}
-          <header className="studio-header">
-            <button type="button" className="studio-brand-plaque" onClick={() => jumpToStop(0)}>
-              <span className="studio-brand-stamp" aria-hidden="true">IP</span>
-              <strong>Ilan Prasojo</strong>
+          {/* Quiet text navigation keeps the 3D scene in front. */}
+          <header className={`studio-header ${act === 'signpost' && activeIndex > 0 ? 'is-scene-active' : ''}`}>
+            <button type="button" className="studio-brand-text" onClick={() => jumpToStop(0)}>
+              ILAN PRASOJO
             </button>
 
-            <div className="studio-nav-tray">
-              <SlidingTabs
-                tabs={[
-                  { id: 'signpost', label: 'Signpost' },
-                  { id: 'flythrough', label: '3D Pages' },
-                  { id: 'archive', label: 'Archive' },
-                ]}
-                activeId={act}
-                onSelect={handleActNav}
-                layoutId="top-act-pill"
-                motionEnabled={motionEnabled}
-                ariaLabel="Main sections"
-              />
-            </div>
+            <nav className="studio-nav-text" aria-label="Main sections">
+              {[
+                { id: 'signpost', label: 'Signpost' },
+                { id: 'flythrough', label: '3D Pages' },
+                { id: 'archive', label: 'Archive' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={act === item.id ? 'is-active' : ''}
+                  onClick={() => handleActNav(item.id)}
+                  aria-current={act === item.id ? 'page' : undefined}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
 
             <button
               type="button"
-              className="studio-cv-keycap"
+              className="studio-cv-text"
               onClick={() => setCvOpen(true)}
             >
-              <span className="concentric-mini-badge" aria-hidden="true">
-                <DocumentTextIcon className="hi-xs" />
-              </span>
-              <span>CV</span>
+              CV <span aria-hidden="true">↗</span>
             </button>
           </header>
-
-          {/* Subtle Left Chapter Rail during Signpost & Flythrough */}
-          <AnimatePresence>
-            {act !== 'archive' && (
-              <motion.aside
-                className="depth-rail"
-                aria-label="Chapter rail"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                transition={{ duration: motionEnabled ? 0.2 : 0.01 }}
-              >
-                <div className="depth-rail-ticks">
-                  {SIGN_STOPS.map((stop, idx) => {
-                    const isCurrent = act === 'signpost' && activeIndex === idx;
-                    return (
-                      <button
-                        key={stop.id}
-                        type="button"
-                        className={`depth-tick ${isCurrent ? 'is-active' : ''}`}
-                        onClick={() => jumpToStop(idx)}
-                        aria-label={`Jump to ${stop.label}`}
-                        title={stop.label}
-                      >
-                        <span className="depth-tick-bar" aria-hidden="true" />
-                        <span className="depth-tick-label">{stop.label}</span>
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    className={`depth-tick is-fly ${act === 'flythrough' ? 'is-active' : ''}`}
-                    onClick={() => jumpToFlythrough(0.12)}
-                    aria-label="3D Page Flythrough"
-                  >
-                    <span className="depth-tick-bar" aria-hidden="true" />
-                    <span className="depth-tick-label">3D Pages</span>
-                  </button>
-                </div>
-
-                <div className="depth-rail-counter">
-                  <RollingCounter
-                    value={act === 'flythrough' ? '3D' : stopCode}
-                    motionEnabled={motionEnabled}
-                  />
-                </div>
-              </motion.aside>
-            )}
-          </AnimatePresence>
 
           {/* Act I Stop 0: Kept mounted so GSAP ScrollTrigger remains bound across Signpost/3D Pages/Archive jumps */}
           <section
@@ -330,161 +253,64 @@ export function App() {
             <HeroPortfolioWordmark motionEnabled={motionEnabled} />
 
             <div ref={heroBottomRef} className="hero-bottom-bar">
-              <MagneticAction motionEnabled={motionEnabled}>
-                <LiquidButton onClick={() => jumpToFlythrough(0.12)}>
-                  <span>Explore works</span>
-                  <span className="concentric-arrow-disc" aria-hidden="true">
-                    <ArrowRightIcon className="hi-xs" />
-                  </span>
-                </LiquidButton>
-              </MagneticAction>
+              <button type="button" className="hero-text-action" onClick={() => jumpToFlythrough(0.12)}>
+                Explore works <span aria-hidden="true">↘</span>
+              </button>
             </div>
           </section>
 
-          {/* Act I Stops 1-5: Distinct Visual-First Panels (No repeated chrome or stacked bloat) */}
+          {/* Text-only chapter copy leaves the animated 3D scene unobstructed. */}
           <AnimatePresence mode="wait">
             {act === 'signpost' && activeIndex > 0 && (
-              <div className="stage-card-layer">
-                <UnlumenFrame
-                  key={activeStop.id}
-                  tone={activeStop.id}
-                  className="stage-card"
-                  initial={motionEnabled ? { opacity: 0, y: 14, scale: 0.985 } : { opacity: 1 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={motionEnabled ? { opacity: 0, y: -10, scale: 0.985 } : { opacity: 0 }}
-                  transition={{ duration: motionEnabled ? 0.24 : 0.01, ease: [0.23, 1, 0.32, 1] }}
-                >
-                  {activeStop.id === 'about' && (
-                    <div className="about-specimen">
-                      <img
-                        src={CV_DATA.portrait}
-                        alt="Ilan Hawwari Prasojo"
-                        className="about-portrait-large"
-                      />
-                      <div className="about-specimen-copy">
-                        <h2 className="about-specimen-name">{CV_DATA.name}</h2>
-                        <p className="about-specimen-line">Computer Engineering, ITS</p>
-                        <p className="about-specimen-meta">GPA 3.39 — Surabaya</p>
-                        <div className="about-specimen-actions">
-                          <LiquidButton onClick={() => setCvOpen(true)}>
-                            <DocumentTextIcon className="hi-xs" aria-hidden="true" />
-                            <span>Full CV</span>
-                          </LiquidButton>
-                          <button
-                            type="button"
-                            className="stage-card-next-inline"
-                            onClick={() => jumpToStop(activeIndex + 1)}
-                          >
-                            <span>Next</span>
-                            <ArrowRightIcon className="hi-xs" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+              <motion.section
+                key={activeStop.id}
+                className="stage-copy"
+                aria-label={activeStop.heading || activeStop.label}
+                initial={motionEnabled ? { opacity: 0, y: 12 } : { opacity: 1 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={motionEnabled ? { opacity: 0, y: -8 } : { opacity: 0 }}
+                transition={{ duration: motionEnabled ? 0.22 : 0.01, ease: [0.23, 1, 0.32, 1] }}
+              >
+                <p className="stage-copy-eyebrow">{stopCode} / {activeStop.eyebrow || activeStop.label}</p>
+                <h2 className={activeStop.id === 'about' ? 'stage-copy-heading is-holiday' : 'stage-copy-heading'}>
+                  {activeStop.id === 'about' ? CV_DATA.name : activeStop.heading || activeStop.label}
+                </h2>
+                <p className="stage-copy-summary">{activeStop.summary}</p>
 
-                  {activeStop.id === 'engineering' && (
+                {activeStop.id === 'about' && (
+                  <p className="stage-copy-detail">Computer Engineering · ITS Surabaya</p>
+                )}
+
+                {activeStop.id === 'cv' && (
+                  <div className="stage-copy-list">
+                    {CV_DATA.organizations.slice(0, 2).map((org) => (
+                      <p key={org.organization}>
+                        <strong>{org.organization}</strong>
+                        <span>{org.role} · {org.period}</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
+
+                <div className="stage-copy-links">
+                  {activeStop.id === 'contact' ? (
                     <>
-                      <h2 className="stage-card-heading">Projects</h2>
-                      <FoldCarousel
-                        items={PROJECTS.engineering}
-                        mode="engineering"
-                        motionEnabled={motionEnabled}
-                        onNextStop={() => jumpToStop(activeIndex + 1)}
-                      />
+                      <a href={'mailto:' + CV_DATA.email}>{CV_DATA.email} <span aria-hidden="true">↗</span></a>
+                      {CV_DATA.socials.map((soc) => (
+                        <a key={soc.label} href={soc.url} target="_blank" rel="noreferrer">
+                          {soc.label} <span aria-hidden="true">↗</span>
+                        </a>
+                      ))}
                     </>
+                  ) : activeStop.id === 'cv' ? (
+                    <button type="button" onClick={() => setCvOpen(true)}>Open CV <span aria-hidden="true">↗</span></button>
+                  ) : activeStop.id === 'about' ? (
+                    <button type="button" onClick={() => setCvOpen(true)}>Read my CV <span aria-hidden="true">↗</span></button>
+                  ) : (
+                    <button type="button" onClick={jumpToArchive}>View selected work <span aria-hidden="true">↗</span></button>
                   )}
-
-                  {activeStop.id === 'design' && (
-                    <FoldCarousel
-                      items={PROJECTS.design}
-                      mode="design"
-                      motionEnabled={motionEnabled}
-                      onOpenMedia={setMediaItem}
-                      onNextStop={() => jumpToStop(activeIndex + 1)}
-                    />
-                  )}
-
-                  {activeStop.id === 'cv' && (
-                    <>
-                      <h2 className="stage-card-heading is-inverse">Experience</h2>
-                      <div className="editorial-timeline is-inverse">
-                        {CV_DATA.organizations.slice(0, 3).map((org) => (
-                          <div key={org.organization} className="editorial-timeline-row">
-                            <div>
-                              <strong>{org.organization}</strong>
-                              <span className="editorial-timeline-role">{org.role}</span>
-                            </div>
-                            <span className="editorial-timeline-period">{org.period}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="stage-card-footer">
-                        <LiquidButton variant="ghost-light" onClick={() => setCvOpen(true)}>
-                          <DocumentTextIcon className="hi-xs" aria-hidden="true" />
-                          <span>Full CV</span>
-                        </LiquidButton>
-                        <button
-                          type="button"
-                          className="stage-card-next-inline is-inverse"
-                          onClick={() => jumpToStop(activeIndex + 1)}
-                        >
-                          <span>Next</span>
-                          <ArrowRightIcon className="hi-xs" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </>
-                  )}
-
-                  {activeStop.id === 'contact' && (
-                    <>
-                      <h2 className="stage-card-heading">Reach out</h2>
-                      <div className="contact-list">
-                        <button type="button" className="contact-line" onClick={copyEmail}>
-                          <span className="contact-line-left">
-                            <EnvelopeIcon className="hi-sm" aria-hidden="true" />
-                            <span>{CV_DATA.email}</span>
-                          </span>
-                          <span className="contact-line-action">
-                            {copiedEmail ? (
-                              <CheckIcon className="hi-xs" aria-hidden="true" />
-                            ) : (
-                              <ClipboardDocumentIcon className="hi-xs" aria-hidden="true" />
-                            )}
-                            <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                          </span>
-                        </button>
-
-                        {CV_DATA.socials.map((soc) => (
-                          <a
-                            key={soc.label}
-                            href={soc.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="contact-line"
-                          >
-                            <span className="contact-line-left">
-                              <strong>{soc.label}</strong>
-                              <span className="contact-handle">{soc.handle}</span>
-                            </span>
-                            <ArrowUpRightIcon className="hi-xs" aria-hidden="true" />
-                          </a>
-                        ))}
-                      </div>
-
-                      <div className="stage-card-footer">
-                        <LiquidButton onClick={() => jumpToFlythrough(0.12)}>
-                          <span>Enter 3D Pages</span>
-                          <span className="concentric-arrow-disc" aria-hidden="true">
-                            <ArrowRightIcon className="hi-xs" />
-                          </span>
-                        </LiquidButton>
-                      </div>
-                    </>
-                  )}
-                </UnlumenFrame>
-              </div>
+                </div>
+              </motion.section>
             )}
           </AnimatePresence>
 

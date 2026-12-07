@@ -1,8 +1,8 @@
 /* Warm Studio Diorama & Clean Readability Tokens */
 :root {
-  --font-display: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Anton', sans-serif;
+  --font-body: 'Anton', sans-serif;
+  --font-mono: 'Anton', sans-serif;
 
   --sky-crimson: #dc2626;
   --sky-tangerine: #f97316;
@@ -50,14 +50,9 @@ body {
   overflow-x: clip;
   font-family: var(--font-body);
   color: var(--ink);
-  background: radial-gradient(
-    circle at 50% 44%,
-    var(--sky-center) 0%,
-    var(--sky-tangerine) 46%,
-    var(--sky-crimson) 74%,
-    var(--sky-plum) 100%
-  );
+  background: #100d17;
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
 }
 
 button,
@@ -1550,4 +1545,303 @@ a {
     box-shadow: none;
     padding: 0;
   }
+}
+
+/* Typography-first portfolio controls. Holiday is local-only because the supplied
+   personal-use font license does not allow redistribution or web embedding. */
+@font-face {
+  font-family: 'Holiday';
+  src: local('HolidayFree'), local('Holiday Free'), local('Holiday');
+  font-display: swap;
+}
+
+.studio-header {
+  top: 24px;
+  left: clamp(22px, 5vw, 76px);
+  right: clamp(22px, 5vw, 76px);
+  grid-template-columns: 1fr auto 1fr;
+  gap: 28px;
+  color: #fffaf0;
+  text-shadow: 0 2px 16px rgba(11, 7, 18, 0.8);
+  transition: opacity 180ms ease;
+}
+
+.studio-header.is-scene-active {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.studio-brand-text,
+.studio-cv-text,
+.studio-nav-text button,
+.depth-tick,
+.hero-text-action,
+.stage-copy-links button,
+.stage-copy-links a {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.studio-brand-text,
+.studio-cv-text,
+.studio-nav-text button {
+  border: 0;
+  background: none;
+  padding: 10px 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  transition: color 160ms ease, opacity 160ms ease;
+}
+
+.studio-brand-text { justify-self: start; }
+.studio-cv-text { justify-self: end; }
+
+.studio-cv-text span {
+  display: inline-block;
+  margin-left: 4px;
+  transition: transform 160ms ease;
+}
+
+.studio-cv-text:hover span { transform: translate(2px, -2px); }
+
+.studio-nav-text {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 44px);
+  pointer-events: auto;
+}
+
+.studio-nav-text button {
+  position: relative;
+  opacity: 0.7;
+}
+
+.studio-nav-text button:hover,
+.studio-nav-text button.is-active { opacity: 1; }
+
+.studio-nav-text button.is-active::after {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  left: 0;
+  height: 2px;
+  background: #f7d54a;
+  content: '';
+}
+
+.studio-brand-text:hover,
+.studio-cv-text:hover { color: #ffe16b; }
+
+.depth-rail {
+  left: clamp(22px, 5vw, 76px);
+  gap: 0;
+}
+
+.depth-rail-ticks { gap: 2px; }
+
+.depth-tick {
+  padding: 5px 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+
+.depth-tick-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 0;
+  color: #fffaf0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  text-shadow: 0 2px 12px rgba(11, 7, 18, 0.8);
+  opacity: 0.62;
+  transform: none;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+
+.depth-tick-number {
+  color: #f7d54a;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.depth-tick:hover .depth-tick-label,
+.depth-tick:focus-visible .depth-tick-label,
+.depth-tick.is-active .depth-tick-label {
+  color: #fff;
+  opacity: 1;
+  transform: none;
+}
+
+.hero-bottom-bar { justify-content: center; }
+
+.hero-text-action,
+.stage-copy-links button,
+.stage-copy-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 250, 240, 0.7);
+  border-radius: 0;
+  padding: 9px 0 7px;
+  background: none;
+  color: #fffaf0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+  text-shadow: 0 2px 16px rgba(11, 7, 18, 0.8);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.hero-text-action:hover,
+.stage-copy-links button:hover,
+.stage-copy-links a:hover {
+  color: #ffe16b;
+  border-color: #ffe16b;
+}
+
+.stage-copy {
+  position: fixed;
+  z-index: 16;
+  left: clamp(24px, 7vw, 108px);
+  bottom: clamp(100px, 14vh, 156px);
+  width: min(390px, calc(100vw - 48px));
+  max-height: 46vh;
+  overflow-y: auto;
+  pointer-events: auto;
+  color: #fffaf0;
+  text-shadow: 0 2px 18px rgba(7, 5, 12, 0.9), 0 0 30px rgba(7, 5, 12, 0.45);
+}
+
+.stage-copy-eyebrow {
+  margin: 0 0 9px;
+  color: #f7d54a;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.stage-copy-heading {
+  margin: 0;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 58px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.stage-copy-heading.is-holiday {
+  font-family: 'Holiday', var(--font-display);
+  font-size: clamp(30px, 3.5vw, 48px);
+  line-height: 1.08;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.stage-copy-summary,
+.stage-copy-detail {
+  max-width: 35ch;
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.45vw, 19px);
+  font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: 0.012em;
+}
+
+.stage-copy-detail { color: rgba(255, 250, 240, 0.78); }
+
+.stage-copy-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.stage-copy-list p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.stage-copy-list strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.stage-copy-list span {
+  color: rgba(255, 250, 240, 0.76);
+  font-size: 14px;
+}
+
+.stage-copy-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 15px;
+}
+
+.stage-copy-links button,
+.stage-copy-links a { font-size: 15px; }
+
+@media (max-width: 900px) {
+  .studio-header {
+    top: 16px;
+    left: 18px;
+    right: 18px;
+    gap: 12px;
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .studio-brand-text,
+  .studio-cv-text,
+  .studio-nav-text button { font-size: 13px; }
+
+  .studio-nav-text { gap: clamp(10px, 3vw, 22px); }
+  .depth-rail { display: none; }
+
+  .stage-copy {
+    left: 22px;
+    bottom: max(86px, env(safe-area-inset-bottom) + 76px);
+    width: min(350px, calc(100vw - 44px));
+    max-height: 34vh;
+  }
+
+  .stage-copy-heading { font-size: clamp(30px, 8vw, 44px); }
+  .stage-copy-heading.is-holiday { font-size: clamp(28px, 7vw, 38px); }
+  .stage-copy-summary { font-size: 16px; }
+}
+
+@media (max-width: 420px) {
+  .studio-header { left: 14px; right: 14px; }
+  .studio-nav-text { gap: 9px; }
+  .studio-brand-text,
+  .studio-cv-text,
+  .studio-nav-text button { font-size: 11px; }
+  .stage-copy { left: 16px; width: calc(100vw - 32px); }
 }

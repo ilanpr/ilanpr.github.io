@@ -12,8 +12,8 @@ function makeCanvas(width, height, drawFn, isColor = true) {
   texture.needsUpdate = true;
   if (typeof document !== 'undefined' && document.fonts?.load) {
     Promise.all([
-      document.fonts.load('700 148px Caveat'),
-      document.fonts.load('900 160px "Plus Jakarta Sans"'),
+      document.fonts.load('400 148px Holiday'),
+      document.fonts.load('400 160px Anton'),
     ]).then(() => {
       ctx.clearRect(0, 0, width, height);
       drawFn(ctx, width, height);
@@ -34,7 +34,7 @@ function drawOrganicType(
   { align = 'center', strokePad = 6, jitter = 1.0, letterGap = 1.02 } = {}
 ) {
   ctx.save();
-  ctx.font = `900 ${pxSize}px "Plus Jakarta Sans", "Arial Black", sans-serif`;
+  ctx.font = `900 ${pxSize}px Anton, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -69,7 +69,7 @@ function drawOrganicType(
 // Crisp uniform type fallback for directional icons & small tags
 function drawHeavyType(ctx, text, x, y, pxSize, color, { align = 'center', strokePad = 6 } = {}) {
   ctx.save();
-  ctx.font = `900 ${pxSize}px "Plus Jakarta Sans", "Arial Black", "Impact", sans-serif`;
+  ctx.font = `900 ${pxSize}px Anton, sans-serif`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
@@ -190,7 +190,7 @@ function drawGraffitiDoodle(ctx, x, y, rotDeg, kind, color, { scale = 1, text = 
       ctx.stroke();
     }
   } else if (kind === 'word') {
-    ctx.font = '700 56px "Caveat", cursive, sans-serif';
+    ctx.font = '400 56px Holiday, Anton, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 3.5;
@@ -282,7 +282,7 @@ function drawTagLabelSticker(ctx, x, y, rotDeg, w, h, topHex, titleText, pass) {
     c.roundRect(-w / 2 + 2, -h / 2 + 2, w - 4, h * 0.38, [8, 8, 0, 0]);
     c.fill();
     c.fillStyle = '#18181b';
-    c.font = `900 ${Math.round(h * 0.32)}px "Caveat", "Plus Jakarta Sans", cursive`;
+    c.font = `900 ${Math.round(h * 0.32)}px "Holiday", Anton, sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(titleText, 0, h * 0.2);
@@ -597,7 +597,7 @@ export function createStreetSignTexture() {
       drawOrganicType(ctx, 'ABOUT ME', w / 2, h * 0.385, 170, ink, { strokePad: 11, jitter: 1.15 });
 
       ctx.save();
-      ctx.font = '700 184px "Caveat", cursive, sans-serif';
+      ctx.font = '700 184px Holiday, Anton, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
