@@ -12,7 +12,7 @@ function makeCanvas(width, height, drawFn, isColor = true) {
   texture.needsUpdate = true;
   if (typeof document !== 'undefined' && document.fonts?.load) {
     Promise.all([
-      document.fonts.load('400 148px Holiday'),
+      document.fonts.load('400 184px Holiday'),
       document.fonts.load('400 160px Anton'),
     ]).then(() => {
       ctx.clearRect(0, 0, width, height);
@@ -597,7 +597,7 @@ export function createStreetSignTexture() {
       drawOrganicType(ctx, 'ABOUT ME', w / 2, h * 0.385, 170, ink, { strokePad: 11, jitter: 1.15 });
 
       ctx.save();
-      ctx.font = '700 184px Holiday, Anton, sans-serif';
+      ctx.font = '400 184px Holiday, Anton, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';

@@ -647,14 +647,14 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
                 L
               </text>
             </g>
-            <g transform={`translate(${402 + cursor.x * 3.2} ${102 + cursor.y * 2.2}) rotate(12)`}>
+            <g transform={`translate(${402 + cursor.x * 3.2} ${98 + cursor.y * 2.2}) rotate(12)`}>
               {[0, 72, 144, 216, 288].map((deg) => (
                 <ellipse
                   key={deg}
                   cx="0"
                   cy="-7.5"
-                  rx="4.6"
-                  ry="6.8"
+                  rx="5.2"
+                  ry="7.4"
                   transform={`rotate(${deg})`}
                   fill="url(#resinOrange)"
                   stroke="#18181b"
