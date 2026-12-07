@@ -242,8 +242,8 @@ export function App() {
 
             <nav className="studio-nav-text" aria-label="Main sections">
               {[
-                { id: 'signpost', label: 'Signpost' },
-                { id: 'flythrough', label: '3D Pages' },
+                { id: 'signpost', label: 'Overview' },
+                { id: 'flythrough', label: 'Featured' },
                 { id: 'archive', label: 'Archive' },
               ].map((item) => (
                 <button
