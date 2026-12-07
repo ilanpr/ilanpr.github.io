@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { PROJECTS } from '../data/portfolioData.js';
-import CircularCarousel from './reactbits/CircularCarousel.jsx';
+import FlexCarousel from './reactbits/FlexCarousel.jsx';
 
-// Featured card data, adapted for the circular carousel.
+// Featured card data, adapted for the React Bits Flex Carousel.
 function buildFeaturedProjects(driveItems = []) {
   const budapest = driveItems.find((d) => d.name?.toLowerCase().includes('budapest') || d.category === 'Budapest');
 
@@ -11,7 +11,7 @@ function buildFeaturedProjects(driveItems = []) {
     {
       title: PROJECTS.engineering[0].title,
       blurb: 'Air-quality sensor dashboard tracking live metrics and alerts.',
-      image: '/assets/aerosense-dashboard-cover.svg',
+      image: '/assets/aerosense-dashboard-cover.webp',
       repoUrl: PROJECTS.engineering[0].repoUrl,
     },
     {
@@ -81,7 +81,9 @@ export function FlythroughStage({
         const smoothEntry = entryT * entryT * (3 - 2 * entryT);
         const smoothExit = exitT * exitT * (3 - 2 * exitT);
         const stageAlpha = Math.min(smoothEntry, smoothExit);
-        stageRef.current.style.opacity = (entering ? 1 : stageAlpha).toFixed(3);
+        const visibleAlpha = entering ? 1 : stageAlpha;
+        stageRef.current.style.opacity = visibleAlpha.toFixed(3);
+        stageRef.current.style.pointerEvents = visibleAlpha > 0.05 ? 'auto' : 'none';
       }
       rafId = requestAnimationFrame(update);
     };
@@ -94,7 +96,7 @@ export function FlythroughStage({
 
   if (!active) return null;
 
-  const openProject = (item, index) => {
+  const openProject = (index) => {
     const band = bands[index];
     if (!band) return;
     if (band.mediaItem) onOpenMedia(band.mediaItem);
@@ -112,30 +114,26 @@ export function FlythroughStage({
       aria-label="Featured project carousel"
     >
       <div className="featured-warp-field" aria-hidden="true" />
-      <CircularCarousel
-        className="featured-reactbits-carousel"
-        style={{ width: 'min(100%, 1160px)', height: 'min(88vh, 900px)' }}
+      <FlexCarousel
+        className="featured-flex-carousel"
+        style={{ width: 'min(100%, 1240px)', height: 'min(82vh, 780px)' }}
         items={items}
-        preset="cylinder"
+        preset="ribbon"
         intro="none"
-        cardWidth={isMobile ? 250 : 410}
-        aspectRatio={1.18}
-        gap={24}
-        autoplay={motionEnabled ? 'drift' : 'off'}
-        speed={16}
-        draggable={motionEnabled}
-        momentum={0.62}
-        snap
-        pauseOnHover
+        fit="natural"
+        cardHeight={isMobile ? 0.38 : 0.5}
+        gap={isMobile ? 12 : 20}
+        radius={8}
+        autoplay={false}
+        bend={motionEnabled ? 0.24 : 0.18}
+        reach={motionEnabled ? 0.28 : 0.22}
+        dispersion={motionEnabled ? 0.2 : 0.12}
+        liquid={motionEnabled ? 0.04 : 0}
+        squeeze={0.12}
+        captureWheel={false}
         focusOnClick
-        parallax={motionEnabled ? 0.2 : 0}
-        stretch={motionEnabled ? 0.3 : 0}
-        depthFade={0.35}
-        fadeColor="#170f24"
-        innerShade={0.52}
-        cornerRadius={14}
         captions
-        onItemClick={openProject}
+        onSelect={openProject}
       />
     </motion.div>
   );
