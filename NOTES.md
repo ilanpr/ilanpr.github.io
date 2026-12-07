@@ -4,7 +4,7 @@
 - Added signpost chapters, an interactive portfolio wordmark, a 31-item design and motion archive, six code projects, and CV access.
 - Reworked the interface to use text-only navigation and chapter copy, removing the floating chapter plaque and card carousel so the 3D scene stays visible.
 - Standardized the type roles: Anton handles compact labels; Lilita One supplies the heavy display; bundled Caveat adds hand lettering to the About sign and copy. The About name clears the sticker details, the portfolio flower sits lower, and the text overlay has no panel or outline. About, Projects, Design & Motion, and Experience & CV camera targets look slightly upward to keep the city in view.
-- Verification: 9 tests pass; production build succeeds.
+- Verification: production build succeeds; local preview confirms the upward sign framing and readable handwriting.
 - Lint: no lint script is defined in `package.json`.
 - Follow-up: review the 1.1 MB minified Three.js vendor chunk and consider splitting it if initial-load performance needs improvement.
-- Publication: latest camera, typography, and wordmark refinements are pending publication.
+- Publication: camera, typography, and wordmark refinements are published on `main` at `c8e9540`; GitHub Pages deployment succeeded.
