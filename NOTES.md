@@ -7,4 +7,4 @@
 - Verification: 9 tests pass; production build succeeds.
 - Lint: no lint script is defined in `package.json`.
 - Follow-up: review the 1.1 MB minified Three.js vendor chunk and consider splitting it if initial-load performance needs improvement.
-- Publication: typography-first redesign is local for preview; `main` has not been updated.
+- Publication: sign camera framing and bundled display font are published on `main` at `70f73af`; GitHub Pages deployment succeeded.
