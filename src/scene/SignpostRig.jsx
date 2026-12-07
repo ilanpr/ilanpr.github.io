@@ -531,11 +531,11 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
         <SideIronBracket side={-1} reach={0.42} />
         <group position={[-1.55, 0, -0.045]}>
           {/* Top-left subtle machined aluminum finial pin */}
-          <mesh position={[-0.78, 0.45, 0.045]}>
+          <mesh position={[-0.78, 0.57, 0.045]}>
             <cylinderGeometry args={[0.022, 0.022, 0.28, 12]} />
             <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.22} />
           </mesh>
-          <mesh position={[-0.78, 0.6, 0.045]}>
+          <mesh position={[-0.78, 0.72, 0.045]}>
             <sphereGeometry args={[0.055, 16, 12]} />
             <meshStandardMaterial color="#fb923c" roughness={0.28} metalness={0.2} />
           </mesh>
