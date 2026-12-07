@@ -679,7 +679,7 @@ export function createRouteBoardTexture() {
       }
 
       drawOrganicType(ctx, 'PROJECTS', w / 2, h * 0.48, 176, ink, { strokePad: 11, jitter: 1.25 });
-      drawOrganicType(ctx, 'SYSTEMS & CODE', w / 2, h * 0.71, 64, sub, { strokePad: 5, jitter: 0.85 });
+      drawOrganicType(ctx, 'SYSTEMS & CODE', w / 2, h * 0.71, 128, sub, { strokePad: 7, jitter: 0.85 });
 
       // Oversized upper-right tag cluster vs tiny corner smiley on bottom-left
       drawTagLabelSticker(ctx, 1160, 355, 19, 186, 88, '#38bdf8', 'AIoT!', pass);

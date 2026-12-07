@@ -33,6 +33,7 @@ export function App() {
   const heroBottomRef = useRef(null);
   const flythroughTrackRef = useRef(null);
   const showcaseRef = useRef(null);
+  const archiveLoadRef = useRef(null);
   const scrollProgressRef = useRef(0);
   const flythroughProgressRef = useRef(0);
 
@@ -46,11 +47,33 @@ export function App() {
   const [driveLiveSynced, setDriveLiveSynced] = useState(false);
   const [cvOpen, setCvOpen] = useState(false);
   const [mediaItem, setMediaItem] = useState(null);
+  const [archiveReady, setArchiveReady] = useState(false);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 768);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    const target = archiveLoadRef.current;
+    if (!target) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setArchiveReady(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setArchiveReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '900px 0px' }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -178,7 +201,8 @@ export function App() {
   };
 
   const jumpToArchive = () => {
-    showcaseRef.current?.scrollIntoView({
+    setArchiveReady(true);
+    archiveLoadRef.current?.scrollIntoView({
       behavior: motionEnabled ? 'smooth' : 'auto',
       block: 'start',
     });
@@ -347,23 +371,25 @@ export function App() {
           />
 
           {/* Act III: Full Projects & Google Drive Archive */}
-          <main>
+          <main ref={archiveLoadRef}>
             <Suspense fallback={null}>
-              <ProjectsShowcase
-                sectionRef={showcaseRef}
-                driveItems={driveItems}
-                driveLiveSynced={driveLiveSynced}
-                motionEnabled={motionEnabled}
-                onOpenMedia={setMediaItem}
-                onOpenCv={() => setCvOpen(true)}
-                onBackToHero={() => jumpToStop(0)}
-              />
+              {archiveReady && (
+                <ProjectsShowcase
+                  sectionRef={showcaseRef}
+                  driveItems={driveItems}
+                  driveLiveSynced={driveLiveSynced}
+                  motionEnabled={motionEnabled}
+                  onOpenMedia={setMediaItem}
+                  onOpenCv={() => setCvOpen(true)}
+                  onBackToHero={() => jumpToStop(0)}
+                />
+              )}
             </Suspense>
           </main>
 
           <Suspense fallback={null}>
-            <MediaModal item={mediaItem} onClose={() => setMediaItem(null)} />
-            <CvModal open={cvOpen} onClose={() => setCvOpen(false)} />
+            {mediaItem && <MediaModal item={mediaItem} onClose={() => setMediaItem(null)} />}
+            {cvOpen && <CvModal open onClose={() => setCvOpen(false)} />}
           </Suspense>
         </div>
       </LayoutGroup>

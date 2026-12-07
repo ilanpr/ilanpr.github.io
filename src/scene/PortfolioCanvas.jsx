@@ -98,13 +98,13 @@ function CameraAndEffects({ scrollProgressRef, isMobile, motionEnabled }) {
   });
 
   return (
-    <EffectComposer multisampling={4}>
+    <EffectComposer multisampling={isMobile ? 0 : 2}>
       <DepthOfField
         ref={dofRef}
         target={[0, 5.1, -1.1]}
         focusRange={10.2}
         bokehScale={8.8}
-        height={480}
+        height={isMobile ? 300 : 400}
       />
       <Bloom
         intensity={0.58}
@@ -156,7 +156,7 @@ export function PortfolioCanvas({
         <Canvas
           shadows
           style={{ width: '100%', height: '100%', display: 'block' }}
-          dpr={[1.5, 2.5]}
+          dpr={isMobile ? [1, 1.25] : [1, 1.75]}
           camera={{
             position: SIGN_STOPS[0].camera.desktop.position,
             fov: SIGN_STOPS[0].camera.desktop.fov,
@@ -181,7 +181,7 @@ export function PortfolioCanvas({
               intensity={1.35}
               color="#fffaf0"
               castShadow
-              shadow-mapSize={[2048, 2048]}
+              shadow-mapSize={isMobile ? [768, 768] : [1024, 1024]}
               shadow-bias={-0.0004}
               shadow-camera-left={-12}
               shadow-camera-right={12}
@@ -192,7 +192,7 @@ export function PortfolioCanvas({
             <directionalLight position={[10, 3, -12]} intensity={0.62} color="#f5d0fe" />
             <directionalLight position={[-2.5, 4.5, 16]} intensity={0.62} color="#ffffff" />
 
-            <Environment resolution={256}>
+            <Environment resolution={128}>
               <Lightformer
                 form="rect"
                 intensity={1.2}

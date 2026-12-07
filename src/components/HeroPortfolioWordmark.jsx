@@ -433,7 +433,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               >
                 P
               </text>
-              <circle cx="136" cy="61" r="6" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="2" />
+              <circle cx="148" cy="70" r="6" fill="url(#brushedGoldFoil)" stroke="#18181b" strokeWidth="2" />
             </g>
           </motion.g>
 
@@ -672,7 +672,7 @@ export function HeroPortfolioWordmark({ motionEnabled = true }) {
               <rect x="-8.5" y="-12" width="17" height="40" rx="8.5" fill="url(#resinUnified)" stroke="#18181b" strokeWidth="3" />
               <path
                 d="M0,-42 Q2,-28 15,-27 Q2,-26 0,-12 Q-2,-26 -15,-27 Q-2,-28 0,-42 Z"
-                fill="url(#resinUnified)"
+                fill="#facc15"
                 stroke="#18181b"
                 strokeWidth="2.6"
                 strokeLinejoin="round"
