@@ -569,7 +569,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 2 (RIGHT): ARCHED CATHEDRAL TRANSIT SHIELD — PROJECTS */}
-      <group position={[0, 4.56, 0]} rotation={[0, -0.35, -0.03]} onClick={handleClick(2)}>
+      <group position={[0, 4.75, 0]} rotation={[0, -0.35, -0.03]} onClick={handleClick(2)}>
         <SideIronBracket side={1} reach={0.44} />
         <group position={[1.44, 0, -0.045]}>
           <mesh geometry={geometries.archPlate} castShadow receiveShadow>
@@ -607,7 +607,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 3 (LEFT): FACETED DIAMOND-OCTAGON CREST — DESIGN & MOTION */}
-      <group position={[0, 3.6, 0]} rotation={[0, 0.42, 0.04]} onClick={handleClick(3)}>
+      <group position={[0, 3.92, 0]} rotation={[0, 0.42, 0.04]} onClick={handleClick(3)}>
         <SideIronBracket side={-1} reach={0.42} />
         <group position={[-1.46, 0, -0.045]}>
           <mesh geometry={geometries.hexPlate} castShadow receiveShadow>
@@ -639,7 +639,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 4 (RIGHT): ASYMMETRIC FOLDER-TAB ANODIZED PLAQUE — EXPERIENCE & CV */}
-      <group position={[0, 2.84, 0]} rotation={[0, -0.28, -0.02]} onClick={handleClick(4)}>
+      <group position={[0, 3.15, 0]} rotation={[0, -0.28, -0.02]} onClick={handleClick(4)}>
         <SideIronBracket side={1} reach={0.4} />
         <group position={[1.28, 0, -0.045]}>
           <mesh geometry={geometries.folderPlate} castShadow receiveShadow>
@@ -671,7 +671,7 @@ export function SignpostRig({ motionEnabled = true, onSelectStop }) {
       </group>
 
       {/* STOP 5 (RIGHT): MATTE BLACK OUTER HOUSING 3-OPTIC TRANSIT SIGNAL */}
-      <group position={[0, 1.66, 0]} rotation={[0, -0.22, -0.02]} onClick={handleClick(5)}>
+      <group position={[0, 2.02, 0]} rotation={[0, -0.22, -0.02]} onClick={handleClick(5)}>
         <SideIronBracket side={1} reach={0.4} />
         <group position={[1.55, 0, 0.06]}>
           {/* Outermost housing matte black */}

@@ -16,3 +16,4 @@
 - Verification: production build succeeds after the chapter typography and wordmark visibility updates.
 - Main navigation labels now read Overview, Featured, and Archive.
 - Signpost pole accents use muted brass and terracotta instead of saturated cyan and pink; chrome reflections are softened.
+- Signboards sit closer together vertically, with focused camera targets shifted to keep each selected sign centered.
