@@ -154,7 +154,7 @@ export function App() {
       ScrollTrigger.create({
         trigger: '.flythrough-track',
         start: 'top bottom',
-        end: 'bottom bottom',
+        end: 'bottom top',
         scrub: true,
         onUpdate: (self) => {
           flythroughProgressRef.current = self.progress;
@@ -232,11 +232,11 @@ export function App() {
     });
   };
 
-  const jumpToFlythrough = (fraction = 0.12) => {
+  const jumpToFlythrough = (fraction = 0.16) => {
     const flyEl = flythroughTrackRef.current;
     if (!flyEl) return;
     const startY = flyEl.offsetTop - window.innerHeight;
-    const span = flyEl.offsetHeight;
+    const span = flyEl.offsetHeight + window.innerHeight;
     const targetY = Math.max(0, startY + span * fraction);
     scrollTweenRef.current?.kill();
     scrollTweenRef.current = null;
@@ -262,7 +262,7 @@ export function App() {
 
   const handleActNav = (id) => {
     if (id === 'signpost') jumpToStop(0);
-    else if (id === 'flythrough') jumpToFlythrough(0.12);
+    else if (id === 'flythrough') jumpToFlythrough(0.16);
     else if (id === 'archive') jumpToArchive();
   };
 
@@ -331,7 +331,7 @@ export function App() {
             <HeroPortfolioWordmark motionEnabled={motionEnabled} />
 
             <div ref={heroBottomRef} className="hero-bottom-bar">
-              <button type="button" className="hero-text-action" onClick={() => jumpToFlythrough(0.12)}>
+              <button type="button" className="hero-text-action" onClick={() => jumpToFlythrough(0.16)}>
                 Explore works <span aria-hidden="true">↘</span>
               </button>
             </div>
@@ -399,7 +399,6 @@ export function App() {
                 <FlythroughStage
                   key="flythrough-stage"
                   active
-                  entering={Boolean(featuredTransitionRequest)}
                   isMobile={isMobile}
                   flythroughProgressRef={flythroughProgressRef}
                   driveItems={driveItems}

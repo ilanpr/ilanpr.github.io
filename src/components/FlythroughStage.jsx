@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PROJECTS } from '../data/portfolioData.js';
-import FlexCarousel from './reactbits/FlexCarousel.jsx';
+import FlipCard from './reactbits/FlipCard.jsx';
+import InfiniteSpiral from './reactbits/InfiniteSpiral.jsx';
+import './FeaturedPresentation.css';
 
-// Featured card data, adapted for the React Bits Flex Carousel.
 function buildFeaturedProjects(driveItems = []) {
   const budapest = driveItems.find((d) => d.name?.toLowerCase().includes('budapest') || d.category === 'Budapest');
 
@@ -49,7 +50,6 @@ function buildFeaturedProjects(driveItems = []) {
 
 export function FlythroughStage({
   active,
-  entering,
   isMobile,
   flythroughProgressRef,
   driveItems = [],
@@ -57,15 +57,21 @@ export function FlythroughStage({
   onOpenMedia,
 }) {
   const stageRef = useRef(null);
+  const [selectedProjectIndex, setSelectedProjectIndex] = useState(null);
   const bands = useMemo(() => buildFeaturedProjects(driveItems), [driveItems]);
-  const items = useMemo(
+  const spiralItems = useMemo(
     () =>
-      bands.map((band) => ({
-        src: band.image,
-        alt: band.title,
-        title: band.title,
-        subtitle: band.blurb,
-      })),
+      Array.from({ length: bands.length * 2 }, (_, index) => {
+        const projectIndex = index % bands.length;
+        const band = bands[projectIndex];
+        return {
+          id: `spiral-${projectIndex}-${index}`,
+          src: band.image,
+          alt: band.title,
+          label: `Select ${band.title}`,
+          projectIndex,
+        };
+      }),
     [bands]
   );
 
@@ -73,17 +79,43 @@ export function FlythroughStage({
     if (!active) return undefined;
     let rafId = 0;
 
+    const returnToSpiral = () => setSelectedProjectIndex(null);
+    let touchStart = null;
+    const handleTouchStart = (event) => {
+      touchStart = event.touches?.[0]
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : null;
+    };
+    const handleTouchMove = (event) => {
+      if (!touchStart || !event.touches?.[0]) return;
+      const dx = event.touches[0].clientX - touchStart.x;
+      const dy = event.touches[0].clientY - touchStart.y;
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        returnToSpiral();
+        touchStart = null;
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        returnToSpiral();
+      }
+    };
+    window.addEventListener('wheel', returnToSpiral, { passive: true });
+    window.addEventListener('scroll', returnToSpiral, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+
     const update = () => {
       const p = flythroughProgressRef.current ?? 0;
       if (stageRef.current) {
-        const entryT = Math.min(1, Math.max(0, p / 0.1));
-        const exitT = Math.min(1, Math.max(0, (1 - p) / 0.1));
+        const entryT = Math.min(1, Math.max(0, p / 0.14));
         const smoothEntry = entryT * entryT * (3 - 2 * entryT);
-        const smoothExit = exitT * exitT * (3 - 2 * exitT);
-        const stageAlpha = Math.min(smoothEntry, smoothExit);
-        const visibleAlpha = entering ? 1 : stageAlpha;
-        stageRef.current.style.opacity = visibleAlpha.toFixed(3);
-        stageRef.current.style.pointerEvents = visibleAlpha > 0.05 ? 'auto' : 'none';
+        const stageAlpha = smoothEntry;
+        stageRef.current.style.opacity = stageAlpha.toFixed(3);
+        const rise = motionEnabled ? (1 - smoothEntry) * 100 : 0;
+        stageRef.current.style.transform = `translate3d(0, ${rise}%, 0)`;
+        stageRef.current.style.pointerEvents = stageAlpha > 0.05 ? 'auto' : 'none';
       }
       rafId = requestAnimationFrame(update);
     };
@@ -91,50 +123,134 @@ export function FlythroughStage({
     rafId = requestAnimationFrame(update);
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', returnToSpiral);
+      window.removeEventListener('scroll', returnToSpiral);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [active, entering, flythroughProgressRef]);
+  }, [active, flythroughProgressRef, motionEnabled]);
 
   if (!active) return null;
 
-  const openProject = (index) => {
-    const band = bands[index];
-    if (!band) return;
+  const selectedProject = selectedProjectIndex === null ? null : bands[selectedProjectIndex];
+  const openProject = (band) => {
     if (band.mediaItem) onOpenMedia(band.mediaItem);
     else if (band.repoUrl) window.open(band.repoUrl, '_blank', 'noopener,noreferrer');
   };
+  const cardWidth = Math.min(isMobile ? 330 : 390, window.innerWidth * (isMobile ? 0.84 : 0.78));
+  const cardHeight = Math.min(isMobile ? 460 : 560, window.innerHeight * (isMobile ? 0.68 : 0.72));
 
   return (
     <motion.div
       ref={stageRef}
-      className={`solid-flythrough-stage${motionEnabled ? '' : ' is-static'}${entering && motionEnabled ? ' is-entering' : ''}`}
+      className={`solid-flythrough-stage${motionEnabled ? '' : ' is-static'}`}
       initial={false}
       exit={{ opacity: 0 }}
       transition={{ duration: motionEnabled ? 0.24 : 0.01, ease: [0.23, 1, 0.32, 1] }}
       role="region"
-      aria-label="Featured project carousel"
+      aria-label="Featured projects"
     >
       <div className="featured-warp-field" aria-hidden="true" />
-      <FlexCarousel
-        className="featured-flex-carousel"
-        style={{ width: 'min(100%, 1240px)', height: 'min(82vh, 780px)' }}
-        items={items}
-        preset="ribbon"
-        intro="none"
-        fit="natural"
-        cardHeight={isMobile ? 0.38 : 0.5}
-        gap={isMobile ? 12 : 20}
-        radius={8}
-        autoplay={false}
-        bend={motionEnabled ? 0.24 : 0.18}
-        reach={motionEnabled ? 0.28 : 0.22}
-        dispersion={motionEnabled ? 0.2 : 0.12}
-        liquid={motionEnabled ? 0.04 : 0}
-        squeeze={0.12}
-        captureWheel={false}
-        focusOnClick
-        captions
-        onSelect={openProject}
-      />
+      <div className="featured-presentation">
+        <AnimatePresence initial={false}>
+          {selectedProject ? (
+            <motion.div
+              key={`reflective-${selectedProjectIndex}`}
+              className="featured-reflective-view"
+              initial={motionEnabled ? { opacity: 0, scale: 0.88, rotateY: -9, y: 18 } : false}
+              animate={{ opacity: 1, scale: 1, rotateY: 0, y: 0 }}
+              exit={motionEnabled ? { opacity: 0, scale: 1.04, rotateY: 8, y: -12 } : { opacity: 0 }}
+              transition={{ duration: motionEnabled ? 0.44 : 0.01, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <button
+                type="button"
+                className="featured-back-button"
+                onClick={() => setSelectedProjectIndex(null)}
+              >
+                <span aria-hidden="true">←</span> Back to spiral
+              </button>
+              <FlipCard
+                className="featured-reflective-card"
+                width={cardWidth}
+                height={cardHeight}
+                radius={8}
+                background="#171020"
+                color="#fffaf0"
+                axis="y"
+                flipOnClick
+                draggable={motionEnabled}
+                tilt={motionEnabled}
+                tiltMax={5}
+                glare={motionEnabled}
+                glareOpacity={0.12}
+                hoverScale={1.015}
+                perspective={1050}
+                stiffness={185}
+                damping={23}
+                shadow
+                shadowColor="#0b0610"
+                shadowOpacity={0.5}
+                ariaLabel={`${selectedProject.title} project card`}
+                front={
+                  <div className="featured-card-art">
+                    <img src={selectedProject.image} alt={selectedProject.title} />
+                    <span>Featured · {String(selectedProjectIndex + 1).padStart(2, '0')}</span>
+                  </div>
+                }
+                back={
+                  <div className="featured-card-details">
+                    <p className="featured-card-kicker">Featured project</p>
+                    <h2>{selectedProject.title}</h2>
+                    <p className="featured-card-description">{selectedProject.blurb}</p>
+                    <button
+                      type="button"
+                      className="featured-card-action"
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={() => openProject(selectedProject)}
+                    >
+                      {selectedProject.repoUrl ? 'View repository' : 'View project'}
+                      <span aria-hidden="true">↗</span>
+                    </button>
+                    <span className="featured-card-hint">Tap the card to return to the artwork</span>
+                  </div>
+                }
+              />
+              <p className="featured-view-hint">Tap or drag the card to turn it</p>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="infinite-spiral"
+              className="featured-spiral-view"
+              exit={motionEnabled ? { opacity: 0, scale: 1.08, filter: 'blur(8px)' } : { opacity: 0 }}
+              transition={{ duration: motionEnabled ? 0.35 : 0.01, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <InfiniteSpiral
+                className="featured-infinite-spiral"
+                items={spiralItems}
+                animationMode="auto"
+                speed={motionEnabled ? 0.32 : 0}
+                direction="up"
+                radius={isMobile ? 148 : 236}
+                cardWidth={isMobile ? 100 : 148}
+                cardHeight={isMobile ? 128 : 190}
+                verticalSpacing={isMobile ? 158 : 232}
+                perspective={1600}
+                cardsPerTurn={6}
+                cardTilt={-3}
+                cardRadius={7}
+                centerScale={1.05}
+                edgeFade={0.52}
+                edgeBlur={3}
+                pauseOnHover={false}
+                imageFit="contain"
+                onSelect={(_, item) => setSelectedProjectIndex(item.projectIndex)}
+              />
+              <p className="featured-view-hint">Select a project to open its reflective card</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </motion.div>
   );
 }
