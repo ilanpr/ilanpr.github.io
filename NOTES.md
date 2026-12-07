@@ -6,6 +6,7 @@
 - Standardized the type roles: Anton handles compact labels; Lilita One supplies the heavy display; bundled Caveat adds hand lettering to the About sign and copy. The About name clears the sticker details, the portfolio flower sits lower, and the text overlay has no panel or outline. About, Projects, Design & Motion, and Experience & CV views look upward from below their signs to keep the city in view and hide the road. The About plaque finial is raised with its support.
 - The hero sky gradient now eases toward the pointer. The P accent sits inside its bowl beside the counter; the smiley face and i sparkle are gold, and the vinyl disc overlaps the i slightly. The Projects sign uses a larger SYSTEMS & CODE label.
 - The archive loads as it approaches the viewport or when selected; the CV and media viewers load on demand. Reduced 3D pixel ratio, shadow-map size, environment resolution, postprocessing samples, and depth-of-field resolution for smoother rendering, especially on mobile.
+- A CSS sky fallback paints before WebGL starts, and the archive waits until it is within 450px of the viewport.
 - Anton sign lettering uses its native weight with a scaled-down outline, keeping the condensed style while separating letter counters and stems.
 - Verification: production build succeeds; local preview shows the adjusted wordmark and larger sign label, with archive content absent on the initial hero view.
 - Lint: no lint script is defined in `package.json`.

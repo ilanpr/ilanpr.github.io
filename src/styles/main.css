@@ -92,6 +92,9 @@ a {
   height: 100%;
   z-index: 0;
   pointer-events: auto;
+  background:
+    radial-gradient(ellipse at 50% 80%, rgba(139, 231, 248, 0.88), transparent 42%),
+    linear-gradient(132deg, #e7b8dd 0%, #c7baf2 38%, #a9e4f2 76%, #fff2d8 100%);
 }
 
 .scroll-track {

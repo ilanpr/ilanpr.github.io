@@ -70,7 +70,7 @@ export function App() {
           observer.disconnect();
         }
       },
-      { rootMargin: '900px 0px' }
+      { rootMargin: '450px 0px' }
     );
     observer.observe(target);
     return () => observer.disconnect();
