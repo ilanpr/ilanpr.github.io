@@ -1089,7 +1089,7 @@ a {
   background: var(--surface-paper);
   color: var(--ink);
   border-top: 1px solid var(--border-hair);
-  padding: 96px 28px 72px;
+  padding: 24px 28px 72px;
 }
 
 .projects-container {
@@ -1452,6 +1452,10 @@ a {
   .studio-header {
     left: 14px;
     right: 14px;
+  }
+
+  .projects-showcase {
+    padding: 18px 14px 48px;
   }
 
   .hero-top-stage {
